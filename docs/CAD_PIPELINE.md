@@ -50,6 +50,9 @@ asíncrono). Nunca está en el camino crítico de una visita pública.
 3. Renderizar panoramas equirect 2:1 (≥ 4096x2048) desde el motor de render del estudio.
 4. Subir GLB y panoramas en Admin → Assets, revisar el job, aprobar mapeo, publicar.
 
+## PDF 2D con capas → boceto (prototipo)
+`tools/plan-to-blender` extruye los muros de un plano PDF vectorial con capas. Genera un GLB con `PANO_*` por ambiente y una ruta de cámara. Es un boceto que requiere revisión; ver su README.
+
 ## Extensión futura
 - Conversión DXF 2D → extrusión de muros básica para maquetas, marcada como "boceto".
 - Requiere validación de licencia antes de incorporarse (ver `FUENTES_Y_LICENCIAS.md`).

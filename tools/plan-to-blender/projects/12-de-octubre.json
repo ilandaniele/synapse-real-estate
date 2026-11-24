@@ -1,0 +1,28 @@
+{
+  "name": "12 de Octubre 450",
+  "page": 0,
+  "scale": 100,
+  "wallLayers": ["Muros", "Estructura"],
+  "levels": [
+    {
+      "name": "Planta baja",
+      "clip": [330, 60, 720, 1040],
+      "elevations": [0.18],
+      "height": 3.15,
+      "rooms": { "1": "Estacionamiento", "2": "Hall ingreso", "3": "Patio" }
+    },
+    {
+      "name": "Piso tipo",
+      "clip": [720, 60, 1100, 1040],
+      "elevations": [3.33, 6.48, 9.63],
+      "height": 3.15,
+      "rooms": {
+        "4": "Habitacion A", "5": "Antebano A", "6": "Bano A", "7": "Living A", "8": "Cocina A", "9": "Comedor A",
+        "10": "Hall", "11": "Bano B", "12": "Antebano B", "13": "Oficina B", "14": "Cocina B", "15": "Living B",
+        "16": "Cocina C", "17": "Bano C", "18": "Antebano C", "19": "Living comedor C", "20": "Habitacion C",
+        "21": "Balcon B", "22": "Balcon C"
+      }
+    }
+  ],
+  "cameraPath": { "level": "Piso tipo", "rooms": ["10", "16", "19", "20", "22"] }
+}

@@ -1,0 +1,84 @@
+# Backlog — pedidos del cliente y referencias de Instagram (2026-11)
+
+Fuentes:
+
+- **Pedido del cliente:** la lista pegada en el chat.
+- **Videos de Instagram:** 7 videos.
+  - winbuild.app
+  - urbania3d
+  - web.love.ed
+  - morfeolabs
+  - andre.soulodre
+  - inzide.studio3d
+  - lz_render
+- **Planos PDF:**
+  - Pigüé y Alejandro Aguado
+  - H. Yrigoyen 270
+  - 12 de Octubre 450
+
+Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
+
+**Cómo leer la columna «Origen»:**
+
+- **[C]** es un pedido del cliente.
+- **[IG]** se observó en un video. Todo lo demás es hipótesis de implementación, no algo observado.
+
+## 1. Datos y backoffice
+
+| Ítem | Origen | Hoy | Falta |
+|---|---|---|---|
+| Jerarquía Edificio → Piso → Unidad | C, IG urbania3d/andre | Solo `Unit` plano con `floors` (cantidad de plantas de la villa) | Entidad `Building` y `Unit.floorLevel`. Disponibilidad agregada por piso. |
+| Tipo de propiedad | C | `unitType` texto libre | Enum `propertyType`: BUILDING_UNIT, DUPLEX, SINGLE_HOUSE, COMMERCIAL. |
+| Ocultar/mostrar precios | C | Precio siempre visible | Flag por desarrollo `priceVisibility` (visible / «Consultar»). |
+| Formas de pago | C | Solo precio | `paymentPlans` (anticipo %, cuotas, moneda) por unidad o desarrollo. |
+| Más estados comerciales | IG urbania3d | AVAILABLE/RESERVED/SOLD | PREVENTA, BLOQUEADO, PRÓXIMAMENTE, CONSULTAR, NO_DISPONIBLE. |
+| Avance de obra | C | — | Entradas con fecha, % y fotos, cargadas desde el admin. Línea de tiempo pública. |
+| Carga masiva de precios y vendidas | C | CRUD unidad por unidad | Edición en tabla (Unidad/Piso/Estado/Precio) como en urbania3d. |
+| Amenities | C, IG winbuild/andre | Hay POI, pero no amenities | Lista de amenities por desarrollo, con render y etiqueta flotante en 3D. |
+
+## 2. Landing y contacto
+
+| Ítem | Origen | Hoy | Falta |
+|---|---|---|---|
+| Logo de la inmobiliaria o desarrolladora a pantalla completa → listado de proyectos → unidades | C | La home es de un solo desarrollo | Branding de la organización (logo, colores) y home multi-proyecto. |
+| Botón WhatsApp | C | — | Número por organización y botón flotante con mensaje prellenado (unidad actual). |
+| «Cotizá tu propiedad» | C | Hay formulario de lead | Variante de lead `type=VALUATION` con dirección y m². |
+| UI más dinámica | C, IG web.love.ed | Transiciones básicas | Scroll-snap por sección, plano SVG que se dibuja al hacer scroll, parallax suave. |
+
+## 3. Vistas 3D
+
+| Ítem | Origen | Hoy | Falta |
+|---|---|---|---|
+| Vista de edificio con pisos y disponibilidad por piso | C, IG urbania3d/andre | Masterplan de villas | Pisos apilados seleccionables, chips de piso y contador de unidades. |
+| Día/noche con hora ajustable | C, IG winbuild/andre | Luz fija | Slider de hora → posición del sol + luces interiores de noche. |
+| Entorno realista (Google) | C, IG urbania3d/inzide | MapLibre 2D | Google Photorealistic 3D Tiles. **Requiere API key y es pago: falta OK.** |
+| Corte «dollhouse» de unidad | IG lz_render | — | Vista sin techo de una unidad, con panel de superficies. |
+| Etiquetas flotantes clicables en la torre | IG urbania3d/andre | Existe para villas | Reusar para pisos y amenities. |
+
+## 4. Unidad
+
+| Ítem | Origen | Hoy | Falta |
+|---|---|---|---|
+| Tour 360 | C | Hecho (Marzipano + render Blender) | Panoramas reales por unidad (ver §5). |
+| Vista real desde el balcón | C, IG andre | — | Panorama `PANO_balcon` a la altura de cada piso, con foto de dron o render del entorno. |
+| Comparar materiales | C | — | Variantes de panorama por escena (`variant`) y selector A/B. |
+| Tarjetas de tipología | IG andre | Ficha de unidad | Agrupar por tipología («Tipo A», m², dormitorios). |
+| Filtros | C | Hechos (masterplan/unidades) | Agregar piso y tipo. |
+| Renders | C | Galería | — |
+| POI con descripción y distancias | C, IG winbuild | Categoría y distancia en texto | Campo `description`. Ruta dibujada en el mapa. |
+
+## 5. Ingesta desde planos (pipeline)
+
+| Ítem | Origen | Hoy | Falta |
+|---|---|---|---|
+| Subir plano PDF o SketchUp → modelo automático → ajustes | C | IFC → GLB y render 360 desde `PANO_*` | PDF vectorial → muros → GLB con `PANO_<ambiente>` (prototipo en `tools/plan-to-blender`). Requiere revisión manual. SketchUp: exportar a IFC/DAE desde SketchUp. |
+| Recorrido por línea de cámara (morfeolabs) | IG morfeolabs | Prototipo: ruta que esquiva muros, a 1,5 m, con parada en cada ambiente; stills y video guía en Blender | Dibujar o editar la ruta desde el admin. |
+| Video IA (Seedance) | IG morfeolabs | — | Opcional, pago y con revisión humana. No reemplaza el tour interactivo. |
+
+## Planos recibidos
+
+| Plano | Contenido | Vector utilizable |
+|---|---|---|
+| 12 de Octubre 450 | PB + pisos 1–3 (+3,33 m c/u), 10,00 × 30,21 m. Unidades A–D, 25 locales. | Sí, capa `Muros`. |
+| H. Yrigoyen 270 | PB + planta tipo 1–7 (4 locales por piso), sala de máquinas +26,10. | Sin capas: se modela por volumen. |
+| Pigüé y A. Aguado | 4 dúplex de 66–68 m², PB +0,18 / PA +3,29, azotea +5,92. | Sin capas: se modela por volumen. |
