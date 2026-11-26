@@ -6,3 +6,4 @@ export const RESERVATIONS_URL = `${API_URL}/api/v1/public/reservations`;
 export const VISITS_URL = `${API_URL}/api/v1/public/visits`;
 export const BUYER_URL = `${API_URL}/api/v1/buyer`;
 export const AUTH_PROVIDERS_URL = `${API_URL}/api/v1/auth/providers`;
+export const SITE_URL = (process.env.SHOWROOM_PUBLIC_URL || "http://localhost:3000").replace(/\/+$/, "");

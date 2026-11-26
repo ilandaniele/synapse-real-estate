@@ -5,12 +5,15 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { MESSAGES } from "@/i18n/messages";
 import { getLocale } from "@/i18n/server";
+import { SITE_URL } from "@/lib/config";
 import { Providers } from "@/lib/query";
 import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { meta } = MESSAGES[await getLocale()];
   return {
+    metadataBase: new URL(SITE_URL),
+    alternates: { canonical: "./" },
     title: meta.title,
     description: meta.description,
     verification: { google: "y9G2WIqQKmfZwqxY4fYwpElL_rZFLBF_XT784H4bC4k" },
