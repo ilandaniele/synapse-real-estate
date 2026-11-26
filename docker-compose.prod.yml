@@ -18,6 +18,8 @@ services:
   showroom:
     <<: *app
     command: ["pnpm", "--filter", "@synapse/showroom", "start"]
+    environment:
+      API_INTERNAL_URL: http://api:4000
 
   admin:
     <<: *app
