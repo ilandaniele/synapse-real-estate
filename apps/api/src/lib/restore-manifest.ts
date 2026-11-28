@@ -1,6 +1,6 @@
 import { DevelopmentManifest, type Unit } from "@synapse/contracts";
 import { isPubliclyVisible } from "@synapse/domain";
-import { restrictToUnits } from "./manifest";
+import { restrictToUnits, withPublicPrice } from "./manifest";
 
 /**
  * Rebuilds an old snapshot as a new version. Content (texts, media, scenes) comes from the snapshot, but each
@@ -16,7 +16,7 @@ export function restoreManifest(
   const current = new Map(currentUnits.filter((u) => isPubliclyVisible(u.status)).map((u) => [u.id, u]));
   const units = snapshot.units.flatMap((u) => {
     const now = current.get(u.id);
-    return now ? [{ ...u, status: now.status, price: now.price, currency: now.currency }] : [];
+    return now ? [withPublicPrice({ ...u, status: now.status, price: now.price, priceVisible: now.priceVisible, currency: now.currency })] : [];
   });
   const content = restrictToUnits({ ...snapshot, units }, new Set(units.map((u) => u.id)));
   return DevelopmentManifest.parse({ ...content, version, publishedAt });

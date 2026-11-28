@@ -16,6 +16,8 @@ import {
   UNIT_STATUSES,
   fromViewBox,
   normalizeYaw,
+  PROPERTY_TYPE_LABELS,
+  PROPERTY_TYPES,
   reachableSceneIds,
   resolveUnitId,
   toMinorUnits,
@@ -162,12 +164,22 @@ describe("filters", () => {
     bathrooms: 3,
     unitType: "Villa 4D",
     sector: "Norte",
+    propertyType: "SINGLE_HOUSE",
   };
   const units = [base, { ...base, code: "V1", name: "Villa 1", status: "SOLD" as const, price: "650000", bedrooms: 3 }];
   it("filters by status, price and bedrooms", () => {
     expect(filterUnits(units, { statuses: ["AVAILABLE"] }).map((u) => u.code)).toEqual(["V6"]);
     expect(filterUnits(units, { maxPrice: "700000" }).map((u) => u.code)).toEqual(["V1"]);
     expect(filterUnits(units, { minBedrooms: 4, query: "villa" })).toHaveLength(1);
+  });
+  it("filters by property type and leaves out units with a hidden price when filtering by price", () => {
+    const local = { ...base, code: "L1", propertyType: "COMMERCIAL" as const, price: null };
+    expect(filterUnits([...units, local], { propertyType: "COMMERCIAL" }).map((u) => u.code)).toEqual(["L1"]);
+    expect(filterUnits([...units, local], { maxPrice: "2000000" }).map((u) => u.code)).toEqual(["V6", "V1"]);
+    expect(filterUnits([...units, local], {}).map((u) => u.code)).toEqual(["V6", "V1", "L1"]);
+  });
+  it("labels every property type in every locale", () => {
+    for (const locale of LOCALES) for (const type of PROPERTY_TYPES) expect(PROPERTY_TYPE_LABELS[locale][type]).toBeTruthy();
   });
 });
 

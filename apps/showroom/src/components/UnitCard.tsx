@@ -42,7 +42,7 @@ export function UnitCard({ unit, hasTour, onClose }: { unit: Unit; hasTour: bool
         <span className="inline-flex rounded-full bg-white">
           <StatusBadge status={unit.status} locale={locale} />
         </span>
-        <Price amount={unit.price} currency={unit.currency} locale={INTL_LOCALE[locale]} className="text-lg font-semibold text-[#f0d79a]" />
+        <Price amount={unit.price} currency={unit.currency} locale={INTL_LOCALE[locale]} onRequestLabel={t.common.priceOnRequest} className="text-lg font-semibold text-[#f0d79a]" />
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
         <dt className="text-white/60">{t.specs.interiorArea}</dt>

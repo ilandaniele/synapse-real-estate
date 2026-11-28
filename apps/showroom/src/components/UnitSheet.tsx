@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
 import type { DevelopmentManifest } from "@synapse/contracts";
 import { EmptyState, Price, StatusBadge } from "@synapse/ui";
-import { INTL_LOCALE } from "@synapse/domain";
+import { INTL_LOCALE, PROPERTY_TYPE_LABELS } from "@synapse/domain";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatArea } from "@/lib/format";
 import { sortUnits, unitHasTour } from "@/lib/manifest";
@@ -57,6 +57,7 @@ function UnitSheet({ manifest, slug }: { manifest: DevelopmentManifest; slug: st
   const others = sortUnits(units).filter((u) => u.id !== unit.id);
 
   const specs: [string, string][] = [
+    [t.specs.propertyType, PROPERTY_TYPE_LABELS[locale][unit.propertyType]],
     [t.specs.unitType, unit.unitType],
     [t.specs.sector, unit.sector],
     [t.specs.interiorArea, formatArea(unit.interiorArea, locale)],
@@ -88,7 +89,7 @@ function UnitSheet({ manifest, slug }: { manifest: DevelopmentManifest; slug: st
             <StatusBadge status={unit.status} locale={locale} />
             <FavoriteToggle unitId={unit.id} unitName={unit.name} testId="sheet-favorite" />
           </div>
-          <Price amount={unit.price} currency={unit.currency} locale={INTL_LOCALE[locale]} className="text-3xl font-semibold text-[#8a6a22]" />
+          <Price amount={unit.price} currency={unit.currency} locale={INTL_LOCALE[locale]} onRequestLabel={t.common.priceOnRequest} className="text-3xl font-semibold text-[#8a6a22]" />
         </div>
       </header>
 

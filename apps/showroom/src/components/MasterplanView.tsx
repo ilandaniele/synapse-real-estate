@@ -167,7 +167,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
                           {labels[u.status]} · {t.masterplan.bedroomsShort(u.bedrooms)}
                         </span>
                       </span>
-                      <Price amount={u.price} currency={u.currency} locale={INTL_LOCALE[locale]} className="text-xs text-[#f0d79a]" />
+                      <Price amount={u.price} currency={u.currency} locale={INTL_LOCALE[locale]} onRequestLabel={t.common.priceOnRequest} className="text-xs text-[#f0d79a]" />
                     </button>
                   </li>
                 );

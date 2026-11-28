@@ -24,7 +24,7 @@ export function UnitTile({ unit, hasTour }: { unit: Unit; hasTour: boolean }) {
           <FavoriteToggle unitId={unit.id} unitName={unit.name} testId={`favorite-${unit.code}`} />
         </div>
       </div>
-      <Price amount={unit.price} currency={unit.currency} locale={INTL_LOCALE[locale]} className="mt-3 text-2xl font-semibold text-[#8a6a22]" />
+      <Price amount={unit.price} currency={unit.currency} locale={INTL_LOCALE[locale]} onRequestLabel={t.common.priceOnRequest} className="mt-3 text-2xl font-semibold text-[#8a6a22]" />
       <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-sm text-slate-700">
         <dt>{t.specs.interior}</dt>
         <dd className="text-right">{formatArea(unit.interiorArea, locale)}</dd>

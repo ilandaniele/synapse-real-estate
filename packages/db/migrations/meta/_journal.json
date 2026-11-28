@@ -71,6 +71,13 @@
       "when": 1795291858477,
       "tag": "0009_buyers",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795891777528,
+      "tag": "0010_unit_property_type_price_visibility",
+      "breakpoints": true
     }
   ]
 }

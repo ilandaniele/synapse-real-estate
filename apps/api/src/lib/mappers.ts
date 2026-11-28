@@ -47,6 +47,8 @@ export function unitToContract(u: Row<"units">, unitType: string | null, meshNam
     slug: u.slug,
     status: u.status,
     price: u.price,
+    priceVisible: u.priceVisible,
+    propertyType: u.propertyType,
     currency: u.currency,
     interiorArea: u.interiorArea,
     plotArea: u.plotArea,

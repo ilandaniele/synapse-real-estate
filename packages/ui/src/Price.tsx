@@ -3,17 +3,18 @@
 import { formatPrice } from "@synapse/domain";
 
 export interface PriceProps {
-  amount: string;
+  amount: string | null;
   currency: string;
+  onRequestLabel?: string;
   locale?: string;
   className?: string;
 }
 
-/** Renders a decimal-string amount; shows an em dash when the amount is not a valid decimal. */
-export function Price({ amount, currency, locale, className }: PriceProps) {
+/** Renders a decimal-string amount; a null amount is a price on request, an invalid one an em dash. */
+export function Price({ amount, currency, locale, className, onRequestLabel = "—" }: PriceProps) {
   let text: string;
   try {
-    text = formatPrice(amount, currency, locale);
+    text = amount === null ? onRequestLabel : formatPrice(amount, currency, locale);
   } catch {
     text = "—";
   }

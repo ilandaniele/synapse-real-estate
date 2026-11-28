@@ -17,6 +17,11 @@ type DevelopmentRow = (typeof schema.developments)["$inferSelect"];
 
 type UnitScopedContent = Pick<DevelopmentManifest, "units" | "scenes" | "floorPlans" | "gallery">;
 
+/** «Consultar precio»: a unit whose price is hidden is published without it. */
+export function withPublicPrice<T extends { price: string | null; priceVisible: boolean }>(unit: T): T {
+  return unit.priceVisible ? unit : { ...unit, price: null };
+}
+
 /**
  * Keeps only the given units and drops everything that references any other unit: scenes, floor plans,
  * gallery items, and hotspots pointing into a dropped scene.
@@ -73,7 +78,7 @@ export async function buildManifest(
   const visibleIds = new Set(allUnits.filter((u) => isPubliclyVisible(u.status)).map((u) => u.id));
   const content = restrictToUnits(
     {
-      units: allUnits,
+      units: allUnits.map(withPublicPrice),
       scenes: allScenes,
       floorPlans: plans.map((p) => floorPlanToContract(config, p)),
       gallery: gallery.map((g) => galleryToContract(config, g)),

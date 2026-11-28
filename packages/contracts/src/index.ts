@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ROLES, UNIT_STATUSES, JOB_KINDS, JOB_STATUSES, RESERVATION_STATUSES, TRANSLATED_LOCALES, isValidDecimalAmount } from "@synapse/domain";
+import { PROPERTY_TYPES, ROLES, UNIT_STATUSES, JOB_KINDS, JOB_STATUSES, RESERVATION_STATUSES, TRANSLATED_LOCALES, isValidDecimalAmount } from "@synapse/domain";
 
 export const Uuid = z.string().uuid();
 export const IsoDate = z.string().datetime({ offset: true });
@@ -7,6 +7,7 @@ export const Slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80);
 export const Decimal = z.string().refine(isValidDecimalAmount, "Expected decimal string with up to 2 fractional digits");
 export const Currency = z.string().regex(/^[A-Z]{3}$/);
 export const UnitStatus = z.enum(UNIT_STATUSES);
+export const PropertyType = z.enum(PROPERTY_TYPES);
 export const Role = z.enum(ROLES);
 export const JobKind = z.enum(JOB_KINDS);
 export const JobStatus = z.enum(JOB_STATUSES);
@@ -110,7 +111,10 @@ export const Unit = z.object({
   name: z.string().min(1).max(120),
   slug: Slug,
   status: UnitStatus,
-  price: Decimal,
+  /** Null in the public manifest when the price is shown as «Consultar». */
+  price: Decimal.nullable(),
+  priceVisible: z.boolean(),
+  propertyType: PropertyType,
   currency: Currency,
   interiorArea: z.number().nonnegative(),
   plotArea: z.number().nonnegative(),
@@ -209,6 +213,9 @@ export const SessionUser = z.object({
 export type SessionUser = z.infer<typeof SessionUser>;
 
 export const UnitInput = Unit.omit({ id: true, developmentId: true, updatedAt: true, slug: true }).extend({
+  price: Decimal,
+  priceVisible: z.boolean().optional(),
+  propertyType: PropertyType.optional(),
   slug: Slug.optional(),
   translations: UnitTranslations.optional(),
 });

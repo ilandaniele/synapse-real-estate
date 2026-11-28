@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { UnitInput, type Unit } from "@synapse/contracts";
-import { canTransition, STATUS_META, UNIT_STATUSES, type UnitStatus } from "@synapse/domain";
+import { canTransition, PROPERTY_TYPE_LABELS, PROPERTY_TYPES, STATUS_META, UNIT_STATUSES, type PropertyType, type UnitStatus } from "@synapse/domain";
 import { Price, StatusBadge } from "@synapse/ui";
 import { api } from "@/lib/api";
 import { keys, useUnits } from "@/lib/queries";
@@ -75,6 +75,7 @@ export function UnitsTab({ developmentId, currency }: { developmentId: string; c
                   </td>
                   <td className={TD}>
                     <Price amount={unit.price} currency={unit.currency} />
+                    {!unit.priceVisible && <span className="ml-2 text-xs text-gray-500">(oculto: «Consultar»)</span>}
                   </td>
                   <td className={TD}>{unit.bedrooms}</td>
                   <td className={TD}>{unit.bathrooms}</td>
@@ -137,6 +138,8 @@ function UnitDialog({
   const [slug, setSlug] = useState(unit?.slug ?? "");
   const [status, setStatus] = useState<UnitStatus>("AVAILABLE");
   const [price, setPrice] = useState(unit?.price ?? "");
+  const [priceVisible, setPriceVisible] = useState(unit?.priceVisible ?? true);
+  const [propertyType, setPropertyType] = useState<PropertyType>(unit?.propertyType ?? "SINGLE_HOUSE");
   const [unitCurrency, setUnitCurrency] = useState(unit?.currency ?? currency);
   const [interiorArea, setInteriorArea] = useState(String(unit?.interiorArea ?? ""));
   const [plotArea, setPlotArea] = useState(String(unit?.plotArea ?? ""));
@@ -171,6 +174,8 @@ function UnitDialog({
       slug: slug.trim() === "" ? undefined : slug.trim(),
       status: unit?.status ?? status,
       price: price.trim(),
+      priceVisible,
+      propertyType,
       currency: unitCurrency.trim().toUpperCase(),
       interiorArea: parseNumber(interiorArea),
       plotArea: parseNumber(plotArea),
@@ -220,6 +225,10 @@ function UnitDialog({
           </SelectField>
         )}
         <TextField label="Precio" inputMode="decimal" value={price} disabled={readOnly} error={errors.price} hint="Decimal con punto, p. ej. 895000.00" testId="unit-field-price" onChange={(e) => setPrice(e.target.value)} />
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={priceVisible} disabled={readOnly} data-testid="unit-field-priceVisible" onChange={(e) => setPriceVisible(e.target.checked)} />
+          Mostrar el precio en el showroom (si no, «Consultar precio»)
+        </label>
         <TextField label="Moneda" maxLength={3} value={unitCurrency} disabled={readOnly} error={errors.currency} testId="unit-field-currency" onChange={(e) => setUnitCurrency(e.target.value)} />
         <TextField label="Superficie interior (m²)" inputMode="decimal" value={interiorArea} disabled={readOnly} error={errors.interiorArea} testId="unit-field-interiorArea" onChange={(e) => setInteriorArea(e.target.value)} />
         <TextField label="Parcela (m²)" inputMode="decimal" value={plotArea} disabled={readOnly} error={errors.plotArea} testId="unit-field-plotArea" onChange={(e) => setPlotArea(e.target.value)} />
@@ -227,6 +236,13 @@ function UnitDialog({
         <TextField label="Dormitorios" inputMode="numeric" value={bedrooms} disabled={readOnly} error={errors.bedrooms} testId="unit-field-bedrooms" onChange={(e) => setBedrooms(e.target.value)} />
         <TextField label="Baños" inputMode="numeric" value={bathrooms} disabled={readOnly} error={errors.bathrooms} testId="unit-field-bathrooms" onChange={(e) => setBathrooms(e.target.value)} />
         <TextField label="Plantas" inputMode="numeric" value={floors} disabled={readOnly} error={errors.floors} testId="unit-field-floors" onChange={(e) => setFloors(e.target.value)} />
+        <SelectField label="Tipo de propiedad" value={propertyType} disabled={readOnly} error={errors.propertyType} testId="unit-field-propertyType" onChange={(e) => setPropertyType(e.target.value as PropertyType)}>
+          {PROPERTY_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {PROPERTY_TYPE_LABELS.es[type]}
+            </option>
+          ))}
+        </SelectField>
         <TextField label="Tipo" value={unitType} disabled={readOnly} error={errors.unitType} testId="unit-field-unitType" onChange={(e) => setUnitType(e.target.value)} />
         <TextField label="Sector" value={sector} disabled={readOnly} error={errors.sector} testId="unit-field-sector" onChange={(e) => setSector(e.target.value)} />
         <TextField label="Orientación" value={orientation} disabled={readOnly} error={errors.orientation} testId="unit-field-orientation" onChange={(e) => setOrientation(e.target.value)} />

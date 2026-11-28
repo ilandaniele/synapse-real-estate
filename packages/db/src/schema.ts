@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import {
   bigint,
+  boolean,
   date,
   doublePrecision,
   index,
@@ -15,10 +16,11 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-import { JOB_STATUSES, RESERVATION_STATUSES, ROLES, UNIT_STATUSES, type ContentTranslations } from "@synapse/domain";
+import { JOB_STATUSES, PROPERTY_TYPES, RESERVATION_STATUSES, ROLES, UNIT_STATUSES, type ContentTranslations } from "@synapse/domain";
 
 export const roleEnum = pgEnum("role", ROLES);
 export const unitStatusEnum = pgEnum("unit_status", UNIT_STATUSES);
+export const propertyTypeEnum = pgEnum("property_type", PROPERTY_TYPES);
 export const jobStatusEnum = pgEnum("job_status", JOB_STATUSES);
 export const hotspotTypeEnum = pgEnum("hotspot_type", ["NAVIGATION", "INFO"]);
 export const assetStatusEnum = pgEnum("asset_status", ["PENDING_UPLOAD", "UPLOADED", "REJECTED"]);
@@ -183,6 +185,9 @@ export const units = pgTable(
     status: unitStatusEnum("status").notNull().default("UNLISTED"),
     /** numeric(14,2) is returned as a decimal string; never a float. */
     price: numeric("price", { precision: 14, scale: 2 }).notNull(),
+    /** False shows «Consultar» publicly; the price never leaves the backoffice. */
+    priceVisible: boolean("price_visible").notNull().default(true),
+    propertyType: propertyTypeEnum("property_type").notNull().default("SINGLE_HOUSE"),
     currency: text("currency").notNull().default("EUR"),
     interiorArea: numeric("interior_area", { precision: 10, scale: 2, mode: "number" }).notNull().default(0),
     plotArea: numeric("plot_area", { precision: 10, scale: 2, mode: "number" }).notNull().default(0),

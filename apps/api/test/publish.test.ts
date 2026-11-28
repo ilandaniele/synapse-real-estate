@@ -71,6 +71,16 @@ describe("publishing", () => {
     for (const s of m.scenes) for (const h of s.hotspots) if (h.targetSceneId) expect(sceneIds.has(h.targetSceneId)).toBe(true);
   });
 
+  it("publishes a hidden price as null while the admin still sees it", async () => {
+    const patch = await ctx.app.inject({ method: "PATCH", url: `${ADMIN}/units/${ctx.fx.unitA3}`, headers: { cookie: owner }, payload: { priceVisible: false } });
+    expect(patch.statusCode).toBe(200);
+    expect(patch.json()).toMatchObject({ priceVisible: false, price: expect.any(String) });
+    await publish();
+    const v3 = DevelopmentManifest.parse((await manifest()).json()).units.find((u) => u.code === "V3")!;
+    expect(v3).toMatchObject({ priceVisible: false, price: null });
+    await ctx.app.inject({ method: "PATCH", url: `${ADMIN}/units/${ctx.fx.unitA3}`, headers: { cookie: owner }, payload: { priceVisible: true } });
+  });
+
   it("returns 404 for a slug of a development that was never published", async () => {
     expect((await ctx.app.inject({ method: "GET", url: "/api/v1/public/developments/dev-b/manifest" })).statusCode).toBe(404);
   });

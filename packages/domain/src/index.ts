@@ -9,3 +9,4 @@ export * from "./permissions";
 export * from "./jobs";
 export * from "./filters";
 export * from "./reservations";
+export * from "./property-types";
