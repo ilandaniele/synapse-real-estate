@@ -9,6 +9,8 @@ import { EmptyState, ErrorState, Spinner } from "@synapse/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatKm } from "@/lib/format";
 import { clearRoute, showRoute } from "@/lib/map-route";
+import { GOOGLE_MAPS_KEY } from "@/lib/google-maps";
+import { Photoreal3D } from "./Photoreal3D";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const WORKER_URL = "/vendor/maplibre-gl-worker.mjs";
@@ -43,6 +45,7 @@ export function LocationView({ development, pois }: { development: Development; 
   const [category, setCategory] = useState<Category | "ALL">("ALL");
   const [selected, setSelected] = useState<string | null>(null);
   const [routedPoi, setRoutedPoi] = useState<string | null>(null);
+  const [mode, setMode] = useState<"2d" | "3d">("2d");
   const { locale, t } = useI18n();
 
   const indexed = useMemo(() => pois.map((poi, i) => ({ poi, i })), [pois]);
@@ -233,6 +236,23 @@ export function LocationView({ development, pois }: { development: Development; 
             />
           </div>
         ) : null}
+        {GOOGLE_MAPS_KEY ? (
+          <div role="group" aria-label={t.location.viewMode} className="absolute left-3 top-3 z-30 flex gap-1 rounded-full bg-white/95 p-1 shadow">
+            {(["2d", "3d"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={mode === m}
+                data-testid={`map-mode-${m}`}
+                onClick={() => setMode(m)}
+                className={`min-h-11 rounded-full px-4 text-sm font-medium ${mode === m ? "bg-[#0b1220] text-white" : "text-slate-800 hover:bg-slate-100"}`}
+              >
+                {m === "2d" ? t.location.mode2d : t.location.mode3d}
+              </button>
+            ))}
+          </div>
+        ) : null}
+        {GOOGLE_MAPS_KEY && mode === "3d" ? <Photoreal3D development={development} apiKey={GOOGLE_MAPS_KEY} /> : null}
         <p
           data-testid="map-attribution"
           className="absolute bottom-0 right-0 z-10 max-w-full rounded-tl-md bg-white/90 px-2 py-1 text-[11px] leading-tight text-slate-700"

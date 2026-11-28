@@ -5,6 +5,7 @@ test.describe("Flujo S — ruta a un punto de interés", () => {
     await page.goto("/ubicacion");
     const map = page.getByTestId("map-container");
     await expect(page.getByTestId("poi-route")).toHaveCount(0);
+    await expect(page.getByTestId("map-mode-3d"), "sin NEXT_PUBLIC_GOOGLE_MAPS_KEY no se ofrece ni se carga Google 3D").toHaveCount(0);
 
     await page.getByRole("button", { name: /Playa del Faro/ }).click();
     await expect(page.getByTestId("poi-route")).toContainText(/A \d+,\d km en línea recta/);

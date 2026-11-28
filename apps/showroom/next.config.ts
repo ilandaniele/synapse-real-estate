@@ -11,7 +11,10 @@ const nextConfig: NextConfig = {
     "@synapse/domain",
     "@synapse/contracts",
   ],
-  headers: async () => securityHeaders(["https://tiles.openfreemap.org"], { googleSignIn: true }),
+  headers: async () => securityHeaders(["https://tiles.openfreemap.org"], {
+      googleSignIn: true,
+      googleMaps: Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY),
+    }),
   turbopack: {
     root: path.resolve(import.meta.dirname, "../.."),
   },

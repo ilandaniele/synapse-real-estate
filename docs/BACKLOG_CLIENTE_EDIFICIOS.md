@@ -51,7 +51,7 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 |---|---|---|---|
 | Vista de edificio con pisos y disponibilidad por piso | C, IG urbania3d/andre | **Hecho:** en `/unidades`, una pila por edificio con «Piso N · X de Y disponibles»; un clic filtra la grilla. La ficha muestra edificio y piso | Torre 3D con pisos resaltados en el masterplan. |
 | Día/noche con hora ajustable | C, IG winbuild/andre | **Hecho:** slider de hora (00–23) en el masterplan: mueve el sol, cambia cielo y luz ambiente, y de noche enciende ventanas y lámparas | Hora real según la ubicación, si se pide. |
-| Entorno realista (Google) | C, IG urbania3d/inzide | MapLibre 2D | Google Photorealistic 3D Tiles. **Requiere API key y es pago: falta OK.** |
+| Entorno realista (Google) | C, IG urbania3d/inzide | MapLibre 2D | **Hecho (código):** botón «Mapa / 3D realista» en Ubicación con Google Photorealistic 3D (`gmp-map-3d`). Se activa solo con `NEXT_PUBLIC_GOOGLE_MAPS_KEY`; sin key no se muestra ni llama a Google. **La key es paga: la crea el cliente.** |
 | Corte «dollhouse» de unidad | IG lz_render | **Hecho:** «Vista sin techo» en la tarjeta de una villa: un plano de corte a 2,4 m quita techo y planta alta, aparecen piso, tabiques y muebles de planta baja (parte `_Interior` del GLB) y la tarjeta lista superficies (interior, terraza, total construido, parcela). Se apaga al elegir otra unidad | Interiores reales por tipología (hoy volúmenes genéricos); unidades de edificio. |
 | Etiquetas flotantes clicables en la torre | IG urbania3d/andre | **Hecho** para villas y amenities (`markerPosition` editable en X/Y/Z desde el admin; tarjeta en el masterplan) | Faltan pisos/torres (el masterplan demo no tiene torres) y ubicar la etiqueta haciendo clic en el modelo. |
 

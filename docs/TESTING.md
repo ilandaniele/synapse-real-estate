@@ -107,7 +107,7 @@ Specs (`tests/e2e`):
 | `flow-p-typologies` | `/unidades` shows one card per typology (m² range, bedrooms, «X de Y disponibles», «Desde» price). Picking «Villa 4D» presses the card and filters the grid to that typology; picking it again clears the filter |
 | `flow-q-bulk-units` | Admin «Edición masiva»: an invalid price (`1.234`) is flagged, two prices are saved in one request («Guardar 2 cambios») and show in the units table, then restored |
 | `flow-r-day-night` | Masterplan «Hora del día»: the slider moves to 21:00 (`data-night=true`), then ArrowLeft twice brings it to 19:00 (day again) |
-| `flow-s-poi-route` | «Ubicación»: picking «Playa del Faro» shows «A N km en línea recta» and an OpenStreetMap «Cómo llegar» link (English too); when the map loads, `data-route` marks the drawn line |
+| `flow-s-poi-route` | «Ubicación»: picking «Playa del Faro» shows «A N km en línea recta» and an OpenStreetMap «Cómo llegar» link (English too); when the map loads, `data-route` marks the drawn line; without `NEXT_PUBLIC_GOOGLE_MAPS_KEY` the «3D realista» toggle is absent |
 | `flow-t-org-home` | «Proyectos» shows the organization name and both published demo projects with availability; opening «Mirador del Puerto» makes it the active development (`site-name`) and marks it as current. An editor sees no brand form in «Mi cuenta»; the owner changes tagline and color and `/proyectos` shows both |
 | `flow-u-amenity-labels` | On the masterplan (desktop) the «Piscina comunitaria» floating label opens its card with the description; clicking villa V1 closes it and shows the unit card |
 | `flow-v-material-variants` | Villa 6 living: «Comparar materiales» starts on «Original», «Porcelanato» loads the `living-porcelanato` media and is pressed, «Original» comes back; after moving to the kitchen (no variants, no toggle) and back, the living is on «Original» again. Variants never show as rooms of their own |
@@ -119,7 +119,9 @@ Specs (`tests/e2e`):
 | `i18n` | Switch to English: `lang`, menu, heading, unit count, status filter and page title change, the choice survives a reload, and switching back restores Spanish; with no cookie an `en-US` browser gets English; in English the tour rooms, hotspot and unit description show the seeded translations while the untranslated unit name stays in Spanish |
 | `a11y-touch-visual` | Tab through the main menu with visible focus; select a villa with the keyboard; accessibility-tree snapshots (what a screen reader is given) of the main menu, Villa 3's card and the contact form with its errors; mobile menu, tap a villa, swipe the panorama and tap a hotspot; a two-finger pinch zooms the masterplan in (the gap between the V1 and V7 labels grows); 15 visual baselines (5 pages × 3 projects, 3D canvas masked) |
 
-**Last full run (2026-11-28, after the dynamic home): 79 passed, 0 failed, 2 skipped (2.8 min); `pnpm typecheck` and `pnpm build` exit 0. The first run failed 4: the three home snapshots (changed by design, regenerated after a visual check) and `flow-y` (fixed plot count; the E2E data publishes one more villa than dev, so it now compares with the units counter).**
+**Last full run (2026-11-28, after the optional Google 3D view): 79 passed, 0 failed, 2 skipped (2.8 min); `pnpm typecheck`, `pnpm test` and `pnpm build` exit 0. The Google 3D view itself was not exercised: there is no API key.**
+
+**Previous run (2026-11-28, after the dynamic home): 79 passed, 0 failed, 2 skipped (2.8 min); `pnpm typecheck` and `pnpm build` exit 0. The first run failed 4: the three home snapshots (changed by design, regenerated after a visual check) and `flow-y` (fixed plot count; the E2E data publishes one more villa than dev, so it now compares with the units counter).**
 
 Previous full run (2026-11-28, after the balcony view): 78 passed, 0 failed, 2 skipped (2.8 min); `pnpm typecheck`, `pnpm test` and `pnpm build` exit 0 (API 253 passed, 6 skipped; showroom 25; 3d-engine 30).
 
