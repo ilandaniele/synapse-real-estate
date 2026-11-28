@@ -463,6 +463,7 @@ export const amenities = pgTable(
     description: text("description").notNull().default(""),
     imagePath: text("image_path"),
     sortOrder: integer("sort_order").notNull().default(0),
+    markerPosition: jsonb("marker_position").$type<[number, number, number] | null>(),
     translations: translations(),
     createdAt: createdAt(),
   },

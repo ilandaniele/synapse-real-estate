@@ -1,0 +1,1 @@
+ALTER TABLE "amenities" ADD COLUMN "marker_position" jsonb;

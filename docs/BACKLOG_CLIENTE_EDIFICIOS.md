@@ -53,7 +53,7 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 | Día/noche con hora ajustable | C, IG winbuild/andre | **Hecho:** slider de hora (00–23) en el masterplan: mueve el sol, cambia cielo y luz ambiente, y de noche enciende ventanas y lámparas | Hora real según la ubicación, si se pide. |
 | Entorno realista (Google) | C, IG urbania3d/inzide | MapLibre 2D | Google Photorealistic 3D Tiles. **Requiere API key y es pago: falta OK.** |
 | Corte «dollhouse» de unidad | IG lz_render | — | Vista sin techo de una unidad, con panel de superficies. |
-| Etiquetas flotantes clicables en la torre | IG urbania3d/andre | Existe para villas | Reusar para pisos y amenities. |
+| Etiquetas flotantes clicables en la torre | IG urbania3d/andre | **Hecho** para villas y amenities (`markerPosition` editable en X/Y/Z desde el admin; tarjeta en el masterplan) | Faltan pisos/torres (el masterplan demo no tiene torres) y ubicar la etiqueta haciendo clic en el modelo. |
 
 ## 4. Unidad
 

@@ -78,12 +78,19 @@ export function AmenitiesTab({ developmentId }: { developmentId: string }) {
   );
 }
 
+const MARKER_AXES = ["X", "Y", "Z"] as const;
+
+function parseMarker(values: string[]): number[] | null {
+  return values.every((v) => v.trim() === "") ? null : values.map(parseNumber);
+}
+
 function AmenityDialog({ developmentId, target, onClose }: { developmentId: string; target: EditTarget; onClose: () => void }) {
   const queryClient = useQueryClient();
   const amenity = target.mode === "edit" ? target.amenity : null;
   const [name, setName] = useState(amenity?.name ?? "");
   const [description, setDescription] = useState(amenity?.description ?? "");
   const [sortOrder, setSortOrder] = useState(String(amenity?.sortOrder ?? 0));
+  const [marker, setMarker] = useState<string[]>(amenity?.markerPosition?.map(String) ?? ["", "", ""]);
   const image = useImageInput({ required: false });
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const english = useEnglishText(amenity?.translations);
@@ -106,7 +113,7 @@ function AmenityDialog({ developmentId, target, onClose }: { developmentId: stri
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const parsed = AmenityInput.safeParse({ name: name.trim(), description: description.trim(), sortOrder: parseNumber(sortOrder), translations: english.translations });
+    const parsed = AmenityInput.safeParse({ name: name.trim(), description: description.trim(), sortOrder: parseNumber(sortOrder), markerPosition: parseMarker(marker), translations: english.translations });
     const errors: FieldErrors = parsed.success ? {} : zodFieldErrors(parsed.error);
     const imageError = image.validate();
     if (imageError) errors.image = imageError;
@@ -119,6 +126,7 @@ function AmenityDialog({ developmentId, target, onClose }: { developmentId: stri
   };
 
   const errors = { ...apiFieldErrors(save.error), ...clientErrors };
+  const markerError = Object.entries(errors).find(([key]) => key.startsWith("markerPosition"))?.[1];
 
   return (
     <Modal title={amenity ? `Amenity «${amenity.name}»` : "Nuevo amenity"} onClose={onClose} testId="amenity-dialog">
@@ -126,6 +134,24 @@ function AmenityDialog({ developmentId, target, onClose }: { developmentId: stri
         <TextField label="Nombre" value={name} error={errors.name} testId="amenity-field-name" onChange={(e) => setName(e.target.value)} />
         <TextField label="Orden" inputMode="numeric" value={sortOrder} error={errors.sortOrder} hint="Los menores se muestran primero" testId="amenity-field-order" onChange={(e) => setSortOrder(e.target.value)} />
         <TextAreaField label="Descripción" className="md:col-span-2" value={description} error={errors.description} testId="amenity-field-description" onChange={(e) => setDescription(e.target.value)} />
+        <fieldset className="md:col-span-2" data-testid="amenity-field-marker">
+          <legend className="text-sm font-medium text-slate-800">Etiqueta en el masterplan (opcional)</legend>
+          <div className="mt-1 grid grid-cols-3 gap-3">
+            {MARKER_AXES.map((axis, i) => (
+              <TextField
+                key={axis}
+                label={axis}
+                inputMode="decimal"
+                value={marker[i]}
+                testId={`amenity-field-marker-${axis.toLowerCase()}`}
+                onChange={(e) => setMarker(marker.map((v, j) => (j === i ? e.target.value : v)))}
+              />
+            ))}
+          </div>
+          <p className={`mt-1 text-xs ${markerError ? "text-red-700" : "text-slate-600"}`}>
+            {markerError ?? "Coordenadas del modelo 3D en metros (Y es la altura). Dejá los tres vacíos para no mostrar etiqueta."}
+          </p>
+        </fieldset>
         <EnglishFields fields={ENGLISH_FIELDS} {...english} errors={errors} testId="amenity-field-en" />
         <div className="md:col-span-2">
           <ImageField label="Render (opcional)" currentUrl={amenity?.imageUrl ?? undefined} error={errors.image} testId="amenity-field-image" {...image.fieldProps} />

@@ -20,6 +20,7 @@ import {
   type Vec3,
 } from "./helpers";
 import { applyUnitVisual, prepareModel, setInteriorGlow } from "./scene-prep";
+import { AmenityLabel, type MasterplanAmenity } from "./AmenityLabel";
 import { UnitLabel } from "./UnitLabel";
 
 export interface MasterplanModelProps {
@@ -35,6 +36,9 @@ export interface MasterplanModelProps {
   onReady: () => void;
   locale: Locale;
   daylight: Daylight;
+  amenities: MasterplanAmenity[];
+  selectedAmenityId: string | null;
+  onAmenitySelect: (amenityId: string) => void;
 }
 
 /** Everything that lives inside the R3F canvas: model, picking, highlight, labels, lights, camera. */
@@ -51,6 +55,9 @@ export function MasterplanModel({
   onReady,
   locale,
   daylight,
+  amenities,
+  selectedAmenityId,
+  onAmenitySelect,
 }: MasterplanModelProps) {
   // Draco decoders live on a CDN by default; the showroom must not fetch anything remote.
   const gltf = useGLTF(modelUrl, false);
@@ -207,6 +214,19 @@ export function MasterplanModel({
               />
             );
           })
+        : null}
+
+      {showLabels
+        ? amenities.map(({ markerPosition, ...amenity }) =>
+            markerPosition ? (
+              <AmenityLabel
+                key={amenity.id}
+                amenity={{ ...amenity, markerPosition }}
+                selected={amenity.id === selectedAmenityId}
+                onSelect={onAmenitySelect}
+              />
+            ) : null,
+          )
         : null}
 
       <CameraRig overall={bounds} villas={villasBox} focus={selectedNode ? selectedNode.box : null} preset={cameraPreset} />

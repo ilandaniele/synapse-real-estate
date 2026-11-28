@@ -11,6 +11,7 @@ import { applyFilters, hasActiveFilters } from "@/lib/filters";
 import { sortUnits, unitHasTour } from "@/lib/manifest";
 import { trackVisit } from "@/lib/analytics";
 import { useShowroomStore } from "@/lib/store";
+import { AmenityCard } from "./AmenityCard";
 import { TimeOfDaySlider } from "./TimeOfDaySlider";
 import { UnitCard } from "./UnitCard";
 import { UnitFilters } from "./UnitFilters";
@@ -30,7 +31,7 @@ function ViewerLoading() {
 }
 
 export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) {
-  const { development, units: rawUnits, scenes } = manifest;
+  const { development, units: rawUnits, scenes, amenities } = manifest;
   const units = useMemo(() => sortUnits(rawUnits), [rawUnits]);
   const legend = useMemo(() => PUBLIC_STATUSES.filter((s) => units.some((u) => u.status === s)), [units]);
   const filters = useShowroomStore((s) => s.filters);
@@ -40,6 +41,8 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
   const [hour, setHour] = useState(DEFAULT_HOUR);
+  const [amenityId, setAmenityId] = useState<string | null>(null);
+  const amenity = amenities.find((a) => a.id === amenityId) ?? null;
   const { locale, t } = useI18n();
   const labels = STATUS_LABELS[locale];
 
@@ -54,6 +57,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
     (id: string | null) => {
       const unit = units.find((u) => u.id === id);
       selectUnit(unit?.code ?? null);
+      if (unit) setAmenityId(null);
       if (unit) trackVisit("UNIT", unit.id);
     },
     [units, selectUnit],
@@ -80,6 +84,12 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
         filterMatch={active ? filterMatch : undefined}
         locale={locale}
         hour={hour}
+        amenities={amenities}
+        selectedAmenityId={amenityId}
+        onAmenitySelect={(id) => {
+          selectUnit(null);
+          setAmenityId(id);
+        }}
       />
 
       <TimeOfDaySlider hour={hour} onChange={setHour} className="absolute bottom-3 right-3 z-20 md:bottom-auto md:right-4 md:top-16" />
@@ -184,6 +194,10 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
       {selected ? (
         <div className={`absolute inset-x-3 bottom-16 z-10 md:inset-x-auto md:bottom-4 md:right-4 md:w-96 ${panelOpen ? "max-md:hidden" : ""}`}>
           <UnitCard unit={selected} hasTour={unitHasTour(scenes, selected.id)} onClose={() => selectUnit(null)} />
+        </div>
+      ) : amenity ? (
+        <div className={`absolute inset-x-3 bottom-16 z-10 md:inset-x-auto md:bottom-4 md:right-4 md:w-96 ${panelOpen ? "max-md:hidden" : ""}`}>
+          <AmenityCard amenity={amenity} onClose={() => setAmenityId(null)} />
         </div>
       ) : null}
     </div>

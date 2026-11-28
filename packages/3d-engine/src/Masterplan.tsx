@@ -7,6 +7,7 @@ import type { Unit } from "@synapse/contracts";
 import { DEFAULT_HOUR, DEFAULT_LOCALE, type Locale } from "@synapse/domain";
 import { daylightAt } from "./daylight";
 import type { CameraPreset } from "./helpers";
+import type { MasterplanAmenity } from "./AmenityLabel";
 import { MasterplanErrorBoundary } from "./MasterplanErrorBoundary";
 import { MasterplanModel } from "./MasterplanModel";
 import { MasterplanStyles } from "./MasterplanStyles";
@@ -33,7 +34,14 @@ export interface MasterplanProps {
   locale?: Locale;
   /** Hour of the day (0–23) that drives the sun, the sky and the lit interiors. */
   hour?: number;
+  /** Shared spaces with a `markerPosition` get a floating label when labels are shown. */
+  amenities?: MasterplanAmenity[];
+  selectedAmenityId?: string | null;
+  onAmenitySelect?: (amenityId: string) => void;
 }
+
+const NO_AMENITIES: MasterplanAmenity[] = [];
+const ignoreAmenity = () => {};
 
 type GlSupport = "unknown" | "yes" | "no";
 
@@ -65,6 +73,9 @@ export function Masterplan({
   cameraPreset = "overview",
   locale = DEFAULT_LOCALE,
   hour = DEFAULT_HOUR,
+  amenities = NO_AMENITIES,
+  selectedAmenityId = null,
+  onAmenitySelect = ignoreAmenity,
 }: MasterplanProps) {
   const strings = MASTERPLAN_STRINGS[locale];
   const daylight = useMemo(() => daylightAt(hour), [hour]);
@@ -136,6 +147,9 @@ export function Masterplan({
                 onReady={handleReady}
                 locale={locale}
                 daylight={daylight}
+                amenities={amenities}
+                selectedAmenityId={selectedAmenityId}
+                onAmenitySelect={onAmenitySelect}
               />
             </Suspense>
           </Canvas>

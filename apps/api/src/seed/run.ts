@@ -128,10 +128,10 @@ const CONSTRUCTION = [
 
 /** Fictional shared facilities of the demo development, without renders. */
 const AMENITIES = [
-  { name: "Piscina comunitaria", description: "Piscina exterior con solárium y vistas al mar." },
-  { name: "Gimnasio", description: "Sala equipada abierta las 24 horas." },
-  { name: "Club social", description: "Salón con cocina para reuniones y eventos." },
-  { name: "Seguridad 24 h", description: "Acceso controlado y vigilancia permanente." },
+  { name: "Piscina comunitaria", description: "Piscina exterior con solárium y vistas al mar.", markerPosition: [-44, 6, -5.4] },
+  { name: "Gimnasio", description: "Sala equipada abierta las 24 horas.", markerPosition: [44, 6, 2.2] },
+  { name: "Club social", description: "Salón con cocina para reuniones y eventos.", markerPosition: [0, 6, 2.3] },
+  { name: "Seguridad 24 h", description: "Acceso controlado y vigilancia permanente.", markerPosition: [-88, 6, 0.6] },
 ] as const;
 
 const PAYMENT_PLANS = [

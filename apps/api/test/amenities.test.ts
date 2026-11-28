@@ -33,6 +33,18 @@ describe("amenities CRUD", () => {
     expect((await send("DELETE", `${ADMIN}/amenities/${amenity.id}`, editor)).statusCode).toBe(404);
   });
 
+  it("stores an optional marker position in the masterplan and clears it", async () => {
+    const created = await send("POST", list(), editor, { name: "Club", markerPosition: [12.5, 3, -40] });
+    expect(created.statusCode).toBe(201);
+    const amenity = Amenity.parse(created.json());
+    expect(amenity.markerPosition).toEqual([12.5, 3, -40]);
+    for (const invalid of [[1, 2], [1, 2, "x"], [0, 0, 20000]]) {
+      expect((await send("PATCH", `${ADMIN}/amenities/${amenity.id}`, editor, { markerPosition: invalid })).statusCode, JSON.stringify(invalid)).toBe(400);
+    }
+    const cleared = await send("PATCH", `${ADMIN}/amenities/${amenity.id}`, editor, { markerPosition: null });
+    expect(cleared.json()).toMatchObject({ markerPosition: null });
+  });
+
   it("accepts an amenity without a photo", async () => {
     const res = await send("POST", list(), editor, { name: "Gimnasio" });
     expect(res.statusCode).toBe(201);

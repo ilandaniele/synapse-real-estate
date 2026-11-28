@@ -2,6 +2,9 @@ import { z } from "zod";
 import { LEAD_KINDS, PROPERTY_TYPES, ROLES, UNIT_STATUSES, JOB_KINDS, JOB_STATUSES, RESERVATION_STATUSES, TRANSLATED_LOCALES, isValidDecimalAmount } from "@synapse/domain";
 
 export const Uuid = z.string().uuid();
+/** A point in the masterplan model, in metres. */
+export const ModelPoint = z.tuple([z.number(), z.number(), z.number()]);
+const ModelPointInput = z.tuple([z.number().min(-10000).max(10000), z.number().min(-10000).max(10000), z.number().min(-10000).max(10000)]);
 export const IsoDate = z.string().datetime({ offset: true });
 export const Slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(80);
 export const Decimal = z.string().refine(isValidDecimalAmount, "Expected decimal string with up to 2 fractional digits");
@@ -133,6 +136,7 @@ export const Amenity = z.object({
   description: z.string(),
   imageUrl: z.string().nullable(),
   sortOrder: z.number().int(),
+  markerPosition: ModelPoint.nullable().default(null),
   translations: AmenityTranslations.default({}),
 });
 export type Amenity = z.infer<typeof Amenity>;
@@ -184,7 +188,7 @@ export const Unit = z.object({
   orientation: z.string().nullable(),
   description: z.string().max(4000),
   meshNames: z.array(z.string()),
-  labelPosition: z.tuple([z.number(), z.number(), z.number()]).nullable(),
+  labelPosition: ModelPoint.nullable(),
   translations: UnitTranslations.default({}),
   updatedAt: IsoDate,
 });
@@ -433,9 +437,10 @@ const AmenityFields = ImageSource.extend({
   name: z.string().trim().min(1).max(120),
   description: z.string().max(2000),
   sortOrder: SortOrder,
+  markerPosition: ModelPointInput.nullable(),
   translations: AmenityTranslations.optional(),
 });
-export const AmenityInput = AmenityFields.extend({ description: z.string().max(2000).default(""), sortOrder: SortOrder.default(0) });
+export const AmenityInput = AmenityFields.extend({ description: z.string().max(2000).default(""), sortOrder: SortOrder.default(0), markerPosition: ModelPointInput.nullable().default(null) });
 export type AmenityInput = z.infer<typeof AmenityInput>;
 export const AmenityPatch = AmenityFields.partial();
 

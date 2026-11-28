@@ -181,6 +181,7 @@ export function amenityToContract(config: Config, a: Row<"amenities">): Amenity 
     description: a.description,
     imageUrl: a.imagePath ? mediaUrl(config, a.imagePath) : null,
     sortOrder: a.sortOrder,
+    markerPosition: a.markerPosition ?? null,
     translations: a.translations,
   };
 }
