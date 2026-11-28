@@ -57,6 +57,12 @@ export function canTransition(from: UnitStatus, to: UnitStatus): boolean {
   return from === to || ALLOWED_TRANSITIONS[from].includes(to);
 }
 
+const FOR_SALE: readonly UnitStatus[] = ["AVAILABLE", "PRESALE"];
+
+export function isForSale(status: UnitStatus): boolean {
+  return FOR_SALE.includes(status);
+}
+
 export function isPubliclyVisible(status: UnitStatus): boolean {
   return status !== "UNLISTED";
 }

@@ -1,4 +1,4 @@
-import type { UnitStatus } from "./availability";
+import { isForSale, type UnitStatus } from "./availability";
 import type { Locale } from "./locale";
 
 export interface PlacedUnit {
@@ -13,8 +13,6 @@ export interface FloorSummary {
   available: number;
 }
 
-const FOR_SALE: readonly UnitStatus[] = ["AVAILABLE", "PRESALE"];
-
 export function floorAvailability(units: readonly PlacedUnit[], building: { id: string; floors: number }): FloorSummary[] {
   const floors = Array.from({ length: building.floors }, (_, i) => ({ level: building.floors - 1 - i, total: 0, available: 0 }));
   for (const unit of units) {
@@ -22,7 +20,7 @@ export function floorAvailability(units: readonly PlacedUnit[], building: { id: 
     const floor = floors[building.floors - 1 - unit.floorLevel];
     if (!floor) continue;
     floor.total += 1;
-    if (FOR_SALE.includes(unit.status)) floor.available += 1;
+    if (isForSale(unit.status)) floor.available += 1;
   }
   return floors;
 }

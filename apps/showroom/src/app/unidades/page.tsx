@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { EmptyState } from "@synapse/ui";
 import { BuildingFloors } from "@/components/BuildingFloors";
 import { ManifestGate } from "@/components/ManifestGate";
+import { TypologyCards } from "@/components/TypologyCards";
 import { UnitFilters } from "@/components/UnitFilters";
 import { UnitTile } from "@/components/UnitTile";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -33,6 +34,7 @@ function UnitsGrid({ manifest }: { manifest: DevelopmentManifest }) {
       </div>
 
       <div>
+        <TypologyCards units={manifest.units} currency={manifest.development.currency} />
         {manifest.buildings.length > 0 ? <BuildingFloors buildings={manifest.buildings} units={manifest.units} /> : null}
         {filtered.length === 0 ? (
           <EmptyState

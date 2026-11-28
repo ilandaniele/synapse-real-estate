@@ -9,6 +9,7 @@ export function toUnitFilter(f: FilterState): UnitFilter {
   if (/^\d+$/.test(f.minBedrooms)) filter.minBedrooms = Number(f.minBedrooms);
   if (isValidDecimalAmount(f.maxPrice.trim())) filter.maxPrice = f.maxPrice.trim();
   if (f.floor) filter.floor = f.floor;
+  if (f.unitType) filter.unitType = f.unitType;
   return filter;
 }
 

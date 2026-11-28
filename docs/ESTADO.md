@@ -27,6 +27,6 @@ repositorio público en GitHub.
 - [x] Stripe Checkout con webhook firmado como proveedor real (ADR-023); cobrar exige cuenta propia.
 - [x] Sin SMTP, enlaces de invitación y de restablecimiento copiables desde el admin (ADR-024).
 - [ ] Backlog del cliente ([BACKLOG_CLIENTE_EDIFICIOS.md](BACKLOG_CLIENTE_EDIFICIOS.md)): hechos tipo de propiedad,
-  «Consultar precio», botón WhatsApp, «Cotizá tu propiedad», avance de obra (`/obra`), amenities (en «Áreas»), descripción de puntos de interés y estados Preventa/Próximamente/Bloqueada/No disponible formas de pago (anticipo y cuotas en la ficha) y edificios con disponibilidad por piso; faltan home de organización, día/noche, materiales A/B, edición masiva y más.
+  «Consultar precio», botón WhatsApp, «Cotizá tu propiedad», avance de obra (`/obra`), amenities (en «Áreas»), descripción de puntos de interés y estados Preventa/Próximamente/Bloqueada/No disponible, formas de pago (anticipo y cuotas en la ficha) edificios con disponibilidad por piso y tarjetas de tipología; faltan home de organización, día/noche, materiales A/B, edición masiva y más.
 
 Detalle de avance, comandos y resultados de tests: [PROGRESS.md](PROGRESS.md).

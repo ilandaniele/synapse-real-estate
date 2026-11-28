@@ -62,7 +62,7 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 | Tour 360 | C | Hecho (Marzipano + render Blender) | Panoramas reales por unidad (ver §5). |
 | Vista real desde el balcón | C, IG andre | — | Panorama `PANO_balcon` a la altura de cada piso, con foto de dron o render del entorno. |
 | Comparar materiales | C | — | Variantes de panorama por escena (`variant`) y selector A/B. |
-| Tarjetas de tipología | IG andre | Ficha de unidad | Agrupar por tipología («Tipo A», m², dormitorios). |
+| Tarjetas de tipología | IG andre | **Hecho:** tarjetas en `/unidades` por tipología (rango de m² y dormitorios, disponibles, «Desde» precio) que filtran la grilla | Imagen o plano por tipología, si se pide. |
 | Filtros | C | Hechos (masterplan/unidades); piso hecho en `/unidades` | Agregar tipo. |
 | Renders | C | Galería | — |
 | POI con descripción y distancias | C, IG winbuild | **Hecho:** campo `description` (con inglés) editable en el admin; se ve al elegir el punto en «Ubicación» | Ruta dibujada en el mapa. |

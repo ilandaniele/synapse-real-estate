@@ -104,14 +104,18 @@ Specs (`tests/e2e`):
 | `flow-m-poi-description` | «Ubicación» shows a point's description only once it is selected, also in English |
 | `flow-n-payment-plans` | Villa 3's sheet shows both seeded payment plans with the computed down payment, 24 installments of 22.750 € and the 468.000 € balance on handover, also in English; the admin «Formas de pago» tab rejects 101 %, creates a plan that lists first, and deletes it |
 | `flow-o-buildings` | The admin «Edificios» tab rejects 0 floors and creates «Torre E2E» with 3 floors; Villa 3 is placed on «Piso 2» and published. `/unidades` shows 3 floor chips (top first, empty floors disabled); picking «Piso 2» leaves only V3 and the sheet shows building and floor. The building is deleted and the development republished, so later specs see the seed |
+| `flow-p-typologies` | `/unidades` shows one card per typology (m² range, bedrooms, «X de Y disponibles», «Desde» price). Picking «Villa 4D» presses the card and filters the grid to that typology; picking it again clears the filter |
 | `csp` | Masterplan, tour and location pages log no Content Security Policy violations (catches the production CSP blocking the GLB decoder's WebAssembly) |
 | `kiosk` | Kiosk mode with Playwright's simulated clock: after 90 s idle the warning appears and 15 s later the showroom returns home with the search cleared; «Seguir navegando» cancels it; the mode persists across pages and `?kiosk=0` turns it off; no reset outside kiosk mode; the manifest opens fullscreen in kiosk mode |
 | `i18n` | Switch to English: `lang`, menu, heading, unit count, status filter and page title change, the choice survives a reload, and switching back restores Spanish; with no cookie an `en-US` browser gets English; in English the tour rooms, hotspot and unit description show the seeded translations while the untranslated unit name stays in Spanish |
 | `a11y-touch-visual` | Tab through the main menu with visible focus; select a villa with the keyboard; accessibility-tree snapshots (what a screen reader is given) of the main menu, Villa 3's card and the contact form with its errors; mobile menu, tap a villa, swipe the panorama and tap a hotspot; a two-finger pinch zooms the masterplan in (the gap between the V1 and V7 labels grows); 15 visual baselines (5 pages × 3 projects, 3D canvas masked) |
 
-**Last full run (2026-11-28, after buildings and floors): 66 passed, 1 failed, 2 skipped (`flow-f-invitations`,
-run without `E2E_SMTP_URL`), 2.4 min**, on PGlite, with `E2E_SHOWROOM_PORT=3002`. The failure was the `ficha-villa-6`
-mobile baseline (gallery images not loaded yet, 6 % of pixels); it passed when `a11y-touch-visual` was rerun on its own.
+**Last full run (2026-11-28, after typology cards): 68 passed, 0 failed, 2 skipped (`flow-f-invitations`,
+run without `E2E_SMTP_URL`), 2.3 min**, on PGlite, with `E2E_SHOWROOM_PORT=3002`. The `unidades` baselines were refreshed
+for the typology cards, and the `ficha-villa-6` mobile one because `flow-o` republishes after `flow-e` adds a gallery image,
+so the mobile project (which runs after the desktop flows) now sees six gallery images.
+
+Previous full run (2026-11-28, after buildings and floors): 66 passed, 1 failed (`ficha-villa-6` mobile, for that reason), 2 skipped.
 
 Previous full run (2026-11-28, after payment plans): 66 passed, 0 failed, 2 skipped, 2.3 min.
 

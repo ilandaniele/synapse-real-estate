@@ -132,6 +132,8 @@ export const es = {
     noMatch: "Ninguna unidad coincide con los filtros",
     floorsTitle: "Disponibilidad por piso",
     floorAvailable: (available: number, total: number) => `${available} de ${total} disponibles`,
+    typologiesTitle: "Tipologías",
+    fromPrice: (price: string) => `Desde ${price}`,
   },
   filters: {
     label: "Filtrar unidades",

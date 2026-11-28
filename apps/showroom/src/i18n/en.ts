@@ -134,6 +134,8 @@ export const en: Messages = {
     noMatch: "No unit matches the filters",
     floorsTitle: "Availability by floor",
     floorAvailable: (available, total) => `${available} of ${total} available`,
+    typologiesTitle: "Typologies",
+    fromPrice: (price) => `From ${price}`,
   },
   filters: {
     label: "Filter units",
