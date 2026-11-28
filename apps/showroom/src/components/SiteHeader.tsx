@@ -9,6 +9,7 @@ import { LocaleSwitch } from "@/i18n/LocaleSwitch";
 import { useManifest } from "@/lib/query";
 
 const NAV = [
+  { slug: "proyectos", href: "/proyectos" },
   { slug: "inicio", href: "/" },
   { slug: "masterplan", href: "/masterplan" },
   { slug: "areas", href: "/areas" },

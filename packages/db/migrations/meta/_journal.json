@@ -127,6 +127,13 @@
       "when": 1795895656260,
       "tag": "0017_buildings_floors",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1795898938517,
+      "tag": "0018_organization_branding",
+      "breakpoints": true
     }
   ]
 }

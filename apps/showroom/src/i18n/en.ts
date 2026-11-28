@@ -40,6 +40,7 @@ export const en: Messages = {
     mainNav: "Main",
     language: "Language",
     nav: {
+      proyectos: "Projects",
       inicio: "Home",
       masterplan: "Masterplan",
       areas: "Amenities",
@@ -107,6 +108,15 @@ export const en: Messages = {
     next: "Next image",
     empty: "No images in the gallery yet",
     enlarge: (title) => `Enlarge: ${title}`,
+  },
+  portfolio: {
+    title: "Our projects",
+    loading: "Loading projects…",
+    error: "The projects could not be loaded.",
+    empty: "No projects have been published yet",
+    availability: (available, total) => `${available} of ${total} units available`,
+    current: "You are viewing this project",
+    open: (name) => `View ${name}`,
   },
   progress: {
     title: "Construction progress",

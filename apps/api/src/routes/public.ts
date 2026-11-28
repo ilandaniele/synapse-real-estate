@@ -1,13 +1,14 @@
 import { randomUUID } from "node:crypto";
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import { DevelopmentManifest, LeadInput, VisitEventInput } from "@synapse/contracts";
-import { developments, leads, publications, recordVisit, units } from "@synapse/db";
+import { DevelopmentManifest, LeadInput, OrganizationPortfolio, VisitEventInput } from "@synapse/contracts";
+import { developments, leads, organizations, publications, recordVisit, units } from "@synapse/db";
 import { isPubliclyVisible } from "@synapse/domain";
 import { hashIp } from "../lib/auth";
 import { badRequest, notFound } from "../lib/errors";
 import { enqueueWebhookEvent } from "../lib/webhooks";
 import { SlugParams } from "../lib/params";
+import { organizationColumns } from "./admin/organization";
 
 export interface PublicRouteOptions {
   leadRateLimit: number;
@@ -31,6 +32,29 @@ export default async function publicRoutes(app: FastifyInstance, opts: PublicRou
     reply.header("Cache-Control", "public, max-age=30, stale-while-revalidate=300");
     if (request.headers["if-none-match"] === etag) return reply.status(304).send();
     return DevelopmentManifest.parse(row.snapshot);
+  });
+
+  app.get("/organizations/:slug", async (request, reply) => {
+    const { slug } = SlugParams.parse(request.params);
+    const rows = await app.db
+      .selectDistinctOn([developments.name, developments.id], {
+        organization: organizationColumns,
+        development: sql<unknown>`${publications.snapshot}->'development'`,
+        totalUnits: sql<number>`coalesce(jsonb_array_length(${publications.snapshot}->'units'), 0)::int`,
+        availableUnits: sql<number>`(select count(*) from jsonb_array_elements(${publications.snapshot}->'units') u where u->>'status' = 'AVAILABLE')::int`,
+      })
+      .from(organizations)
+      .leftJoin(developments, eq(developments.organizationId, organizations.id))
+      .leftJoin(publications, eq(publications.developmentId, developments.id))
+      .where(eq(organizations.slug, slug))
+      .orderBy(asc(developments.name), asc(developments.id), desc(publications.version));
+    if (rows.length === 0) throw notFound("Organization");
+
+    reply.header("Cache-Control", "public, max-age=30, stale-while-revalidate=300");
+    return OrganizationPortfolio.parse({
+      organization: rows[0]!.organization,
+      developments: rows.filter((row) => row.development !== null).map(({ organization: _, ...rest }) => rest),
+    });
   });
 
   app.post(

@@ -1,6 +1,6 @@
 import { DevelopmentManifest, type Scene, type Unit } from "@synapse/contracts";
 import { localize, type Locale } from "@synapse/domain";
-import { MANIFEST_URL } from "./config";
+import { manifestUrl } from "./config";
 
 export type ManifestErrorReason = "offline" | "notPublished" | "httpError" | "invalid";
 
@@ -13,10 +13,10 @@ export class ManifestError extends Error {
   }
 }
 
-export async function fetchManifest(signal?: AbortSignal): Promise<DevelopmentManifest> {
+export async function fetchManifest(slug: string, signal?: AbortSignal): Promise<DevelopmentManifest> {
   let res: Response;
   try {
-    res = await fetch(MANIFEST_URL, { signal, headers: { Accept: "application/json" } });
+    res = await fetch(manifestUrl(slug), { signal, headers: { Accept: "application/json" } });
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") throw err;
     throw new ManifestError("offline");

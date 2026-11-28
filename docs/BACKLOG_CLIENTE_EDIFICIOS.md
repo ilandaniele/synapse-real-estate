@@ -40,7 +40,7 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 
 | Ítem | Origen | Hoy | Falta |
 |---|---|---|---|
-| Logo de la inmobiliaria o desarrolladora a pantalla completa → listado de proyectos → unidades | C | La home es de un solo desarrollo | Branding de la organización (logo, colores) y home multi-proyecto. |
+| Logo de la inmobiliaria o desarrolladora a pantalla completa → listado de proyectos → unidades | C | **Hecho:** `/proyectos` lista los desarrollos publicados de la organización (nombre, lema y color de marca editables solo por el propietario en «Mi cuenta») con disponibilidad; abrir uno lo deja activo en todo el showroom | Logo subido como asset; subdominio por organización. |
 | Botón WhatsApp | C | **Hecho:** `whatsappNumber` (E.164) por desarrollo, editable en el admin; botón flotante con mensaje prellenado | Mensaje con la unidad actual. |
 | «Cotizá tu propiedad» | C | **Hecho:** página `/cotizar`, lead `kind=VALUATION` con dirección, tipo, m² y dormitorios; filtro y detalle en el admin, columna en el CSV | — |
 | UI más dinámica | C, IG web.love.ed | Transiciones básicas | Scroll-snap por sección, plano SVG que se dibuja al hacer scroll, parallax suave. |

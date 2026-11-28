@@ -38,6 +38,7 @@ export const es = {
     mainNav: "Principal",
     language: "Idioma",
     nav: {
+      proyectos: "Proyectos",
       inicio: "Inicio",
       masterplan: "Masterplan",
       areas: "Áreas",
@@ -105,6 +106,15 @@ export const es = {
     next: "Imagen siguiente",
     empty: "Aún no hay imágenes en la galería",
     enlarge: (title: string) => `Ampliar: ${title}`,
+  },
+  portfolio: {
+    title: "Nuestros proyectos",
+    loading: "Cargando proyectos…",
+    error: "No se pudieron cargar los proyectos.",
+    empty: "Todavía no hay proyectos publicados",
+    availability: (available: number, total: number) => `${available} de ${total} unidades disponibles`,
+    current: "Estás viendo este proyecto",
+    open: (name: string) => `Ver ${name}`,
   },
   progress: {
     title: "Avance de obra",

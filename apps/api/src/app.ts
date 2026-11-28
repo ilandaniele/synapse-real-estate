@@ -28,6 +28,7 @@ import reservationAdminRoutes from "./routes/admin/reservations";
 import { assetAdminRoutes, uploadRoutes } from "./routes/admin/assets";
 import dashboardRoutes from "./routes/admin/dashboard";
 import webhookRoutes from "./routes/admin/webhooks";
+import organizationRoutes from "./routes/admin/organization";
 import analyticsRoutes from "./routes/admin/analytics";
 import developmentRoutes from "./routes/admin/developments";
 import publicationRoutes from "./routes/admin/publications";
@@ -211,6 +212,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
           await admin.register(jobRoutes);
           await admin.register(dashboardRoutes);
           await admin.register(webhookRoutes);
+          await admin.register(organizationRoutes);
           await admin.register(analyticsRoutes);
           await admin.register(reservationAdminRoutes);
         },

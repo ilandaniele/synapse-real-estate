@@ -14,6 +14,7 @@ export const ACTIONS = [
   "lead:export",
   "member:manage",
   "integration:manage",
+  "organization:manage",
 ] as const;
 export type Action = (typeof ACTIONS)[number];
 

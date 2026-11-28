@@ -5,10 +5,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { PasswordChangeInput } from "@synapse/contracts";
 import { api, ApiRequestError } from "@/lib/api";
 import { keys } from "@/lib/queries";
-import { useUser } from "@/lib/session";
+import { useCan, useUser } from "@/lib/session";
 import { ROLE_LABELS } from "@/lib/format";
 import { apiFieldErrors, zodFieldErrors, type FieldErrors } from "@/lib/forms";
 import { Button, Card, ErrorBanner, PageHeader, TextField } from "@/components/ui";
+import { OrganizationBrandingCard } from "@/components/account/OrganizationBrandingCard";
 
 function passwordError(error: unknown): unknown {
   const wrongCurrent = error instanceof ApiRequestError && error.status === 400 && Object.keys(apiFieldErrors(error)).length === 0;
@@ -17,6 +18,7 @@ function passwordError(error: unknown): unknown {
 
 export default function AccountPage() {
   const user = useUser();
+  const canManageOrganization = useCan("organization:manage");
   const queryClient = useQueryClient();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -69,6 +71,7 @@ export default function AccountPage() {
           </div>
         </form>
       </Card>
+      {canManageOrganization ? <OrganizationBrandingCard /> : null}
     </>
   );
 }

@@ -55,6 +55,8 @@ export const organizations = pgTable("organizations", {
   id: id(),
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
+  tagline: text("tagline").notNull().default(""),
+  brandColor: text("brand_color").notNull().default("#0b1220"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });

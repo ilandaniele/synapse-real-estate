@@ -1,5 +1,6 @@
 import type { VisitEventInput } from "@synapse/contracts";
-import { DEVELOPMENT_SLUG, VISITS_URL } from "./config";
+import { getActiveDevelopment } from "./active-development";
+import { VISITS_URL } from "./config";
 
 interface PrivacySignals {
   doNotTrack?: string | null;
@@ -12,7 +13,7 @@ export const allowsTracking = ({ doNotTrack, globalPrivacyControl }: PrivacySign
 /** Fire-and-forget view counter; analytics must never break or slow the showroom. */
 export function trackVisit(kind: VisitEventInput["kind"], targetId: string) {
   if (!allowsTracking(navigator as Navigator & PrivacySignals)) return;
-  const event: VisitEventInput = { developmentSlug: DEVELOPMENT_SLUG, kind, targetId };
+  const event: VisitEventInput = { developmentSlug: getActiveDevelopment(), kind, targetId };
   void fetch(VISITS_URL, {
     method: "POST",
     keepalive: true,

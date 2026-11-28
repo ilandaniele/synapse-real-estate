@@ -27,6 +27,7 @@ export const isActiveJob = (job: Pick<Job, "status">) => ACTIVE_JOB_STATUSES.inc
 
 export const keys = {
   me: ["me"] as const,
+  organization: ["organization"] as const,
   dashboard: ["dashboard"] as const,
   developments: ["developments"] as const,
   development: (id: string) => ["developments", id] as const,

@@ -227,6 +227,34 @@ export const DevelopmentManifest = z.object({
 });
 export type DevelopmentManifest = z.infer<typeof DevelopmentManifest>;
 
+export const BrandColor = z.string().regex(/^#[0-9a-f]{6}$/i, "Color hexadecimal, p. ej. #0b1220");
+
+export const OrganizationBranding = z.object({
+  name: z.string().trim().min(1).max(80),
+  tagline: z.string().trim().max(160),
+  brandColor: BrandColor,
+});
+export type OrganizationBranding = z.infer<typeof OrganizationBranding>;
+export const OrganizationBrandingPatch = OrganizationBranding.partial();
+export type OrganizationBrandingPatch = z.infer<typeof OrganizationBrandingPatch>;
+
+export const Organization = OrganizationBranding.extend({ slug: Slug });
+export type Organization = z.infer<typeof Organization>;
+
+/** A published development as listed on its organization's portfolio. */
+export const PortfolioDevelopment = z.object({
+  development: Development,
+  availableUnits: z.number().int().nonnegative(),
+  totalUnits: z.number().int().nonnegative(),
+});
+export type PortfolioDevelopment = z.infer<typeof PortfolioDevelopment>;
+
+export const OrganizationPortfolio = z.object({
+  organization: Organization,
+  developments: z.array(PortfolioDevelopment),
+});
+export type OrganizationPortfolio = z.infer<typeof OrganizationPortfolio>;
+
 /** The visitor's own property in a «Cotizá tu propiedad» request. */
 export const LeadValuation = z.object({
   address: z.string().trim().min(5).max(200),
