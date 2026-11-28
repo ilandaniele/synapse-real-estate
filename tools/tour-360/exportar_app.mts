@@ -32,7 +32,7 @@ const tour: Tour = await leerJson("tour.json");
 const { tileSize, faceSizes } = await leerJson("tiles/tiles.json");
 const conTiles = new Set<string>((await leerJson("tiles/variantes.json"))[VARIANTE]);
 
-const redondear = (valor: number) => Math.round(valor * 1e4) / 1e4;
+const redondear = (valor: number) => Math.trunc(valor * 1e4) / 1e4;
 const slugDe = (id: string) => id.replaceAll("_", "-");
 
 function direccion(camara: Punto, punto: number[], alturaCamara: number, alturaPunto: number) {
