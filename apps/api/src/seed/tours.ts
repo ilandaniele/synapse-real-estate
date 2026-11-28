@@ -76,14 +76,13 @@ export interface TourSeed {
 
 /**
  * Tours rendered in Blender (tools/tour-360), under the unversioned storage/demo, shared by the villas of the same typology
- * (V6 is the 4D model, V2 the 3D one). The 5D villas show the 4D model in other finishes until they have their own.
+ * (V6 is the 4D model, V2 the 3D one, V7 the 5D one).
  * Scene slugs are unique per development, hence the unit prefix.
  */
 const BLENDER_TOURS = [
   ...["V6", "V3", "V4", "V5"].map((unitCode) => ({ unitCode, folder: "tour-villa-6-360", app: "app" })),
   ...["V2", "V1"].map((unitCode) => ({ unitCode, folder: "tour-villa-2-360", app: "app" })),
-  { unitCode: "V7", folder: "tour-villa-6-360", app: "app-contemporaneo-dia" },
-  { unitCode: "V8", folder: "tour-villa-6-360", app: "app-mediterraneo-dia" },
+  ...["V7", "V8"].map((unitCode) => ({ unitCode, folder: "tour-villa-7-360", app: "app" })),
 ];
 
 export function blenderTour(demoDir: string, unitCode: string, folder: string, app: string): TourSeed | null {

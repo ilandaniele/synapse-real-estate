@@ -26,12 +26,12 @@ describe("demoTours", () => {
     const demoDir = mkdtempSync(path.join(tmpdir(), "tours-"));
     exportedTour(demoDir, "tour-villa-6-360", "Villa 6");
     exportedTour(demoDir, "tour-villa-2-360", "Villa 2");
-    exportedTour(demoDir, "tour-villa-6-360", "Villa 6", "app-contemporaneo-dia");
+    exportedTour(demoDir, "tour-villa-7-360", "Villa 7");
 
     const tours = demoTours(demoDir, new Map(), true);
 
-    expect(tours.map((t) => t.unitCode)).toEqual(["V6", "V3", "V4", "V5", "V2", "V1", "V7"]);
-    expect(tours.find((t) => t.unitCode === "V7")!.floorPlan.imagePath).toBe("demo/tour-villa-6-360/app-contemporaneo-dia/plano.svg");
+    expect(tours.map((t) => t.unitCode)).toEqual(["V6", "V3", "V4", "V5", "V2", "V1", "V7", "V8"]);
+    expect(tours.find((t) => t.unitCode === "V8")!.floorPlan).toMatchObject({ name: "Villa 8 · Planta baja", imagePath: "demo/tour-villa-7-360/app/plano.svg" });
     const v3 = tours.find((t) => t.unitCode === "V3")!;
     expect(v3.floorPlan).toMatchObject({ name: "Villa 3 · Planta baja", imagePath: "demo/tour-villa-6-360/app/plano.svg" });
     expect(v3.scenes.map((s) => s.slug)).toEqual(["v3-living", "v3-cocina"]);
