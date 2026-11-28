@@ -1,0 +1,128 @@
+/**
+ * Exporta el tour de una villa al formato que siembra la app (apps/api/src/seed/tours.ts):
+ * app/tour.json con escenas y hotspots, app/plano.svg, miniaturas y previews de la variante calido-dia.
+ *
+ *   pnpm exec tsx tools/tour-360/exportar_app.mts storage/demo/tour-villa-6-360   (desde la raíz del repo)
+ */
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+type Punto = [number, number];
+type Rect = [number, number, number, number];
+interface Local { id: string; nombre: string; rect?: Rect; piso?: string; camara: Punto; mira: number[] }
+interface Paso { id: string; local: string; nombre?: string; camara: Punto; mira: number[]; altura?: number }
+interface Conexion { a: string; b: string; punto?: Punto; alto?: number; via?: Record<string, Punto> }
+interface Tour { nombre: string; alturaCamara: number; lote: Rect; piscina: Rect; deck: Rect[]; locales: Local[]; pasos: Paso[]; conexiones: Conexion[] }
+interface Nodo { id: string; local: string; nombre: string; camara: Punto; mira: number[]; altura: number }
+
+const VARIANTE = "calido-dia";
+const FOV = (85 * Math.PI) / 180;
+const PX_POR_METRO = 40;
+const MARGEN = 0.6;
+const PREVIEW = { width: 1024, height: 512 };
+const MINIATURA = { width: 320, height: 180 };
+
+const sharp = createRequire(path.join(path.dirname(fileURLToPath(import.meta.url)), "../../packages/cubemap/package.json"))("sharp");
+if (!process.argv[2]) throw new Error("Falta la carpeta de la villa");
+const aqui = path.resolve(process.argv[2]);
+const leerJson = async (ruta: string) => JSON.parse(await readFile(path.join(aqui, ruta), "utf8"));
+const tour: Tour = await leerJson("tour.json");
+const { tileSize, faceSizes } = await leerJson("tiles/tiles.json");
+const conTiles = new Set<string>((await leerJson("tiles/variantes.json"))[VARIANTE]);
+
+const redondear = (valor: number) => Math.round(valor * 1e4) / 1e4;
+const slugDe = (id: string) => id.replaceAll("_", "-");
+
+function direccion(camara: Punto, punto: number[], alturaCamara: number, alturaPunto: number) {
+  const dx = punto[0] - camara[0];
+  const dz = punto[1] - camara[1];
+  return { yaw: redondear(Math.atan2(dx, -dz)), pitch: redondear(Math.atan2(alturaCamara - alturaPunto, Math.hypot(dx, dz))) };
+}
+
+function nodosDe(): Nodo[] {
+  const locales = tour.locales.map((l) => ({ ...l, local: l.id, altura: tour.alturaCamara }));
+  const porLocal = Object.fromEntries(locales.map((l) => [l.id, l]));
+  const pasos = tour.pasos.map((p) => ({ ...porLocal[p.local], ...p, nombre: p.nombre ?? porLocal[p.local].nombre, altura: p.altura ?? tour.alturaCamara }));
+  return [...locales, ...pasos].filter((n) => conTiles.has(n.id));
+}
+
+function hotspotsDe(nodo: Nodo, porId: Map<string, Nodo>) {
+  return tour.conexiones.flatMap((c) => {
+    const otro = c.a === nodo.id ? c.b : c.b === nodo.id ? c.a : null;
+    const destino = otro ? porId.get(otro) : undefined;
+    if (!destino) return [];
+    const punto = c.via?.[nodo.id] ?? c.punto ?? destino.camara;
+    return [{ label: destino.nombre, targetSlug: slugDe(destino.id), ...direccion(nodo.camara, punto, nodo.altura, c.alto ?? 0) }];
+  });
+}
+
+function encuadre(nodos: Nodo[]) {
+  const [lx0, lx1, lz0, lz1] = tour.lote;
+  const xs = [lx0, lx1, ...nodos.map((n) => n.camara[0])];
+  const zs = [lz0, lz1, ...nodos.map((n) => n.camara[1])];
+  const x0 = Math.min(...xs) - MARGEN;
+  const z0 = Math.min(...zs) - MARGEN;
+  return { x0, z0, ancho: Math.max(...xs) + MARGEN - x0, alto: Math.max(...zs) + MARGEN - z0 };
+}
+
+function planoSvg(nodos: Nodo[], { x0, z0, ancho, alto }: ReturnType<typeof encuadre>) {
+  const rect = ([a, b, c, d]: Rect, estilo: string) => `<rect x="${a}" y="${c}" width="${b - a}" height="${d - c}" ${estilo}/>`;
+  const conNodo = tour.locales.filter((l) => l.rect && nodos.some((n) => n.id === l.id));
+  const locales = conNodo.map((l) => {
+    const [a, b, c, d] = l.rect!;
+    const interior = Boolean(l.piso);
+    const fondo = interior ? 'fill="#f6f1e7" stroke="#5b5348" stroke-width="0.12"' : 'fill="none" stroke="#5b5348" stroke-width="0.05" stroke-dasharray="0.3 0.2"';
+    return `${rect(l.rect!, fondo)}<text x="${(a + b) / 2}" y="${(c + d) / 2 + 0.25}" text-anchor="middle" font-size="0.7" font-family="sans-serif" fill="#3a342c">${l.nombre}</text>`;
+  });
+  return [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${z0} ${ancho} ${alto}" width="${Math.round(ancho * PX_POR_METRO)}" height="${Math.round(alto * PX_POR_METRO)}">`,
+    rect(tour.lote, 'fill="#c9d8b0"'),
+    ...tour.deck.map((d) => rect(d, 'fill="#d8c3a0"')),
+    rect(tour.piscina, 'fill="#8cc7dd" rx="0.2"'),
+    ...locales,
+    "</svg>",
+  ].join("\n");
+}
+
+async function imagenes(nodo: Nodo, yaw: number) {
+  const origen = sharp(path.join(aqui, "panos", VARIANTE, `${nodo.id}.jpg`));
+  const { width, height } = await origen.metadata();
+  const recorteAncho = Math.round(width / 4);
+  const recorteAlto = Math.round((recorteAncho * MINIATURA.height) / MINIATURA.width);
+  const centro = Math.round((0.5 + yaw / (2 * Math.PI)) * width);
+  const left = Math.min(Math.max(centro - recorteAncho / 2, 0), width - recorteAncho);
+  const slug = slugDe(nodo.id);
+  await Promise.all([
+    origen.clone().resize(PREVIEW).jpeg({ quality: 80 }).toFile(path.join(aqui, "app", "previews", `${slug}.jpg`)),
+    origen.clone().extract({ left: Math.round(left), top: Math.round((height - recorteAlto) / 2), width: recorteAncho, height: recorteAlto }).resize(MINIATURA).jpeg({ quality: 80 }).toFile(path.join(aqui, "app", "thumbs", `${slug}.jpg`)),
+  ]);
+}
+
+const nodos = nodosDe();
+const porId = new Map(nodos.map((n) => [n.id, n]));
+const marco = encuadre(nodos);
+await Promise.all(["previews", "thumbs"].map((carpeta) => mkdir(path.join(aqui, "app", carpeta), { recursive: true })));
+const escenas = [];
+for (const nodo of nodos) {
+  const vista = direccion(nodo.camara, nodo.mira, nodo.altura, nodo.mira[2] ?? nodo.altura);
+  await imagenes(nodo, vista.yaw);
+  const slug = slugDe(nodo.id);
+  escenas.push({
+    slug,
+    name: nodo.nombre,
+    panorama: `panos/${VARIANTE}/${nodo.id}.jpg`,
+    preview: `app/previews/${slug}.jpg`,
+    thumbnail: `app/thumbs/${slug}.jpg`,
+    tiles: { path: `tiles/${VARIANTE}/${nodo.id}`, tileSize, faceSizes },
+    initialView: { ...vista, fov: redondear(FOV) },
+    floorPlanPoint: { x: redondear((nodo.camara[0] - marco.x0) / marco.ancho), y: redondear((nodo.camara[1] - marco.z0) / marco.alto) },
+    hotspots: hotspotsDe(nodo, porId),
+  });
+}
+const svg = planoSvg(nodos, marco);
+await writeFile(path.join(aqui, "app", "plano.svg"), svg);
+const floorPlan = { name: `${tour.nombre} · Planta baja`, image: "app/plano.svg", width: Math.round(marco.ancho * PX_POR_METRO), height: Math.round(marco.alto * PX_POR_METRO) };
+await writeFile(path.join(aqui, "app", "tour.json"), JSON.stringify({ floorPlan, scenes: escenas }, null, 2));
+console.log(`${tour.nombre}: ${escenas.length} escenas, ${escenas.reduce((n, e) => n + e.hotspots.length, 0)} hotspots`);

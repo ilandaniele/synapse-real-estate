@@ -46,6 +46,7 @@ export default defineConfig({
       env: {
         DATABASE_URL: process.env.E2E_DATABASE_URL ?? "pglite://.data/pglite-e2e",
         SEED_PASSWORD: "e2e-password-123",
+        SEED_BLENDER_TOURS: "off",
         CORS_ORIGINS: `${SHOWROOM},${ADMIN}`,
         SMTP_URL: process.env.E2E_SMTP_URL ?? "",
         ADMIN_PUBLIC_URL: ADMIN,

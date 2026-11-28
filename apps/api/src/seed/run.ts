@@ -6,7 +6,6 @@ import { z } from "zod";
 import {
   createDb,
   developments,
-  floorPlans,
   galleryItems,
   migrate,
   organizationMemberships,
@@ -14,8 +13,6 @@ import {
   pointsOfInterest,
   publications,
   REPO_ROOT,
-  sceneHotspots,
-  scenes,
   unitAvailabilityHistory,
   unitMeshMappings,
   unitTypes,
@@ -28,6 +25,7 @@ import { loadConfig } from "../config";
 import { buildManifest } from "../lib/manifest";
 import { inEnglish } from "./english";
 import { seedPassword } from "./guard";
+import { demoTours, insertTour, PanoramaHint } from "./tours";
 
 /**
  * Idempotent demo seed. Reads `<repo>/storage/demo/manifest.json` (written by `pnpm assets:generate`) and rebuilds
@@ -49,25 +47,6 @@ const USERS: { email: string; name: string; role: Role; org: "demo" | "other" }[
 
 type Point3 = [number, number, number];
 const Tuple3 = z.tuple([z.number(), z.number(), z.number()]);
-const Point2 = z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) });
-const HotspotHint = z.object({
-  label: z.string(),
-  targetSlug: z.string().nullable().optional(),
-  type: z.enum(["NAVIGATION", "INFO"]).optional(),
-  yaw: z.number(),
-  pitch: z.number().optional(),
-  description: z.string().optional(),
-});
-const PanoramaHint = z
-  .object({
-    slug: z.string().optional(),
-    name: z.string().optional(),
-    initialView: z.object({ yaw: z.number(), pitch: z.number(), fov: z.number() }).partial().optional(),
-    floorPlanPoint: Point2.nullable().optional(),
-    hotspots: z.array(HotspotHint).optional(),
-    tiles: z.object({ path: z.string(), tileSize: z.number(), faceSizes: z.array(z.number()) }).optional(),
-  })
-  .passthrough();
 const UnitHint = z.object({ code: z.string().optional(), labelPosition: Tuple3.nullable().optional() }).passthrough();
 
 /** The generator output is not versioned yet: accept arrays or `{ key: entry }` records, ignore unknown keys. */
@@ -93,7 +72,7 @@ function readDemoManifest() {
   for (const u of entries((raw.model as { units?: unknown } | undefined)?.units ?? raw.units, UnitHint, "code")) {
     if (u.code && u.labelPosition) labelPositions.set(u.code, u.labelPosition);
   }
-  const panoramas = new Map<string, z.infer<typeof PanoramaHint>>();
+  const panoramas = new Map<string, PanoramaHint>();
   for (const p of entries(raw.panoramas ?? raw.scenes, PanoramaHint, "slug")) {
     if (p.slug) panoramas.set(p.slug, p);
   }
@@ -126,56 +105,6 @@ const VILLAS: VillaSeed[] = [
   { code: "V7", type: "Villa 5D", sector: "Sur", status: "RESERVED", price: "1090000", bedrooms: 5, bathrooms: 4, interior: 320, plot: 1100, terrace: 90, orientation: "Sur", description: "Villa de cinco dormitorios con zona de bienestar, gran terraza y piscina infinita." },
   { code: "V8", type: "Villa 5D", sector: "Sur", status: "UNLISTED", price: "1250000", bedrooms: 5, bathrooms: 5, interior: 380, plot: 1400, terrace: 120, orientation: "Sur", description: "Villa singular de cinco suites en la parcela más grande del desarrollo. Aún no publicada." },
 ];
-
-/** Villa 6 tour defaults, used only when the demo manifest does not provide hotspots (plan meters, see assets generator). */
-const TOUR: { slug: string; name: string; camera: Point3 }[] = [
-  { slug: "exterior", name: "Exterior", camera: [9, 1.7, 19.5] },
-  { slug: "living", name: "Living", camera: [4.3, 1.55, 8.3] },
-  { slug: "comedor", name: "Comedor", camera: [12.3, 1.55, 6.9] },
-  { slug: "cocina", name: "Cocina", camera: [12.9, 1.55, 4.2] },
-  { slug: "dormitorio", name: "Dormitorio principal", camera: [3.7, 1.5, 2.6] },
-  { slug: "bano", name: "Baño", camera: [7.6, 1.5, 2.7] },
-];
-
-/** Plan meters -> normalized floor plan point (SVG 1000x700, 40 px/m, origin 40,50). Null when outside the plan. */
-function planPoint(camera: Point3): { x: number; y: number } | null {
-  const x = (40 + 40 * camera[0]) / 1000;
-  const y = (50 + 40 * camera[2]) / 700;
-  return x <= 1 && y <= 1 ? { x: Math.round(x * 1e4) / 1e4, y: Math.round(y * 1e4) / 1e4 } : null;
-}
-const DOORS: { between: [string, string]; at: Point3 }[] = [
-  { between: ["exterior", "living"], at: [9.0, 1.17, 12] },
-  { between: ["living", "comedor"], at: [10, 1.22, 8] },
-  { between: ["comedor", "cocina"], at: [14.5, 0.99, 5] },
-  { between: ["living", "dormitorio"], at: [3, 0.99, 5] },
-  { between: ["dormitorio", "bano"], at: [6, 0.99, 1.7] },
-];
-
-function yawPitch(from: Point3, to: Point3): { yaw: number; pitch: number } {
-  const dx = to[0] - from[0];
-  const dz = to[2] - from[2];
-  return { yaw: Math.atan2(dx, -dz), pitch: Math.atan2(to[1] - from[1], Math.hypot(dx, dz)) };
-}
-
-interface HotspotSeed {
-  label: string;
-  targetSlug: string | null;
-  type: "NAVIGATION" | "INFO";
-  yaw: number;
-  pitch: number;
-  description: string | null;
-}
-
-function defaultHotspots(slug: string): HotspotSeed[] {
-  const from = TOUR.find((t) => t.slug === slug)!;
-  return DOORS.flatMap((door) => {
-    const [a, b] = door.between;
-    const target = a === slug ? b : b === slug ? a : null;
-    if (!target) return [];
-    const targetName = TOUR.find((t) => t.slug === target)!.name;
-    return [{ label: targetName, targetSlug: target, type: "NAVIGATION" as const, ...yawPitch(from.camera, door.at), description: null }];
-  });
-}
 
 const POIS = [
   { name: "Playa del Faro", category: "BEACH", lat: 36.5062, lng: -4.8751, distanceText: "5 min en coche" },
@@ -218,6 +147,7 @@ async function main() {
       if (!existsSync(path.join(DEMO_DIR, rel))) console.warn(`warning: storage/demo/${rel} not found; the demo will show a broken media link`);
     }
     await wipe(db);
+    const tours = demoTours(DEMO_DIR, demo.panoramas, process.env.SEED_BLENDER_TOURS !== "off");
     const passwordHash = bcrypt.hashSync(password, 10);
     const gallery = demo.gallery.length > 0 ? demo.gallery.map((g) => ({ file: g.file, title: g.title ?? humanise(g.file) })) : galleryFiles().map((file) => ({ file: `gallery/${file}`, title: humanise(file) }));
 
@@ -332,58 +262,7 @@ async function main() {
         })),
       );
 
-      // Villa 6 tour: scenes first, then hotspots (they reference scene ids).
-      const villa6 = unitId.get("V6")!;
-      const sceneRows = await tx
-        .insert(scenes)
-        .values(
-          TOUR.map((t, index) => {
-            const hint = demo.panoramas.get(t.slug);
-            return {
-              organizationId: orgIdOf.demo,
-              developmentId: dev!.id,
-              unitId: villa6,
-              slug: t.slug,
-              name: hint?.name ?? t.name,
-              translations: inEnglish({ name: hint?.name ?? t.name }),
-              sortOrder: index,
-              panoramaPath: `demo/panoramas/${t.slug}.jpg`,
-              previewPath: `demo/panoramas/${t.slug}-preview.jpg`,
-              thumbnailPath: `demo/thumbs/${t.slug}.jpg`,
-              tiles: hint?.tiles ? { ...hint.tiles, path: `demo/${hint.tiles.path}` } : null,
-              initialYaw: hint?.initialView?.yaw ?? 0,
-              initialPitch: hint?.initialView?.pitch ?? 0,
-              initialFov: hint?.initialView?.fov ?? 1.2,
-              floorPlanX: (hint?.floorPlanPoint !== undefined ? hint.floorPlanPoint : planPoint(t.camera))?.x ?? null,
-              floorPlanY: (hint?.floorPlanPoint !== undefined ? hint.floorPlanPoint : planPoint(t.camera))?.y ?? null,
-            };
-          }),
-        )
-        .returning();
-      const sceneId = new Map(sceneRows.map((s) => [s.slug, s.id]));
-      const hotspotRows = TOUR.flatMap((t) => {
-        const hinted = demo.panoramas.get(t.slug)?.hotspots;
-        const list: HotspotSeed[] = hinted
-          ? hinted.map((h) => ({ label: h.label, targetSlug: h.targetSlug ?? null, type: h.type ?? (h.targetSlug ? "NAVIGATION" : "INFO"), yaw: h.yaw, pitch: h.pitch ?? 0, description: h.description ?? null }))
-          : defaultHotspots(t.slug);
-        return list.flatMap((h) => {
-          const target = h.targetSlug ? sceneId.get(h.targetSlug) : null;
-          if (h.targetSlug && !target) return [];
-          return [{ organizationId: orgIdOf.demo, sceneId: sceneId.get(t.slug)!, type: h.type, label: h.label, yaw: h.yaw, pitch: h.pitch, targetSceneId: target ?? null, description: h.description, translations: inEnglish({ label: h.label, description: h.description }) }];
-        });
-      });
-      if (hotspotRows.length > 0) await tx.insert(sceneHotspots).values(hotspotRows);
-
-      await tx.insert(floorPlans).values({
-        organizationId: orgIdOf.demo,
-        developmentId: dev!.id,
-        unitId: villa6,
-        name: "Villa 6 · Planta baja",
-        translations: inEnglish({ name: "Villa 6 · Planta baja" }),
-        imagePath: "demo/floorplans/villa-6.svg",
-        width: 1000,
-        height: 700,
-      });
+      for (const tour of tours) await insertTour(tx, { organizationId: orgIdOf.demo, developmentId: dev!.id }, unitId.get(tour.unitCode)!, tour);
       if (gallery.length > 0) {
         await tx.insert(galleryItems).values(
           gallery.map((item, index) => ({
@@ -429,7 +308,7 @@ async function main() {
     }
 
     console.log("\nSeed complete (database: " + handle.driver + ")");
-    console.log(`  Development: Lomas del Faro (slug lomas-del-faro), ${VILLAS.length} villas, ${TOUR.length} tour scenes, ${gallery.length} gallery images, ${POIS.length} POIs, publication v1`);
+    console.log(`  Development: Lomas del Faro (slug lomas-del-faro), ${VILLAS.length} villas, tours ${tours.map((t) => `${t.unitCode} (${t.scenes.length} scenes)`).join(", ")}, ${gallery.length} gallery images, ${POIS.length} POIs, publication v1`);
     console.log("  Second org: Otra Inmobiliaria (slug vista-alta), 2 villas, publication v1");
     const shownPassword = process.env.NODE_ENV === "production" ? "the SEED_PASSWORD value" : password;
     console.log(`\nLogin credentials. Password for all users: ${shownPassword}`);

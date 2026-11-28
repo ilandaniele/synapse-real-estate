@@ -23,3 +23,11 @@ Para publicar el visor, copiar `index.html` a `storage/demo/` y servir esa carpe
 cd storage/demo && python -m http.server 8774 --bind 127.0.0.1
 pnpm --dir tests exec node ../tools/tour-360/verificar.mjs ../storage/demo/tour-villa-6-360 "http://127.0.0.1:8774/index.html?villa=6"
 ```
+
+Para llevar el tour al showroom (V6 y V2), exportar cada villa y volver a sembrar con el API parado. Sin `app/tour.json`, V6 usa el tour placeholder (CI y e2e lo fuerzan con `SEED_BLENDER_TOURS=off`):
+
+```sh
+pnpm exec tsx tools/tour-360/exportar_app.mts storage/demo/tour-villa-6-360
+pnpm exec tsx tools/tour-360/exportar_app.mts storage/demo/tour-villa-2-360
+pnpm db:seed
+```
