@@ -116,3 +116,27 @@ describe("lead admin and CSV export", () => {
     expect(bad.statusCode).toBe(400);
   });
 });
+
+describe("«Cotizá tu propiedad» valuation leads", () => {
+  const valuation = { address: "Av. del Libertador 1234, Buenos Aires", propertyType: "BUILDING_UNIT", area: 85, bedrooms: 2 };
+
+  it("stores the property to appraise and lets the admin filter by kind", async () => {
+    const res = await post(body({ kind: "VALUATION", valuation, email: "valuar@example.com" }));
+    expect(res.statusCode).toBe(201);
+    const cookie = await ctx.login(EMAILS.owner);
+    const list = await ctx.app.inject({ method: "GET", url: `${ADMIN}/leads?kind=VALUATION`, headers: { cookie } });
+    expect(list.statusCode).toBe(200);
+    const items = (list.json() as { items: { kind: string; email: string; valuation: unknown }[] }).items;
+    expect(items.length).toBeGreaterThan(0);
+    expect(items.every((l) => l.kind === "VALUATION")).toBe(true);
+    expect(items.find((l) => l.email === "valuar@example.com")!.valuation).toEqual(valuation);
+    const contacts = await ctx.app.inject({ method: "GET", url: `${ADMIN}/leads?kind=CONTACT`, headers: { cookie } });
+    expect((contacts.json() as { items: { kind: string }[] }).items.every((l) => l.kind === "CONTACT")).toBe(true);
+  });
+
+  it("requires the property for a valuation and rejects it on a contact lead", async () => {
+    expect((await post(body({ kind: "VALUATION" }))).statusCode).toBe(400);
+    expect((await post(body({ kind: "VALUATION", valuation: { ...valuation, area: -1 } }))).statusCode).toBe(400);
+    expect((await post(body({ valuation }))).statusCode).toBe(400);
+  });
+});

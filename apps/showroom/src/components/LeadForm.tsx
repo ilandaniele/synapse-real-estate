@@ -2,11 +2,13 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { ApiError, LeadInput } from "@synapse/contracts";
-import type { Unit } from "@synapse/contracts";
+import type { LeadKind, Unit } from "@synapse/contracts";
 import { useI18n } from "@/i18n/I18nProvider";
 import { LEADS_URL } from "@/lib/config";
+import { LeadValuationFields, VALUATION_FIELDS, type ValuationField } from "./LeadValuationFields";
 
-type Field = "name" | "email" | "phone" | "message" | "consent";
+type Field = "name" | "email" | "phone" | "message" | "consent" | ValuationField;
+const FIELD_ORDER: Field[] = ["name", "email", "phone", ...VALUATION_FIELDS, "message", "consent"];
 type FieldErrors = Partial<Record<Field, string>>;
 
 export const INPUT =
@@ -17,9 +19,15 @@ interface LeadFormProps {
   units: Unit[];
   /** Pre-selected unit (UUID) when the form lives on a unit sheet. */
   unitId?: string | null;
+  /** VALUATION asks for the visitor's own property instead of a unit of interest. */
+  kind?: LeadKind;
 }
 
-export function LeadForm({ developmentSlug, units, unitId = null }: LeadFormProps) {
+/** Empty inputs stay undefined so optional numbers validate; anything else becomes a number (NaN fails validation). */
+const optionalNumber = (value: string) => (value === "" ? undefined : Number(value));
+
+export function LeadForm({ developmentSlug, units, unitId = null, kind = "CONTACT" }: LeadFormProps) {
+  const isValuation = kind === "VALUATION";
   const uid = useId();
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitting, setSubmitting] = useState(false);
@@ -44,12 +52,24 @@ export function LeadForm({ developmentSlug, units, unitId = null }: LeadFormProp
       message: text("message"),
       consent: data.get("consent") === "on",
       website: text("website"),
+      ...(isValuation
+        ? {
+            kind,
+            unitId: null,
+            valuation: {
+              address: text("address"),
+              propertyType: text("propertyType"),
+              area: Number(text("area")),
+              bedrooms: optionalNumber(text("bedrooms")),
+            },
+          }
+        : {}),
     };
     const parsed = LeadInput.safeParse(candidate);
     if (!parsed.success) {
       const next: FieldErrors = {};
       for (const issue of parsed.error.issues) {
-        const key = issue.path[0];
+        const key = issue.path[0] === "valuation" ? issue.path[1] : issue.path[0];
         if (typeof key === "string" && key in fieldMessages && !(key in next)) {
           next[key as Field] = fieldMessages[key as Field];
         }
@@ -57,7 +77,7 @@ export function LeadForm({ developmentSlug, units, unitId = null }: LeadFormProp
       setErrors(next);
       setServerError(null);
       // Move focus to the first invalid field so keyboard and screen-reader users land on it.
-      const first = (["name", "email", "phone", "message", "consent"] as Field[]).find((k) => next[k]);
+      const first = FIELD_ORDER.find((k) => next[k]);
       if (first) form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       return;
     }
@@ -119,7 +139,7 @@ export function LeadForm({ developmentSlug, units, unitId = null }: LeadFormProp
   const err = (k: Field) => (errors[k] ? `${uid}-${k}-err` : undefined);
 
   return (
-    <form onSubmit={onSubmit} noValidate data-testid="lead-form" aria-label={t.lead.form} className="grid gap-4">
+    <form onSubmit={onSubmit} noValidate data-testid={isValuation ? "valuation-form" : "lead-form"} aria-label={isValuation ? t.lead.valuationForm : t.lead.form} className="grid gap-4">
       <div>
         <label htmlFor={`${uid}-name`} className="mb-1 block text-sm font-medium">
           {t.lead.name} <span aria-hidden="true">*</span>
@@ -186,6 +206,9 @@ export function LeadForm({ developmentSlug, units, unitId = null }: LeadFormProp
         </div>
       </div>
 
+      {isValuation ? (
+        <LeadValuationFields uid={uid} errors={errors} />
+      ) : (
       <div>
         <label htmlFor={`${uid}-unit`} className="mb-1 block text-sm font-medium">
           {t.lead.unit}
@@ -205,6 +228,7 @@ export function LeadForm({ developmentSlug, units, unitId = null }: LeadFormProp
           ))}
         </select>
       </div>
+      )}
 
       <div>
         <label htmlFor={`${uid}-message`} className="mb-1 block text-sm font-medium">
@@ -270,7 +294,7 @@ export function LeadForm({ developmentSlug, units, unitId = null }: LeadFormProp
           data-testid="lead-submit"
           className="inline-flex min-h-11 items-center justify-center rounded-md bg-[#0b1220] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1b2740] disabled:cursor-wait disabled:opacity-60"
         >
-          {submitting ? t.lead.sending : t.lead.submit}
+          {submitting ? t.lead.sending : isValuation ? t.lead.valuationSubmit : t.lead.submit}
         </button>
       </div>
     </form>

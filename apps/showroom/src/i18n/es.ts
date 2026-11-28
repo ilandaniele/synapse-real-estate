@@ -88,6 +88,12 @@ export const es = {
   contact: {
     title: "Contacto",
     intro: (name: string) => `Cuéntanos qué buscas en ${name} y un asesor te responderá.`,
+    valuationTitle: "Cotiza tu propiedad",
+    valuationIntro: "¿Quieres vender o entregar tu propiedad como parte de pago? Déjanos sus datos y te enviamos una tasación.",
+  },
+  whatsapp: {
+    label: "Escribir por WhatsApp",
+    message: (name: string) => `Hola, quiero información sobre ${name}.`,
   },
   gallery: {
     title: "Galería",
@@ -175,6 +181,10 @@ export const es = {
       phone: "Teléfono no válido: usa 6 a 25 caracteres entre dígitos, +, espacios, paréntesis o guiones.",
       message: "El mensaje no puede superar los 2000 caracteres.",
       consent: "Debes aceptar el tratamiento de tus datos para enviar la solicitud.",
+      address: "Escribe la dirección de la propiedad (mínimo 5 caracteres).",
+      propertyType: "Elige el tipo de propiedad.",
+      area: "Escribe la superficie en m² (un número mayor que 0).",
+      bedrooms: "Escribe la cantidad de dormitorios (0 a 50).",
     },
     tooMany: "Has enviado demasiadas solicitudes seguidas. Espera un minuto e inténtalo de nuevo.",
     rejected: "Revisa los datos del formulario: el servidor no los ha aceptado.",
@@ -194,6 +204,12 @@ export const es = {
     consent: "Acepto que se traten mis datos para atender esta solicitud de información.",
     sending: "Enviando…",
     submit: "Solicitar información",
+    valuationForm: "Cotizar mi propiedad",
+    address: "Dirección de la propiedad",
+    propertyType: "Tipo de propiedad",
+    area: "Superficie (m²)",
+    bedrooms: "Dormitorios (opcional)",
+    valuationSubmit: "Pedir cotización",
   },
   reservation: {
     reserve: "Reservar con señal",

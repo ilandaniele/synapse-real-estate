@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PROPERTY_TYPES, ROLES, UNIT_STATUSES, JOB_KINDS, JOB_STATUSES, RESERVATION_STATUSES, TRANSLATED_LOCALES, isValidDecimalAmount } from "@synapse/domain";
+import { LEAD_KINDS, PROPERTY_TYPES, ROLES, UNIT_STATUSES, JOB_KINDS, JOB_STATUSES, RESERVATION_STATUSES, TRANSLATED_LOCALES, isValidDecimalAmount } from "@synapse/domain";
 
 export const Uuid = z.string().uuid();
 export const IsoDate = z.string().datetime({ offset: true });
@@ -9,6 +9,10 @@ export const Currency = z.string().regex(/^[A-Z]{3}$/);
 export const UnitStatus = z.enum(UNIT_STATUSES);
 export const PropertyType = z.enum(PROPERTY_TYPES);
 export const Role = z.enum(ROLES);
+export const LeadKind = z.enum(LEAD_KINDS);
+export type LeadKind = z.infer<typeof LeadKind>;
+/** E.164 with the leading "+", e.g. "+5491155550000". */
+export const WhatsappNumber = z.string().trim().regex(/^\+[1-9]\d{7,14}$/, "Expected an international number like +5491155550000");
 export const JobKind = z.enum(JOB_KINDS);
 export const JobStatus = z.enum(JOB_STATUSES);
 
@@ -113,8 +117,8 @@ export const Unit = z.object({
   status: UnitStatus,
   /** Null in the public manifest when the price is shown as «Consultar». */
   price: Decimal.nullable(),
-  priceVisible: z.boolean(),
-  propertyType: PropertyType,
+  priceVisible: z.boolean().default(true),
+  propertyType: PropertyType.default("SINGLE_HOUSE"),
   currency: Currency,
   interiorArea: z.number().nonnegative(),
   plotArea: z.number().nonnegative(),
@@ -147,6 +151,7 @@ export const Development = z.object({
   heroImageUrl: z.string().nullable(),
   modelUrl: z.string().nullable(),
   currency: Currency,
+  whatsappNumber: z.string().nullable().default(null),
   translations: DevelopmentTranslations.default({}),
   updatedAt: IsoDate,
 });
@@ -165,7 +170,16 @@ export const DevelopmentManifest = z.object({
 });
 export type DevelopmentManifest = z.infer<typeof DevelopmentManifest>;
 
-export const LeadInput = z.object({
+/** The visitor's own property in a «Cotizá tu propiedad» request. */
+export const LeadValuation = z.object({
+  address: z.string().trim().min(5).max(200),
+  propertyType: PropertyType,
+  area: z.number().positive().max(100000),
+  bedrooms: z.number().int().min(0).max(50).optional(),
+});
+export type LeadValuation = z.infer<typeof LeadValuation>;
+
+const LeadFields = z.object({
   developmentSlug: Slug,
   unitId: Uuid.nullable().optional(),
   name: z.string().trim().min(2).max(120),
@@ -179,6 +193,12 @@ export const LeadInput = z.object({
   message: z.string().trim().max(2000).optional(),
   consent: z.literal(true, { message: "Consent is required" }),
   website: z.string().max(0).optional(),
+  kind: LeadKind.optional(),
+  valuation: LeadValuation.optional(),
+});
+export const LeadInput = LeadFields.refine((lead) => (lead.kind === "VALUATION") === (lead.valuation !== undefined), {
+  message: "A valuation request needs the property details, and only a valuation request carries them",
+  path: ["valuation"],
 });
 export type LeadInput = z.infer<typeof LeadInput>;
 
@@ -191,6 +211,8 @@ export const Lead = z.object({
   email: z.string(),
   phone: z.string().nullable(),
   message: z.string().nullable(),
+  kind: LeadKind,
+  valuation: LeadValuation.nullable(),
   source: z.string(),
   createdAt: IsoDate,
 });
@@ -232,7 +254,7 @@ export const DevelopmentInput = Development.pick({
   lat: true,
   lng: true,
   currency: true,
-}).extend({ slug: Slug, translations: DevelopmentTranslations.optional() });
+}).extend({ slug: Slug, whatsappNumber: WhatsappNumber.nullable().optional(), translations: DevelopmentTranslations.optional() });
 
 const SceneFields = z.object({
   unitId: Uuid.nullable(),
@@ -490,7 +512,7 @@ export type VisitAnalytics = z.infer<typeof VisitAnalytics>;
 /** What the showroom needs to offer online reservations; `enabled` is false when no payment provider is set. */
 export const ReservationSettings = z.object({ enabled: z.boolean(), depositAmount: Decimal.nullable() });
 export type ReservationSettings = z.infer<typeof ReservationSettings>;
-export const ReservationInput = LeadInput.pick({ developmentSlug: true, name: true, email: true, phone: true, consent: true }).extend({
+export const ReservationInput = LeadFields.pick({ developmentSlug: true, name: true, email: true, phone: true, consent: true }).extend({
   unitId: Uuid,
 });
 export type ReservationInput = z.infer<typeof ReservationInput>;

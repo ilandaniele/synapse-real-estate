@@ -1,7 +1,7 @@
 import { and, count, desc, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { Uuid } from "@synapse/contracts";
+import { LeadKind, Uuid } from "@synapse/contracts";
 import { leads, units } from "@synapse/db";
 import { audit } from "../../lib/audit";
 import { notFound } from "../../lib/errors";
@@ -12,13 +12,14 @@ import { leadToContract } from "../../lib/mappers";
 const LeadQuery = z.object({
   developmentId: Uuid.optional(),
   unitId: Uuid.optional(),
+  kind: LeadKind.optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
 });
-const ExportQuery = LeadQuery.pick({ developmentId: true, unitId: true });
+const ExportQuery = LeadQuery.pick({ developmentId: true, unitId: true, kind: true });
 
 const EXPORT_ROW_LIMIT = 10_000;
-const CSV_COLUMNS = ["id", "createdAt", "developmentId", "unitCode", "name", "email", "phone", "message", "source"] as const;
+const CSV_COLUMNS = ["id", "createdAt", "developmentId", "unitCode", "name", "email", "phone", "message", "kind", "source"] as const;
 
 /** Quotes every cell and neutralises spreadsheet formulas (=, +, -, @, tab, CR) with a leading apostrophe. */
 export function csvCell(value: string | null | undefined): string {
@@ -28,11 +29,12 @@ export function csvCell(value: string | null | undefined): string {
 }
 
 export default async function leadRoutes(app: FastifyInstance) {
-  const filters = (organizationId: string, q: { developmentId?: string; unitId?: string }) =>
+  const filters = (organizationId: string, q: z.infer<typeof ExportQuery>) =>
     and(
       eq(leads.organizationId, organizationId),
       q.developmentId ? eq(leads.developmentId, q.developmentId) : undefined,
       q.unitId ? eq(leads.unitId, q.unitId) : undefined,
+      q.kind ? eq(leads.kind, q.kind) : undefined,
     );
 
   app.get("/leads", { preHandler: app.requireAuth("lead:read") }, async (request) => {

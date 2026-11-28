@@ -127,7 +127,7 @@ Previous full run (2026-11-18, after tour analytics): 45 passed, 0 failed, 0 ski
 Previous full run (2026-11-18, after lead webhooks): 44 passed, 0 failed, 0 skipped, 2.0 min. The run before it had 42 passed and 2 failed:
 `flow-f` and the new `flow-g` got «Too many requests» on login, because seven admin flows log in from the same IP.
 The E2E API now starts with `LOGIN_RATE_LIMIT=60`; the default stays 10 and the limit itself is covered by the API
-security tests.
+security tests. `LEAD_RATE_LIMIT=60` does the same for leads (default 5), since the three device projects all submit leads.
 
 Previous full run (2026-11-18, after publication rollback): 41 passed, 2 failed, 0 skipped, 2.8 min, with
 `E2E_SHOWROOM_PORT=3002` and `E2E_SMTP_URL=smtp://localhost:1025`. `flow-c` failed because the browser had kept the

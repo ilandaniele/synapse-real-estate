@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { KioskMode } from "@/components/KioskMode";
 import { SiteHeader } from "@/components/SiteHeader";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { MESSAGES } from "@/i18n/messages";
 import { getLocale } from "@/i18n/server";
@@ -40,6 +41,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             </a>
             <SiteHeader />
             <main id="contenido">{children}</main>
+            <WhatsAppButton />
             <KioskMode />
           </Providers>
         </I18nProvider>

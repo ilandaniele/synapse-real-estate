@@ -33,6 +33,7 @@ export function developmentToContract(config: Config, d: Row<"developments">): D
     heroImageUrl: mediaUrl(config, d.heroImagePath),
     modelUrl: mediaUrl(config, d.modelPath),
     currency: d.currency,
+    whatsappNumber: d.whatsappNumber,
     translations: d.translations,
     updatedAt: iso(d.updatedAt),
   };
@@ -217,6 +218,8 @@ export function leadToContract(l: Row<"leads">, unitCode: string | null): Lead {
     email: l.email,
     phone: l.phone,
     message: l.message,
+    kind: l.kind,
+    valuation: l.valuation ?? null,
     source: l.source,
     createdAt: iso(l.createdAt),
   };

@@ -77,4 +77,19 @@ test.describe("Flujo B — masterplan, ficha, tour y lead", () => {
     });
     expect(honeypot.status()).toBe(202);
   });
+
+  test("cotizá tu propiedad: desde contacto hasta el envío", async ({ page }) => {
+    await page.goto("/contacto");
+    await page.getByTestId("valuation-link").click();
+    await expect(page).toHaveURL(/\/cotizar/);
+    const form = page.getByTestId("valuation-form");
+    await form.getByTestId("lead-name").fill("Prueba Cotización");
+    await form.getByTestId("lead-email").fill("cotizar@example.com");
+    await form.getByTestId("lead-address").fill("Av. Siempre Viva 742");
+    await form.getByTestId("lead-area").fill("85");
+    await form.getByTestId("lead-bedrooms").fill("2");
+    await form.getByTestId("lead-consent").check();
+    await form.getByTestId("lead-submit").click();
+    await expect(page.getByTestId("lead-success")).toBeVisible();
+  });
 });

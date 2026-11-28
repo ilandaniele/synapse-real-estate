@@ -16,11 +16,12 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-import { JOB_STATUSES, PROPERTY_TYPES, RESERVATION_STATUSES, ROLES, UNIT_STATUSES, type ContentTranslations } from "@synapse/domain";
+import { JOB_STATUSES, LEAD_KINDS, PROPERTY_TYPES, RESERVATION_STATUSES, ROLES, UNIT_STATUSES, type ContentTranslations, type PropertyType } from "@synapse/domain";
 
 export const roleEnum = pgEnum("role", ROLES);
 export const unitStatusEnum = pgEnum("unit_status", UNIT_STATUSES);
 export const propertyTypeEnum = pgEnum("property_type", PROPERTY_TYPES);
+export const leadKindEnum = pgEnum("lead_kind", LEAD_KINDS);
 export const jobStatusEnum = pgEnum("job_status", JOB_STATUSES);
 export const hotspotTypeEnum = pgEnum("hotspot_type", ["NAVIGATION", "INFO"]);
 export const assetStatusEnum = pgEnum("asset_status", ["PENDING_UPLOAD", "UPLOADED", "REJECTED"]);
@@ -130,6 +131,8 @@ export const developments = pgTable(
     heroImagePath: text("hero_image_path"),
     modelPath: text("model_path"),
     currency: text("currency").notNull().default("EUR"),
+    /** E.164, e.g. "+5491155550000"; the showroom's WhatsApp button opens a chat with it. */
+    whatsappNumber: text("whatsapp_number"),
     translations: translations(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -436,6 +439,9 @@ export const leads = pgTable(
     email: text("email").notNull(),
     phone: text("phone"),
     message: text("message"),
+    kind: leadKindEnum("kind").notNull().default("CONTACT"),
+    /** The visitor's property to appraise, only for VALUATION leads. */
+    valuation: jsonb("valuation").$type<{ address: string; propertyType: PropertyType; area: number; bedrooms?: number }>(),
     source: text("source").notNull().default("showroom"),
     /** sha256(ip + SESSION_SECRET); the raw IP is never stored. */
     ipHash: text("ip_hash"),

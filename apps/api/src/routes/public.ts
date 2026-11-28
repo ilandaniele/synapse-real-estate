@@ -70,6 +70,8 @@ export default async function publicRoutes(app: FastifyInstance, opts: PublicRou
         email: input.email.toLowerCase(),
         phone: input.phone || null,
         message: input.message || null,
+        kind: input.kind ?? "CONTACT",
+        valuation: input.valuation ?? null,
         source: "showroom",
         ipHash: hashIp(request.ip, app.config.sessionSecret),
         userAgent: (request.headers["user-agent"] ?? "").slice(0, 255) || null,
@@ -85,6 +87,8 @@ export default async function publicRoutes(app: FastifyInstance, opts: PublicRou
           email: lead.email,
           phone: lead.phone,
           message: lead.message,
+          kind: lead.kind,
+          valuation: lead.valuation,
           createdAt: lead.consentAt.toISOString(),
         });
       });

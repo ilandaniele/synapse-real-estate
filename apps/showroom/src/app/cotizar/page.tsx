@@ -1,0 +1,22 @@
+"use client";
+
+import { LeadForm } from "@/components/LeadForm";
+import { ManifestGate } from "@/components/ManifestGate";
+import { useI18n } from "@/i18n/I18nProvider";
+
+export default function ValuationPage() {
+  const { t } = useI18n();
+  return (
+    <div className="mx-auto max-w-3xl px-4 py-12 lg:px-8">
+      <h1 className="text-3xl font-semibold">{t.contact.valuationTitle}</h1>
+      <p className="mb-8 mt-2 text-slate-700">{t.contact.valuationIntro}</p>
+      <ManifestGate>
+        {({ development }) => (
+          <div className="rounded-xl bg-white p-6 shadow-sm">
+            <LeadForm developmentSlug={development.slug} units={[]} kind="VALUATION" />
+          </div>
+        )}
+      </ManifestGate>
+    </div>
+  );
+}

@@ -81,6 +81,28 @@ describe("publishing", () => {
     await ctx.app.inject({ method: "PATCH", url: `${ADMIN}/units/${ctx.fx.unitA3}`, headers: { cookie: owner }, payload: { priceVisible: true } });
   });
 
+  it("publishes the development's WhatsApp number and rejects a malformed one", async () => {
+    const patch = (whatsappNumber: string | null) =>
+      ctx.app.inject({ method: "PATCH", url: `${ADMIN}/developments/${ctx.fx.devA}`, headers: { cookie: owner }, payload: { whatsappNumber } });
+    expect((await patch("11 5555-0000")).statusCode).toBe(400);
+    expect((await patch("+5491155550000")).statusCode).toBe(200);
+    await publish();
+    expect(DevelopmentManifest.parse((await manifest()).json()).development.whatsappNumber).toBe("+5491155550000");
+    expect((await patch(null)).statusCode).toBe(200);
+  });
+
+  it("still parses snapshots published before units had a property type, price visibility or WhatsApp", async () => {
+    const old = (await manifest()).json() as { development: Record<string, unknown>; units: Record<string, unknown>[] };
+    delete old.development.whatsappNumber;
+    for (const u of old.units) {
+      delete u.priceVisible;
+      delete u.propertyType;
+    }
+    const parsed = DevelopmentManifest.parse(old);
+    expect(parsed.development.whatsappNumber).toBeNull();
+    expect(parsed.units[0]).toMatchObject({ priceVisible: true, propertyType: "SINGLE_HOUSE" });
+  });
+
   it("returns 404 for a slug of a development that was never published", async () => {
     expect((await ctx.app.inject({ method: "GET", url: "/api/v1/public/developments/dev-b/manifest" })).statusCode).toBe(404);
   });

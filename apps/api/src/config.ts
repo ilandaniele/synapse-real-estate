@@ -25,6 +25,7 @@ const Env = z.object({
   ADMIN_PUBLIC_URL: z.union([z.literal(""), z.string().url()]).default(""),
   // Logins, invitation accepts and password resets per IP per minute.
   LOGIN_RATE_LIMIT: z.coerce.number().int().min(1).max(1000).default(10),
+  LEAD_RATE_LIMIT: z.coerce.number().int().min(1).max(1000).default(5),
   // Online reservations. Unset: the mock provider outside production, none (reservations off) in production.
   PAYMENT_PROVIDER: z.enum(["none", "mock", "stripe"]).optional(),
   RESERVATION_DEPOSIT: z.string().refine(isValidDecimalAmount, "must be a decimal amount").default("3000.00"),
@@ -53,6 +54,7 @@ export interface Config {
   mailFrom: string;
   adminPublicUrl: string;
   loginRateLimit: number;
+  leadRateLimit: number;
   paymentProvider: PaymentProvider;
   reservationDeposit: string;
   stripe?: StripeConfig;
@@ -108,6 +110,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, warn: (message:
     mailFrom: e.MAIL_FROM,
     adminPublicUrl: (e.ADMIN_PUBLIC_URL || "http://localhost:3001").replace(/\/+$/, ""),
     loginRateLimit: e.LOGIN_RATE_LIMIT,
+    leadRateLimit: e.LEAD_RATE_LIMIT,
     paymentProvider,
     reservationDeposit: e.RESERVATION_DEPOSIT,
     stripe:

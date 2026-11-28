@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import type { Lead } from "@synapse/contracts";
+import { PROPERTY_TYPE_LABELS, type LeadKind } from "@synapse/domain";
 import { EmptyState } from "@synapse/ui";
 import { api, downloadFile } from "@/lib/api";
 import { keys, useDevelopments, useUnits, type LeadsPage } from "@/lib/queries";
@@ -11,6 +12,8 @@ import { formatDateTime } from "@/lib/format";
 import { Button, ErrorBanner, PageHeader, QueryBoundary, SelectField, TableShell, TD, TH } from "@/components/ui";
 
 const PAGE_SIZE = 20;
+
+const KIND_LABELS: Record<LeadKind, string> = { CONTACT: "Contacto", VALUATION: "Cotización" };
 
 export default function LeadsPage() {
   const canRead = useCan("lead:read");
@@ -25,17 +28,19 @@ function LeadsView() {
   const developments = useDevelopments();
   const [developmentId, setDevelopmentId] = useState("");
   const [unitId, setUnitId] = useState("");
+  const [kind, setKind] = useState("");
   const [page, setPage] = useState(1);
   const [openId, setOpenId] = useState<string | null>(null);
   const units = useUnits(developmentId);
 
-  const filters = { developmentId, unitId, page };
+  const filters = { developmentId, unitId, kind, page };
   const leads = useQuery({
     queryKey: keys.leads(filters),
     queryFn: () => {
       const params = new URLSearchParams({ page: String(page), pageSize: String(PAGE_SIZE) });
       if (developmentId) params.set("developmentId", developmentId);
       if (unitId) params.set("unitId", unitId);
+      if (kind) params.set("kind", kind);
       return api<LeadsPage>(`/admin/leads?${params}`);
     },
     placeholderData: keepPreviousData,
@@ -46,6 +51,7 @@ function LeadsView() {
       const params = new URLSearchParams();
       if (developmentId) params.set("developmentId", developmentId);
       if (unitId) params.set("unitId", unitId);
+      if (kind) params.set("kind", kind);
       const query = params.size > 0 ? `?${params}` : "";
       return downloadFile(`/admin/leads/export.csv${query}`, "leads.csv");
     },
@@ -101,6 +107,22 @@ function LeadsView() {
             </option>
           ))}
         </SelectField>
+        <SelectField
+          label="Tipo"
+          value={kind}
+          testId="leads-filter-kind"
+          onChange={(e) => {
+            setKind(e.target.value);
+            setPage(1);
+          }}
+        >
+          <option value="">Todos</option>
+          {Object.entries(KIND_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </SelectField>
       </div>
       <QueryBoundary query={leads} isEmpty={(data) => data.total === 0} emptyTitle="Todavía no hay leads" emptyDescription="Aparecerán aquí cuando un visitante envíe el formulario del showroom.">
         {(data) => {
@@ -114,6 +136,7 @@ function LeadsView() {
                     <th className={TH}>Nombre</th>
                     <th className={TH}>Email</th>
                     <th className={TH}>Teléfono</th>
+                    <th className={TH}>Tipo</th>
                     <th className={TH}>Unidad</th>
                     <th className={TH}>Origen</th>
                     <th className={TH}>
@@ -128,6 +151,7 @@ function LeadsView() {
                       <td className={TD}>{lead.name}</td>
                       <td className={TD}>{lead.email}</td>
                       <td className={TD}>{lead.phone ?? "—"}</td>
+                      <td className={TD}>{KIND_LABELS[lead.kind]}</td>
                       <td className={TD}>{lead.unitCode ?? "—"}</td>
                       <td className={TD}>{lead.source}</td>
                       <td className={TD}>
@@ -188,6 +212,20 @@ function LeadDrawer({ id, onClose }: { id: string; onClose: () => void }) {
               <dd>{l.email}</dd>
               <dt className="font-medium text-gray-700">Teléfono</dt>
               <dd>{l.phone ?? "—"}</dd>
+              <dt className="font-medium text-gray-700">Tipo</dt>
+              <dd data-testid="lead-drawer-kind">{KIND_LABELS[l.kind]}</dd>
+              {l.valuation ? (
+                <>
+                  <dt className="font-medium text-gray-700">Dirección</dt>
+                  <dd>{l.valuation.address}</dd>
+                  <dt className="font-medium text-gray-700">Propiedad</dt>
+                  <dd>{PROPERTY_TYPE_LABELS.es[l.valuation.propertyType]}</dd>
+                  <dt className="font-medium text-gray-700">Superficie</dt>
+                  <dd>{l.valuation.area} m²</dd>
+                  <dt className="font-medium text-gray-700">Dormitorios</dt>
+                  <dd>{l.valuation.bedrooms ?? "—"}</dd>
+                </>
+              ) : null}
               <dt className="font-medium text-gray-700">Unidad</dt>
               <dd>{l.unitCode ?? "—"}</dd>
               <dt className="font-medium text-gray-700">Origen</dt>

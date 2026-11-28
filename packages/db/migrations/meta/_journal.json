@@ -78,6 +78,13 @@
       "when": 1795891777528,
       "tag": "0010_unit_property_type_price_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795892137378,
+      "tag": "0011_development_whatsapp_lead_valuation",
+      "breakpoints": true
     }
   ]
 }

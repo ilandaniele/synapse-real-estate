@@ -53,6 +53,7 @@ export function DevelopmentForm({
   const [lat, setLat] = useState(String(base.lat));
   const [lng, setLng] = useState(String(base.lng));
   const [currency, setCurrency] = useState(base.currency);
+  const [whatsappNumber, setWhatsappNumber] = useState(base.whatsappNumber ?? "");
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const english = useEnglishText(base.translations);
 
@@ -70,6 +71,7 @@ export function DevelopmentForm({
       lat: parseNumber(lat),
       lng: parseNumber(lng),
       currency: currency.trim().toUpperCase(),
+      whatsappNumber: whatsappNumber.trim() || null,
       translations: english.translations,
     });
     if (!parsed.success) {
@@ -113,6 +115,16 @@ export function DevelopmentForm({
       <TextField label="Latitud" inputMode="decimal" value={lat} disabled={disabled} error={errors.lat} testId="dev-field-lat" onChange={(e) => setLat(e.target.value)} />
       <TextField label="Longitud" inputMode="decimal" value={lng} disabled={disabled} error={errors.lng} testId="dev-field-lng" onChange={(e) => setLng(e.target.value)} />
       <TextField label="Moneda (ISO 4217)" maxLength={3} value={currency} disabled={disabled} error={errors.currency} testId="dev-field-currency" onChange={(e) => setCurrency(e.target.value)} />
+      <TextField
+        label="WhatsApp de la empresa (opcional)"
+        inputMode="tel"
+        value={whatsappNumber}
+        disabled={disabled}
+        error={errors.whatsappNumber}
+        hint="Formato internacional, p. ej. +5491155550000. Muestra el botón de WhatsApp en el showroom."
+        testId="dev-field-whatsapp"
+        onChange={(e) => setWhatsappNumber(e.target.value)}
+      />
       <div className="flex flex-col gap-2 md:col-span-2">
         <ErrorBanner error={error} testId="dev-form-error" />
         {disabled ? null : (

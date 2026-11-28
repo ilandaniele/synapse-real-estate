@@ -109,13 +109,14 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     mailFrom: "Synapse <no-reply@synapse.local>",
     adminPublicUrl: "http://localhost:3001",
     loginRateLimit: 10,
+    leadRateLimit: 5,
     paymentProvider: "mock",
     reservationDeposit: "3000.00",
     showroomPublicUrl: "http://localhost:3000",
     ...options.config,
     storageDir: options.storageDir,
   };
-  const limits = { global: 300, login: config.loginRateLimit, leads: 5, visits: 120, payments: 10, ...options.rateLimit };
+  const limits = { global: 300, login: config.loginRateLimit, leads: config.leadRateLimit, visits: 120, payments: 10, ...options.rateLimit };
 
   const app = Fastify({
     logger: options.logger ? { serializers: { req: redactedRequest } } : false,

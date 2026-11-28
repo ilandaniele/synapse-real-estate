@@ -28,8 +28,8 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 | Ítem | Origen | Hoy | Falta |
 |---|---|---|---|
 | Jerarquía Edificio → Piso → Unidad | C, IG urbania3d/andre | Solo `Unit` plano con `floors` (cantidad de plantas de la villa) | Entidad `Building` y `Unit.floorLevel`. Disponibilidad agregada por piso. |
-| Tipo de propiedad | C | `unitType` texto libre | Enum `propertyType`: BUILDING_UNIT, DUPLEX, SINGLE_HOUSE, COMMERCIAL. |
-| Ocultar/mostrar precios | C | Precio siempre visible | Flag por desarrollo `priceVisibility` (visible / «Consultar»). |
+| Tipo de propiedad | C | **Hecho:** enum `propertyType` (BUILDING_UNIT, DUPLEX, SINGLE_HOUSE, COMMERCIAL) en unidad, admin, ficha y filtro | — |
+| Ocultar/mostrar precios | C | **Hecho:** `priceVisible` por unidad; el manifiesto público no envía el precio y muestra «Consultar precio» | Flag a nivel desarrollo, si se pide. |
 | Formas de pago | C | Solo precio | `paymentPlans` (anticipo %, cuotas, moneda) por unidad o desarrollo. |
 | Más estados comerciales | IG urbania3d | AVAILABLE/RESERVED/SOLD | PREVENTA, BLOQUEADO, PRÓXIMAMENTE, CONSULTAR, NO_DISPONIBLE. |
 | Avance de obra | C | — | Entradas con fecha, % y fotos, cargadas desde el admin. Línea de tiempo pública. |
@@ -41,8 +41,8 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 | Ítem | Origen | Hoy | Falta |
 |---|---|---|---|
 | Logo de la inmobiliaria o desarrolladora a pantalla completa → listado de proyectos → unidades | C | La home es de un solo desarrollo | Branding de la organización (logo, colores) y home multi-proyecto. |
-| Botón WhatsApp | C | — | Número por organización y botón flotante con mensaje prellenado (unidad actual). |
-| «Cotizá tu propiedad» | C | Hay formulario de lead | Variante de lead `type=VALUATION` con dirección y m². |
+| Botón WhatsApp | C | **Hecho:** `whatsappNumber` (E.164) por desarrollo, editable en el admin; botón flotante con mensaje prellenado | Mensaje con la unidad actual. |
+| «Cotizá tu propiedad» | C | **Hecho:** página `/cotizar`, lead `kind=VALUATION` con dirección, tipo, m² y dormitorios; filtro y detalle en el admin, columna en el CSV | — |
 | UI más dinámica | C, IG web.love.ed | Transiciones básicas | Scroll-snap por sección, plano SVG que se dibuja al hacer scroll, parallax suave. |
 
 ## 3. Vistas 3D
