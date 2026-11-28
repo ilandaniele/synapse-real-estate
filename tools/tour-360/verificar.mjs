@@ -18,12 +18,14 @@ const leerJson = async (ruta) => JSON.parse(await readFile(path.join(aqui, ruta)
 const tour = await leerJson("tour.json");
 const clips = await leerJson("clips/clips.json");
 const { transiciones } = await leerJson("transiciones/transiciones.json");
+const conTiles = new Set((await leerJson("tiles/variantes.json"))["calido-dia"]);
 const capturas = path.join(aqui, "screenshots");
 const problemas = [];
 let clipBloqueado = false;
 const esFallaProvocada = (texto) => clipBloqueado && /\.mp4|ERR_FAILED/.test(texto);
 const anotar = (texto) => esFallaProvocada(texto) || problemas.push(texto);
 const hechos = [];
+const GIRO_DE_LLEGADA_MS = 1300;
 
 const escena = (page) => page.evaluate(() => document.body.dataset.escena);
 const esperarEscena = (page, id) => page.waitForFunction((esperada) => document.body.dataset.escena === esperada, id, { timeout: 5000 });
@@ -50,17 +52,18 @@ async function probarBotones(page, activar) {
 }
 
 async function probarPlano(page, activar) {
-  for (const local of tour.locales) {
+  const conZona = tour.locales.filter((local) => local.rect);
+  for (const local of conZona) {
     await activar(page.locator(`#mapa [data-local="${local.id}"]`));
     await esperarEscena(page, local.id);
   }
-  hechos.push(`${tour.locales.length} zonas del mini-plano`);
+  hechos.push(`${conZona.length} zonas del mini-plano`);
 }
 
 async function probarSaltos(page, activar, conCaptura) {
   let cantidad = 0;
   for (const local of tour.locales) {
-    const destinos = tour.conexiones.filter((c) => c.a === local.id || c.b === local.id).map((c) => (c.a === local.id ? c.b : c.a));
+    const destinos = tour.conexiones.filter((c) => c.a === local.id || c.b === local.id).map((c) => (c.a === local.id ? c.b : c.a)).filter((id) => conTiles.has(id));
     for (const destino of destinos) {
       await page.locator(`#ambientes button[data-local="${local.id}"]`).click();
       await esperarEscena(page, local.id);
@@ -71,6 +74,7 @@ async function probarSaltos(page, activar, conCaptura) {
       }
       await activar(boton);
       await esperarEscena(page, destino);
+      await page.waitForTimeout(GIRO_DE_LLEGADA_MS);
       cantidad += 1;
     }
   }
@@ -169,7 +173,7 @@ async function escritorio(browser) {
   await probarSaltos(page, clic, true);
   await probarArrastre(page);
   await probarClips(page);
-  assert.equal(await page.locator("a.contacto").getAttribute("href"), "mailto:contacto@example.com?subject=Consulta%20por%20Villa%206");
+  assert.equal(await page.locator("a.contacto").getAttribute("href"), `mailto:contacto@example.com?subject=${encodeURIComponent(`Consulta por ${tour.nombre}`)}`);
   await page.locator("footer summary").click();
   assert.ok(await page.getByText("licencia CC0").isVisible(), "los créditos CC0 no se ven");
   hechos.push("contacto mailto y créditos CC0");

@@ -292,6 +292,7 @@ function crearEscena(visor, nodo, variante, niveles, saltos, alSaltar) {
     const boton = document.createElement("button");
     boton.className = salto.piso ? "salto piso" : "salto";
     boton.dataset.destino = salto.destino.id;
+    Object.assign(boton.dataset, { yaw: salto.yaw, pitch: salto.pitch });
     boton.setAttribute("aria-label", mismoLocal ? `Avanzar por ${salto.destino.nombre}` : `Ir a ${salto.destino.nombre}`);
     boton.innerHTML = mismoLocal ? "<i></i>" : `<i></i><b>${salto.destino.nombre}</b>`;
     boton.addEventListener("click", () => alSaltar(salto));
