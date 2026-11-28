@@ -53,5 +53,6 @@ export function localizeManifest(manifest: DevelopmentManifest, locale: Locale):
     gallery: all(manifest.gallery),
     pointsOfInterest: all(manifest.pointsOfInterest),
     constructionUpdates: all(manifest.constructionUpdates),
+    amenities: all(manifest.amenities),
   };
 }

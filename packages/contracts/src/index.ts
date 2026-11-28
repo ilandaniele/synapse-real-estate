@@ -33,6 +33,7 @@ const FloorPlanTranslations = translationsOf({ name: text(120) });
 const GalleryItemTranslations = translationsOf({ title: text(120) });
 const PointOfInterestTranslations = translationsOf({ name: text(120), distanceText: text(80) });
 const ConstructionUpdateTranslations = translationsOf({ title: text(120), description: text(2000) });
+const AmenityTranslations = translationsOf({ name: text(120), description: text(2000) });
 const UnitTranslations = translationsOf({ name: text(120), description: text(4000), orientation: text(80) });
 const DevelopmentTranslations = translationsOf({ tagline: text(200), description: text(4000) });
 
@@ -123,6 +124,17 @@ export const ConstructionUpdate = z.object({
 });
 export type ConstructionUpdate = z.infer<typeof ConstructionUpdate>;
 
+/** A shared facility of the development (pool, gym, coworking...), with an optional render. */
+export const Amenity = z.object({
+  id: Uuid,
+  name: z.string(),
+  description: z.string(),
+  imageUrl: z.string().nullable(),
+  sortOrder: z.number().int(),
+  translations: AmenityTranslations.default({}),
+});
+export type Amenity = z.infer<typeof Amenity>;
+
 export const Unit = z.object({
   id: Uuid,
   developmentId: Uuid,
@@ -183,6 +195,7 @@ export const DevelopmentManifest = z.object({
   gallery: z.array(GalleryItem),
   pointsOfInterest: z.array(PointOfInterest),
   constructionUpdates: z.array(ConstructionUpdate).default([]),
+  amenities: z.array(Amenity).default([]),
 });
 export type DevelopmentManifest = z.infer<typeof DevelopmentManifest>;
 
@@ -345,6 +358,17 @@ export const ConstructionUpdateInput = ConstructionUpdateFields.extend({ descrip
 export type ConstructionUpdateInput = z.infer<typeof ConstructionUpdateInput>;
 export const ConstructionUpdatePatch = ConstructionUpdateFields.partial();
 
+const SortOrder = z.number().int().min(0).max(1000);
+const AmenityFields = ImageSource.extend({
+  name: z.string().trim().min(1).max(120),
+  description: z.string().max(2000),
+  sortOrder: SortOrder,
+  translations: AmenityTranslations.optional(),
+});
+export const AmenityInput = AmenityFields.extend({ description: z.string().max(2000).default(""), sortOrder: SortOrder.default(0) });
+export type AmenityInput = z.infer<typeof AmenityInput>;
+export const AmenityPatch = AmenityFields.partial();
+
 export const NewPassword = z.string().min(12).max(200);
 export const PasswordChangeInput = z.object({ currentPassword: z.string().min(1).max(200), newPassword: NewPassword });
 export type PasswordChangeInput = z.infer<typeof PasswordChangeInput>;
@@ -445,7 +469,7 @@ export const Publication = z.object({
 });
 export type Publication = z.infer<typeof Publication>;
 
-export const PublicationDiffSection = z.enum(["development", "units", "scenes", "floorPlans", "gallery", "pointsOfInterest", "constructionUpdates"]);
+export const PublicationDiffSection = z.enum(["development", "units", "scenes", "floorPlans", "gallery", "pointsOfInterest", "constructionUpdates", "amenities"]);
 export type PublicationDiffSection = z.infer<typeof PublicationDiffSection>;
 
 export const FieldChange = z.object({ field: z.string(), before: z.unknown(), after: z.unknown() });

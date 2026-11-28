@@ -12,6 +12,7 @@ const SECTION_LABELS: Record<PublicationDiffSection, string> = {
   gallery: "Galería",
   pointsOfInterest: "Puntos de interés",
   constructionUpdates: "Avance de obra",
+  amenities: "Amenities",
 };
 
 const KIND_LABELS: Record<EntityChange["kind"], string> = {

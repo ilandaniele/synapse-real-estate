@@ -1,9 +1,10 @@
 import { and, asc, desc, eq } from "drizzle-orm";
 import { DevelopmentManifest } from "@synapse/contracts";
-import { constructionUpdates, floorPlans, galleryItems, pointsOfInterest, scenes as scenesTable, units, type Db, type schema } from "@synapse/db";
+import { amenities as amenitiesTable, constructionUpdates, floorPlans, galleryItems, pointsOfInterest, scenes as scenesTable, units, type Db, type schema } from "@synapse/db";
 import { isPubliclyVisible } from "@synapse/domain";
 import type { Config } from "../config";
 import {
+  amenityToContract,
   constructionUpdateToContract,
   developmentToContract,
   floorPlanToContract,
@@ -56,7 +57,7 @@ export async function buildManifest(
   publishedAt: Date,
 ): Promise<DevelopmentManifest> {
   const orgId = development.organizationId;
-  const [allUnits, allScenes, plans, gallery, pois, progress] = await Promise.all([
+  const [allUnits, allScenes, plans, gallery, pois, progress, amenityRows] = await Promise.all([
     loadUnits(db, orgId, eq(units.developmentId, development.id)),
     loadScenes(db, config, orgId, eq(scenesTable.developmentId, development.id)),
     db
@@ -79,6 +80,11 @@ export async function buildManifest(
       .from(constructionUpdates)
       .where(and(eq(constructionUpdates.organizationId, orgId), eq(constructionUpdates.developmentId, development.id)))
       .orderBy(desc(constructionUpdates.day), desc(constructionUpdates.createdAt)),
+    db
+      .select()
+      .from(amenitiesTable)
+      .where(and(eq(amenitiesTable.organizationId, orgId), eq(amenitiesTable.developmentId, development.id)))
+      .orderBy(asc(amenitiesTable.sortOrder), asc(amenitiesTable.name)),
   ]);
 
   const visibleIds = new Set(allUnits.filter((u) => isPubliclyVisible(u.status)).map((u) => u.id));
@@ -99,5 +105,6 @@ export async function buildManifest(
     ...content,
     pointsOfInterest: pois.map(poiToContract),
     constructionUpdates: progress.map((c) => constructionUpdateToContract(config, c)),
+    amenities: amenityRows.map((a) => amenityToContract(config, a)),
   });
 }

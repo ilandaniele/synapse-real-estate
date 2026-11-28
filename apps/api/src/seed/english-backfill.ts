@@ -2,6 +2,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import type { DevelopmentManifest } from "@synapse/contracts";
 import {
+  amenities,
   constructionUpdates,
   createDb,
   developments,
@@ -32,6 +33,7 @@ const TRANSLATABLE: [string, TranslatableTable, string[]][] = [
   ["gallery", galleryItems as unknown as TranslatableTable, ["title"]],
   ["points of interest", pointsOfInterest as unknown as TranslatableTable, ["name", "distanceText"]],
   ["construction updates", constructionUpdates as unknown as TranslatableTable, ["title", "description"]],
+  ["amenities", amenities as unknown as TranslatableTable, ["name", "description"]],
 ];
 
 class DryRun extends Error {}

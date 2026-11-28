@@ -74,6 +74,7 @@ export const en: Messages = {
   },
   areas: {
     title: "Amenities and surroundings",
+    amenities: "Amenities",
     spaces: "Spaces",
     emptyTitle: "No images of the amenities yet",
     emptyText: "Check back soon: we are preparing the material.",

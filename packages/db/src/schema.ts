@@ -445,6 +445,24 @@ export const constructionUpdates = pgTable(
   (t) => [index("construction_updates_org_idx").on(t.organizationId), index("construction_updates_dev_day_idx").on(t.developmentId, t.day)],
 );
 
+export const amenities = pgTable(
+  "amenities",
+  {
+    id: id(),
+    organizationId: orgId(),
+    developmentId: uuid("development_id")
+      .notNull()
+      .references(() => developments.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    imagePath: text("image_path"),
+    sortOrder: integer("sort_order").notNull().default(0),
+    translations: translations(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("amenities_org_idx").on(t.organizationId), index("amenities_dev_order_idx").on(t.developmentId, t.sortOrder)],
+);
+
 export const leads = pgTable(
   "leads",
   {

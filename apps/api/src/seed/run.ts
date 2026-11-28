@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { inArray } from "drizzle-orm";
 import { z } from "zod";
 import {
+  amenities,
   constructionUpdates,
   createDb,
   developments,
@@ -122,6 +123,14 @@ const CONSTRUCTION = [
   { day: "2026-02-02", percent: 10, title: "Movimiento de suelos", description: "Replanteo, excavación y nivelación de las ocho parcelas." },
   { day: "2026-05-11", percent: 35, title: "Estructura en marcha", description: "Cimentación terminada y estructura de hormigón de las villas del sector norte." },
   { day: "2026-09-21", percent: 60, title: "Cerramientos y cubiertas", description: "Fachadas y cubiertas cerradas en seis villas; comienzan las instalaciones." },
+] as const;
+
+/** Fictional shared facilities of the demo development, without renders. */
+const AMENITIES = [
+  { name: "Piscina comunitaria", description: "Piscina exterior con solárium y vistas al mar." },
+  { name: "Gimnasio", description: "Sala equipada abierta las 24 horas." },
+  { name: "Club social", description: "Salón con cocina para reuniones y eventos." },
+  { name: "Seguridad 24 h", description: "Acceso controlado y vigilancia permanente." },
 ] as const;
 
 const humanise = (file: string) => {
@@ -285,6 +294,7 @@ async function main() {
         );
       }
       await tx.insert(constructionUpdates).values(CONSTRUCTION.map((c) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...c, translations: inEnglish({ title: c.title, description: c.description }) })));
+      await tx.insert(amenities).values(AMENITIES.map((a, i) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...a, sortOrder: i, translations: inEnglish({ name: a.name, description: a.description }) })));
       await tx.insert(pointsOfInterest).values(POIS.map((p) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...p, translations: inEnglish({ name: p.name, distanceText: p.distanceText }) })));
 
       // Smaller development for the second organization (tenant isolation demo).

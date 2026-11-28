@@ -8,7 +8,7 @@ export default function AreasPage() {
   const { t } = useI18n();
   return (
     <ManifestGate>
-      {({ development, gallery, pointsOfInterest }) => {
+      {({ development, gallery, pointsOfInterest, amenities }) => {
         // Gallery items that are not tied to a unit are treated as common-area renders.
         const common = gallery.filter((g) => g.unitId === null).sort((a, b) => a.sortOrder - b.sortOrder);
         const nearby = pointsOfInterest.filter((p) => p.distanceText);
@@ -17,6 +17,26 @@ export default function AreasPage() {
           <div className="mx-auto max-w-6xl px-4 py-12 lg:px-8">
             <h1 className="text-3xl font-semibold">{t.areas.title}</h1>
             <p className="mt-3 max-w-3xl text-lg text-slate-700">{development.description}</p>
+
+            {amenities.length > 0 ? (
+              <>
+                <h2 className="mt-10 text-xl font-semibold">{t.areas.amenities}</h2>
+                <ul className="mt-4 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-4" data-testid="amenities-list">
+                  {amenities.map((a) => (
+                    <li key={a.id} className="overflow-hidden rounded-xl bg-white shadow-sm" data-testid="amenity-card">
+                      {a.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={a.imageUrl} alt={a.name} loading="lazy" className="aspect-[16/10] w-full object-cover" />
+                      ) : null}
+                      <div className="p-4">
+                        <h3 className="font-semibold">{a.name}</h3>
+                        {a.description ? <p className="mt-1 text-sm text-slate-700">{a.description}</p> : null}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
 
             <h2 className="mt-10 text-xl font-semibold">{t.areas.spaces}</h2>
             {common.length === 0 ? (

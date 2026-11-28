@@ -72,6 +72,7 @@ export const es = {
   },
   areas: {
     title: "Áreas comunes y entorno",
+    amenities: "Amenities",
     spaces: "Espacios",
     emptyTitle: "Aún no hay imágenes de las áreas comunes",
     emptyText: "Vuelve pronto: estamos preparando el material.",

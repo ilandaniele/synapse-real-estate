@@ -34,7 +34,7 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 | Más estados comerciales | IG urbania3d | AVAILABLE/RESERVED/SOLD | PREVENTA, BLOQUEADO, PRÓXIMAMENTE, CONSULTAR, NO_DISPONIBLE. |
 | Avance de obra | C | **Hecho:** `construction_updates` (fecha, % entero, título, descripción, foto opcional, inglés) con CRUD en la pestaña «Avance de obra» del admin; página pública `/obra` con barra del último % y línea de tiempo | Galería de varias fotos por hito, si se pide. |
 | Carga masiva de precios y vendidas | C | CRUD unidad por unidad | Edición en tabla (Unidad/Piso/Estado/Precio) como en urbania3d. |
-| Amenities | C, IG winbuild/andre | Hay POI, pero no amenities | Lista de amenities por desarrollo, con render y etiqueta flotante en 3D. |
+| Amenities | C, IG winbuild/andre | **Hecho:** tabla `amenities` (nombre, descripción, render opcional, orden, inglés) con CRUD en la pestaña «Amenities» del admin; se publican en «Áreas» | Etiqueta flotante en 3D cuando haya modelo de torre. |
 
 ## 2. Landing y contacto
 

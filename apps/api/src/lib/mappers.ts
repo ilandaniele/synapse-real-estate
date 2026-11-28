@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray, type SQL } from "drizzle-orm";
-import type { Asset, ConstructionUpdate, Development, FloorPlan, GalleryItem, Hotspot, Job, Lead, PointOfInterest, Reservation, Scene, Unit } from "@synapse/contracts";
+import type { Amenity, Asset, ConstructionUpdate, Development, FloorPlan, GalleryItem, Hotspot, Job, Lead, PointOfInterest, Reservation, Scene, Unit } from "@synapse/contracts";
 import {
   sceneHotspots,
   scenes,
@@ -169,6 +169,17 @@ export function constructionUpdateToContract(config: Config, c: Row<"constructio
     description: c.description,
     imageUrl: c.imagePath ? mediaUrl(config, c.imagePath) : null,
     translations: c.translations,
+  };
+}
+
+export function amenityToContract(config: Config, a: Row<"amenities">): Amenity {
+  return {
+    id: a.id,
+    name: a.name,
+    description: a.description,
+    imageUrl: a.imagePath ? mediaUrl(config, a.imagePath) : null,
+    sortOrder: a.sortOrder,
+    translations: a.translations,
   };
 }
 
