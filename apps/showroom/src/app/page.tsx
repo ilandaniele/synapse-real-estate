@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { ArrowRight, Map as MapIcon, MapPin, Building2 } from "lucide-react";
 import { ManifestGate } from "@/components/ManifestGate";
+import { PlanSketch } from "@/components/PlanSketch";
 import { BTN_PRIMARY, BTN_SECONDARY } from "@/components/UnitCard";
 import { useI18n } from "@/i18n/I18nProvider";
 import { sortUnits, unitHasTour } from "@/lib/manifest";
@@ -24,10 +25,10 @@ export default function HomePage() {
           sortUnits(units).find((u) => unitHasTour(scenes, u.id));
 
         return (
-          <>
+          <div data-scroll-snap>
             <section
               aria-labelledby="hero-title"
-              className="relative flex min-h-[calc(100dvh-3.5rem)] items-end overflow-hidden bg-[#0b1220] text-white"
+              className="relative flex min-h-[calc(100dvh-3.5rem)] snap-start items-end overflow-hidden bg-[#0b1220] text-white"
               data-testid="home-hero"
             >
               {development.heroImageUrl ? (
@@ -35,7 +36,7 @@ export default function HomePage() {
                 <img
                   src={development.heroImageUrl}
                   alt={t.home.heroAlt(development.name)}
-                  className="absolute inset-0 h-full w-full object-cover"
+                  className="hero-parallax absolute inset-0 h-full w-full object-cover"
                   data-testid="hero-image"
                   fetchPriority="high"
                 />
@@ -62,7 +63,7 @@ export default function HomePage() {
               </div>
             </section>
 
-            <section className="mx-auto grid max-w-6xl gap-10 px-4 py-14 lg:grid-cols-[1.4fr_1fr] lg:px-8">
+            <section className="reveal mx-auto grid max-w-6xl snap-start gap-10 px-4 py-14 lg:grid-cols-[1.4fr_1fr] lg:px-8">
               <div>
                 <h2 className="text-2xl font-semibold">{t.home.about}</h2>
                 <p className="mt-3 text-lg leading-relaxed text-slate-700">{development.description}</p>
@@ -79,7 +80,9 @@ export default function HomePage() {
               </dl>
             </section>
 
-            <section aria-label={t.home.quickLinks} className="mx-auto grid max-w-6xl gap-4 px-4 pb-16 sm:grid-cols-3 lg:px-8">
+            <PlanSketch units={units} />
+
+            <section aria-label={t.home.quickLinks} className="reveal mx-auto grid max-w-6xl gap-4 px-4 py-16 sm:grid-cols-3 lg:px-8">
               {QUICK_LINKS.map(({ key, href, icon: Icon }) => (
                 <Link
                   key={href}
@@ -92,7 +95,7 @@ export default function HomePage() {
                 </Link>
               ))}
             </section>
-          </>
+          </div>
         );
       }}
     </ManifestGate>

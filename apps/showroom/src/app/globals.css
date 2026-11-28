@@ -55,3 +55,68 @@ textarea {
     animation-duration: 0.01ms !important;
   }
 }
+
+html:has([data-scroll-snap]) {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: 3.5rem;
+}
+
+@keyframes plan-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes parallax {
+  to {
+    transform: translateY(25%) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .plan-sketch {
+      view-timeline-name: --plan;
+    }
+
+    .plan-draw {
+      animation: plan-draw linear both;
+      animation-timeline: --plan;
+      animation-range: entry 20% cover 50%;
+    }
+
+    .plan-fill {
+      animation: fade-in linear both;
+      animation-timeline: --plan;
+      animation-range: cover 40% cover 55%;
+    }
+
+    .reveal {
+      animation: fade-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+
+    .hero-parallax {
+      animation: parallax linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+  }
+}
