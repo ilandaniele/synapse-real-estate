@@ -176,6 +176,7 @@ export const es = {
     noMatch: "Ninguna unidad coincide",
     widenFilters: "Prueba a ampliar los filtros.",
     bedroomsShort: (n: number) => `${n} dorm.`,
+    timeOfDay: "Hora del día",
   },
   tour: {
     noScenes: "Este tour no tiene estancias",

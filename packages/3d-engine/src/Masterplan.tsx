@@ -1,10 +1,11 @@
 "use client";
 
-import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas } from "@react-three/fiber";
 import { useGLTF, useProgress } from "@react-three/drei";
 import type { Unit } from "@synapse/contracts";
-import { DEFAULT_LOCALE, type Locale } from "@synapse/domain";
+import { DEFAULT_HOUR, DEFAULT_LOCALE, type Locale } from "@synapse/domain";
+import { daylightAt } from "./daylight";
 import type { CameraPreset } from "./helpers";
 import { MasterplanErrorBoundary } from "./MasterplanErrorBoundary";
 import { MasterplanModel } from "./MasterplanModel";
@@ -30,6 +31,8 @@ export interface MasterplanProps {
   showLabels?: boolean;
   cameraPreset?: CameraPreset;
   locale?: Locale;
+  /** Hour of the day (0–23) that drives the sun, the sky and the lit interiors. */
+  hour?: number;
 }
 
 type GlSupport = "unknown" | "yes" | "no";
@@ -61,8 +64,10 @@ export function Masterplan({
   showLabels = true,
   cameraPreset = "overview",
   locale = DEFAULT_LOCALE,
+  hour = DEFAULT_HOUR,
 }: MasterplanProps) {
   const strings = MASTERPLAN_STRINGS[locale];
+  const daylight = useMemo(() => daylightAt(hour), [hour]);
   const [gl, setGl] = useState<GlSupport>("unknown");
   const [ready, setReady] = useState(false);
   const [retryKey, setRetryKey] = useState(0);
@@ -91,10 +96,13 @@ export function Masterplan({
       data-testid="masterplan-canvas"
       data-selected-unit={selectedUnitId ?? ""}
       data-hovered-unit={hoveredUnitId ?? ""}
+      data-hour={hour}
+      data-night={daylight.isNight}
       style={{
         position: "relative",
         overflow: "hidden",
-        background: "linear-gradient(180deg, #9ecbf5 0%, #cfe6fa 45%, #f1ede1 100%)",
+        background: `linear-gradient(180deg, ${daylight.sky[0]} 0%, ${daylight.sky[1]} 45%, ${daylight.sky[2]} 100%)`,
+        transition: "background 400ms ease",
         ...(className ? null : { width: "100%", height: "100%" }),
       }}
     >
@@ -127,6 +135,7 @@ export function Masterplan({
                 cameraPreset={cameraPreset}
                 onReady={handleReady}
                 locale={locale}
+                daylight={daylight}
               />
             </Suspense>
           </Canvas>

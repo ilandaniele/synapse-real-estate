@@ -18,7 +18,15 @@ export interface PreparedModel {
   bounds: BoxLike;
   /** Pristine material values, used to restore after highlight/fade. */
   base: Map<Material, MaterialBase>;
+  /** Glazing and lamps that light up at night, with their pristine emissive values. */
+  lit: LitMaterial[];
   dispose(): void;
+}
+
+interface LitMaterial {
+  material: MeshStandardMaterial;
+  emissive: Color;
+  emissiveIntensity: number;
 }
 
 interface MaterialBase {
@@ -31,6 +39,9 @@ interface MaterialBase {
 
 const PLOT_PATTERN = /_Plot$/i;
 const NO_CAST = /^(Terrain|Road)/i;
+const LIT_MATERIAL = /^(Glass|Lamp)/i;
+const INTERIOR_LIGHT = new Color("#ffc27a");
+const INTERIOR_LIGHT_INTENSITY = 1.4;
 
 const toBox = (box: Box3): BoxLike => ({
   min: [box.min.x, box.min.y, box.min.z] as Vec3,
@@ -47,6 +58,7 @@ export function prepareModel(source: Object3D, units: readonly Unit[]): Prepared
   const root = source.clone(true);
   const owned: Material[] = [];
   const base = new Map<Material, MaterialBase>();
+  const lit: LitMaterial[] = [];
 
   root.traverse((child) => {
     if (!(child instanceof Mesh)) return;
@@ -63,6 +75,7 @@ export function prepareModel(source: Object3D, units: readonly Unit[]): Prepared
           transparent: material.transparent,
           depthWrite: material.depthWrite,
         });
+        if (LIT_MATERIAL.test(material.name)) lit.push({ material, emissive: material.emissive.clone(), emissiveIntensity: material.emissiveIntensity });
       } else {
         base.set(material, { emissive: new Color(0), emissiveIntensity: 0, opacity: material.opacity, transparent: material.transparent, depthWrite: material.depthWrite });
       }
@@ -92,6 +105,7 @@ export function prepareModel(source: Object3D, units: readonly Unit[]): Prepared
     units: nodes,
     bounds: toBox(new Box3().setFromObject(root)),
     base,
+    lit,
     dispose() {
       for (const material of owned) material.dispose();
     },
@@ -123,6 +137,19 @@ export function applyUnitVisual(node: UnitNode, status: Unit["status"], visual: 
         material.emissiveIntensity = original.emissiveIntensity;
       }
       material.needsUpdate = true;
+    }
+  }
+}
+
+/** Lights windows and lamps for the given glow (0–1); updates the restore values so highlights keep the glow. */
+export function setInteriorGlow(model: PreparedModel, glow: number): void {
+  for (const { material, emissive, emissiveIntensity } of model.lit) {
+    const pristine = model.base.get(material);
+    material.emissive.copy(emissive).lerp(INTERIOR_LIGHT, glow);
+    material.emissiveIntensity = glow > 0 ? Math.max(emissiveIntensity, INTERIOR_LIGHT_INTENSITY * glow) : emissiveIntensity;
+    if (pristine) {
+      pristine.emissive.copy(material.emissive);
+      pristine.emissiveIntensity = material.emissiveIntensity;
     }
   }
 }

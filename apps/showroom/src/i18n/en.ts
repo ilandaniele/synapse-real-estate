@@ -178,6 +178,7 @@ export const en: Messages = {
     noMatch: "No unit matches",
     widenFilters: "Try widening the filters.",
     bedroomsShort: (n) => `${n} bed`,
+    timeOfDay: "Time of day",
   },
   tour: {
     noScenes: "This tour has no rooms",

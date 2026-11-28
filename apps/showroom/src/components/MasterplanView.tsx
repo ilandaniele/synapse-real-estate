@@ -4,13 +4,14 @@ import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
 import { ListFilter, X } from "lucide-react";
 import type { DevelopmentManifest } from "@synapse/contracts";
-import { INTL_LOCALE, PUBLIC_STATUSES, STATUS_LABELS, STATUS_META } from "@synapse/domain";
+import { DEFAULT_HOUR, INTL_LOCALE, PUBLIC_STATUSES, STATUS_LABELS, STATUS_META } from "@synapse/domain";
 import { EmptyState, Price, Spinner } from "@synapse/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { applyFilters, hasActiveFilters } from "@/lib/filters";
 import { sortUnits, unitHasTour } from "@/lib/manifest";
 import { trackVisit } from "@/lib/analytics";
 import { useShowroomStore } from "@/lib/store";
+import { TimeOfDaySlider } from "./TimeOfDaySlider";
 import { UnitCard } from "./UnitCard";
 import { UnitFilters } from "./UnitFilters";
 
@@ -38,6 +39,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
   const selectUnit = useShowroomStore((s) => s.selectUnit);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [panelOpen, setPanelOpen] = useState(false);
+  const [hour, setHour] = useState(DEFAULT_HOUR);
   const { locale, t } = useI18n();
   const labels = STATUS_LABELS[locale];
 
@@ -77,7 +79,10 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
         onHover={setHoveredId}
         filterMatch={active ? filterMatch : undefined}
         locale={locale}
+        hour={hour}
       />
+
+      <TimeOfDaySlider hour={hour} onChange={setHour} className="absolute bottom-3 right-3 z-20 md:bottom-auto md:right-4 md:top-16" />
 
       <ul
         aria-label={t.masterplan.legend}

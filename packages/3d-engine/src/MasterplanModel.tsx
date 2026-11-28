@@ -6,6 +6,7 @@ import { Line, useGLTF } from "@react-three/drei";
 import type { Unit } from "@synapse/contracts";
 import { STATUS_LABELS, STATUS_META, buildMeshIndex, type Locale } from "@synapse/domain";
 import { CameraRig } from "./CameraRig";
+import type { Daylight } from "./daylight";
 import { SkyLighting } from "./SkyLighting";
 import {
   computeUnitVisual,
@@ -18,7 +19,7 @@ import {
   type ObjectLike,
   type Vec3,
 } from "./helpers";
-import { applyUnitVisual, prepareModel } from "./scene-prep";
+import { applyUnitVisual, prepareModel, setInteriorGlow } from "./scene-prep";
 import { UnitLabel } from "./UnitLabel";
 
 export interface MasterplanModelProps {
@@ -33,6 +34,7 @@ export interface MasterplanModelProps {
   cameraPreset: CameraPreset;
   onReady: () => void;
   locale: Locale;
+  daylight: Daylight;
 }
 
 /** Everything that lives inside the R3F canvas: model, picking, highlight, labels, lights, camera. */
@@ -48,6 +50,7 @@ export function MasterplanModel({
   cameraPreset,
   onReady,
   locale,
+  daylight,
 }: MasterplanModelProps) {
   // Draco decoders live on a CDN by default; the showroom must not fetch anything remote.
   const gltf = useGLTF(modelUrl, false);
@@ -71,8 +74,9 @@ export function MasterplanModel({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const meshIndex = useMemo(() => buildMeshIndex(unitsRef.current.map((u) => ({ unitId: u.id, meshNames: u.meshNames }))), [meshKey]);
 
-  // Status tint + selected/hovered highlight + filter fade. Mutates only cloned materials.
+  // Night glow first, then status tint + selected/hovered highlight + filter fade. Mutates only cloned materials.
   useEffect(() => {
+    setInteriorGlow(prepared, daylight.interiorGlow);
     for (const unit of units) {
       const node = prepared.units.get(unit.id);
       if (!node) continue;
@@ -85,7 +89,11 @@ export function MasterplanModel({
     }
     invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prepared, statusKey, selectedUnitId, hoveredUnitId, filterMatch, invalidate]);
+  }, [prepared, statusKey, selectedUnitId, hoveredUnitId, filterMatch, daylight.interiorGlow, invalidate]);
+
+  useEffect(() => {
+    invalidate();
+  }, [daylight, invalidate]);
 
   useEffect(() => {
     dom.style.cursor = hoveredUnitId ? "pointer" : "";
@@ -130,7 +138,9 @@ export function MasterplanModel({
     Math.abs(bounds.min[2]),
     Math.abs(bounds.max[2]),
   ) * 1.2;
-  const sunHeight = Math.max(reach * 1.1, 20);
+  const sunDistance = Math.max(reach * 1.4, 25);
+  const [sunX, sunY, sunZ] = daylight.sunDirection;
+  const sunPosition: Vec3 = [sunX * sunDistance, sunY * sunDistance, sunZ * sunDistance];
   const selectedNode = selectedUnitId ? prepared.units.get(selectedUnitId) : undefined;
   const selectedUnit = selectedUnitId ? units.find((u) => u.id === selectedUnitId) : undefined;
 
@@ -150,12 +160,12 @@ export function MasterplanModel({
 
   return (
     <>
-      <SkyLighting />
+      <SkyLighting hemisphereIntensity={daylight.hemisphereIntensity} environmentIntensity={daylight.environmentIntensity} />
       <directionalLight
         castShadow
-        intensity={2.2}
-        color="#fff4e0"
-        position={[reach * 0.7, sunHeight, reach * 0.5]}
+        intensity={daylight.sunIntensity}
+        color={daylight.sunColor}
+        position={sunPosition}
         shadow-mapSize={[4096, 4096]}
         shadow-radius={4}
         shadow-camera-left={-reach}
