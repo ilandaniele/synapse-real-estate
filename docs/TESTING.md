@@ -107,7 +107,7 @@ Specs (`tests/e2e`):
 | `i18n` | Switch to English: `lang`, menu, heading, unit count, status filter and page title change, the choice survives a reload, and switching back restores Spanish; with no cookie an `en-US` browser gets English; in English the tour rooms, hotspot and unit description show the seeded translations while the untranslated unit name stays in Spanish |
 | `a11y-touch-visual` | Tab through the main menu with visible focus; select a villa with the keyboard; accessibility-tree snapshots (what a screen reader is given) of the main menu, Villa 3's card and the contact form with its errors; mobile menu, tap a villa, swipe the panorama and tap a hotspot; a two-finger pinch zooms the masterplan in (the gap between the V1 and V7 labels grows); 15 visual baselines (5 pages × 3 projects, 3D canvas masked) |
 
-**Last full run (2026-11-28, after POI descriptions): 64 passed, 0 failed, 2 skipped (`flow-f-invitations`,
+**Last full run (2026-11-28, after extended unit statuses): 64 passed, 0 failed, 2 skipped (`flow-f-invitations`,
 run without `E2E_SMTP_URL`), 2.3 min**, on PGlite, with `E2E_SHOWROOM_PORT=3002`.
 
 Previous full run (2026-11-18, after the pinch and screen-reader tests): 53 passed, 0 failed, 0 skipped,

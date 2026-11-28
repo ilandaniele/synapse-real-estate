@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
 import { ListFilter, X } from "lucide-react";
 import type { DevelopmentManifest } from "@synapse/contracts";
-import { INTL_LOCALE, STATUS_LABELS, STATUS_META, type UnitStatus } from "@synapse/domain";
+import { INTL_LOCALE, PUBLIC_STATUSES, STATUS_LABELS, STATUS_META } from "@synapse/domain";
 import { EmptyState, Price, Spinner } from "@synapse/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { applyFilters, hasActiveFilters } from "@/lib/filters";
@@ -28,11 +28,10 @@ function ViewerLoading() {
   );
 }
 
-const LEGEND: UnitStatus[] = ["AVAILABLE", "RESERVED", "SOLD"];
-
 export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) {
   const { development, units: rawUnits, scenes } = manifest;
   const units = useMemo(() => sortUnits(rawUnits), [rawUnits]);
+  const legend = useMemo(() => PUBLIC_STATUSES.filter((s) => units.some((u) => u.status === s)), [units]);
   const filters = useShowroomStore((s) => s.filters);
   const resetFilters = useShowroomStore((s) => s.resetFilters);
   const selectedCode = useShowroomStore((s) => s.selectedUnitCode);
@@ -85,7 +84,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
         data-testid="status-legend"
         className="pointer-events-none absolute left-3 top-3 z-10 m-0 flex list-none flex-wrap gap-x-3 gap-y-1 rounded-lg bg-[#0b1220]/80 px-3 py-2 text-xs text-white backdrop-blur md:left-auto md:right-4 md:top-4"
       >
-        {LEGEND.map((s) => (
+        {legend.map((s) => (
           <li key={s} className="flex items-center gap-1.5">
             <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: STATUS_META[s].color }} />
             {labels[s]}

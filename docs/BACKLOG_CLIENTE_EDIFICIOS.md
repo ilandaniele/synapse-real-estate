@@ -31,7 +31,7 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 | Tipo de propiedad | C | **Hecho:** enum `propertyType` (BUILDING_UNIT, DUPLEX, SINGLE_HOUSE, COMMERCIAL) en unidad, admin, ficha y filtro | — |
 | Ocultar/mostrar precios | C | **Hecho:** `priceVisible` por unidad; el manifiesto público no envía el precio y muestra «Consultar precio» | Flag a nivel desarrollo, si se pide. |
 | Formas de pago | C | Solo precio | `paymentPlans` (anticipo %, cuotas, moneda) por unidad o desarrollo. |
-| Más estados comerciales | IG urbania3d | AVAILABLE/RESERVED/SOLD | PREVENTA, BLOQUEADO, PRÓXIMAMENTE, CONSULTAR, NO_DISPONIBLE. |
+| Más estados comerciales | IG urbania3d | **Hecho:** Preventa, Próximamente, Bloqueada y No disponible, con colores, transiciones validadas, filtro y leyenda del masterplan | «Consultar» ya lo cubre «Consultar precio» (`priceVisible`). |
 | Avance de obra | C | **Hecho:** `construction_updates` (fecha, % entero, título, descripción, foto opcional, inglés) con CRUD en la pestaña «Avance de obra» del admin; página pública `/obra` con barra del último % y línea de tiempo | Galería de varias fotos por hito, si se pide. |
 | Carga masiva de precios y vendidas | C | CRUD unidad por unidad | Edición en tabla (Unidad/Piso/Estado/Precio) como en urbania3d. |
 | Amenities | C, IG winbuild/andre | **Hecho:** tabla `amenities` (nombre, descripción, render opcional, orden, inglés) con CRUD en la pestaña «Amenities» del admin; se publican en «Áreas» | Etiqueta flotante en 3D cuando haya modelo de torre. |

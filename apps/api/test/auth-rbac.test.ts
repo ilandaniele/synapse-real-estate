@@ -154,6 +154,18 @@ describe("RBAC", () => {
     expect(history).toHaveLength(0);
   });
 
+  it("moves a unit through the pre-launch statuses and back", async () => {
+    const cookie = await ctx.login(EMAILS.sales);
+    const move = (status: string) =>
+      ctx.app.inject({ method: "PATCH", url: `${ADMIN}/units/${ctx.fx.unitA2}/availability`, headers: { cookie }, payload: { status } });
+    expect((await move("COMING_SOON")).json().status).toBe("COMING_SOON");
+    expect((await move("BLOCKED")).statusCode).toBe(409);
+    expect((await move("PRESALE")).json().status).toBe("PRESALE");
+    expect((await move("UNLISTED")).json().status).toBe("UNLISTED");
+    const history = await ctx.db.select().from(unitAvailabilityHistory).where(eq(unitAvailabilityHistory.unitId, ctx.fx.unitA2));
+    expect(history.map((h) => h.toStatus).sort()).toEqual(["COMING_SOON", "PRESALE", "UNLISTED"]);
+  });
+
   it("sales cannot edit units or publish", async () => {
     const cookie = await ctx.login(EMAILS.sales);
     const patch = await ctx.app.inject({ method: "PATCH", url: `${ADMIN}/units/${ctx.fx.unitA1}`, headers: { cookie }, payload: { name: "Hack" } });

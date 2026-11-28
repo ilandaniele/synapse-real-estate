@@ -48,6 +48,10 @@ describe("availability", () => {
   it("allows commercial transitions", () => {
     expect(canTransition("AVAILABLE", "RESERVED")).toBe(true);
     expect(canTransition("UNLISTED", "SOLD")).toBe(false);
+    expect(canTransition("COMING_SOON", "PRESALE")).toBe(true);
+    expect(canTransition("PRESALE", "RESERVED")).toBe(true);
+    expect(canTransition("BLOCKED", "SOLD")).toBe(false);
+    expect(canTransition("NOT_AVAILABLE", "RESERVED")).toBe(false);
   });
 
   it("labels every status in every locale", () => {

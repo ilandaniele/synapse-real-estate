@@ -1,7 +1,7 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { UNIT_STATUSES, STATUS_LABELS } from "@synapse/domain";
+import { PUBLIC_STATUSES, STATUS_LABELS } from "@synapse/domain";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useShowroomStore } from "@/lib/store";
 
@@ -47,7 +47,7 @@ export function UnitFilters({ currency = "EUR", dark = false }: { currency?: str
           onChange={(e) => setFilter("status", e.target.value as typeof filters.status)}
         >
           <option value="">{t.filters.allStatuses}</option>
-          {UNIT_STATUSES.filter((s) => s !== "UNLISTED").map((s) => (
+          {PUBLIC_STATUSES.map((s) => (
             <option key={s} value={s}>
               {STATUS_LABELS[locale][s]}
             </option>
