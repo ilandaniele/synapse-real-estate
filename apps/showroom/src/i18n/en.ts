@@ -200,6 +200,8 @@ export const en: Messages = {
     exitFullscreen: "Exit fullscreen",
     exitShort: "Exit",
     rooms: "Rooms",
+    materials: "Compare materials",
+    original: "Original",
     goToPoint: "Go to a point",
     planHint: "Pick a room on the floor plan to jump straight to it.",
     viewUnits: "See units",

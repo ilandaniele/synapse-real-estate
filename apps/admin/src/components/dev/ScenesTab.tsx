@@ -73,7 +73,10 @@ export function ScenesTab({ developmentId }: { developmentId: string }) {
                         <span className="text-xs text-gray-500">—</span>
                       )}
                     </td>
-                    <td className={TD}>{scene.name}</td>
+                    <td className={TD}>
+                      {scene.name}
+                      {scene.variantLabel ? <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900">Material: {scene.variantLabel}</span> : null}
+                    </td>
                     <td className={TD}>
                       <code>{scene.slug}</code>
                     </td>
@@ -105,6 +108,7 @@ export function ScenesTab({ developmentId }: { developmentId: string }) {
           developmentId={developmentId}
           target={target}
           units={units.data ?? []}
+          scenes={scenes.data ?? []}
           sceneCount={scenes.data?.length ?? 0}
           onClose={() => setTarget(null)}
         />
@@ -113,7 +117,16 @@ export function ScenesTab({ developmentId }: { developmentId: string }) {
   );
 }
 
-function SceneDialog({ developmentId, target, units, sceneCount, onClose }: { developmentId: string; target: EditTarget; units: Unit[]; sceneCount: number; onClose: () => void }) {
+interface SceneDialogProps {
+  developmentId: string;
+  target: EditTarget;
+  units: Unit[];
+  scenes: Scene[];
+  sceneCount: number;
+  onClose: () => void;
+}
+
+function SceneDialog({ developmentId, target, units, scenes, sceneCount, onClose }: SceneDialogProps) {
   const queryClient = useQueryClient();
   const assets = useAssets();
   const scene = target.mode === "edit" ? target.scene : null;
@@ -129,9 +142,12 @@ function SceneDialog({ developmentId, target, units, sceneCount, onClose }: { de
   const [pitch, setPitch] = useState(round(radToDeg(scene?.initialView.pitch ?? 0)));
   const [fov, setFov] = useState(round(radToDeg(scene?.initialView.fov ?? 1.4), 1));
   const [viewTouched, setViewTouched] = useState(false);
+  const [variantOf, setVariantOf] = useState(scene?.variantOf ?? "");
+  const [variantLabel, setVariantLabel] = useState(scene?.variantLabel ?? "");
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const english = useEnglishText(scene?.translations);
 
+  const variantBases = scenes.filter((s) => !s.variantOf && s.id !== scene?.id);
   const panoramaAssets: Asset[] = (assets.data ?? []).filter((a) => a.status === "UPLOADED" && a.kind !== null && IMAGE_KINDS.includes(a.kind));
 
   const save = useMutation({
@@ -152,6 +168,8 @@ function SceneDialog({ developmentId, target, units, sceneCount, onClose }: { de
       name: name.trim(),
       sortOrder: parseNumber(sortOrder),
       translations: english.translations,
+      variantOf: variantOf || null,
+      variantLabel: variantOf ? variantLabel.trim() || null : null,
       ...(assetId ? { panoramaAssetId: assetId } : {}),
       ...(panoramaUrl.trim() ? { panoramaUrl: panoramaUrl.trim() } : {}),
       ...(!scene || viewTouched
@@ -160,6 +178,7 @@ function SceneDialog({ developmentId, target, units, sceneCount, onClose }: { de
     };
     const parsed = SceneInput.safeParse(candidate);
     const errors: FieldErrors = parsed.success ? {} : zodFieldErrors(parsed.error);
+    if (variantOf && !variantLabel.trim()) errors.variantLabel = "Indica qué material muestra esta variante.";
     if (!scene && !assetId && !panoramaUrl.trim()) errors.panorama = "Elige un panorama procesado o indica una URL/ruta /media/.";
     if (!parsed.success || Object.keys(errors).length > 0) {
       setClientErrors(errors);
@@ -203,6 +222,24 @@ function SceneDialog({ developmentId, target, units, sceneCount, onClose }: { de
             </option>
           ))}
         </SelectField>
+        <SelectField
+          label="Variante de material de"
+          value={variantOf}
+          error={errors.variantOf}
+          hint="Misma estancia con otros materiales: hereda la unidad, los hotspots y su lugar en el tour."
+          testId="scene-field-variantOf"
+          onChange={(e) => setVariantOf(e.target.value)}
+        >
+          <option value="">— escena normal —</option>
+          {variantBases.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name} ({s.slug})
+            </option>
+          ))}
+        </SelectField>
+        {variantOf ? (
+          <TextField label="Material de la variante" value={variantLabel} error={errors.variantLabel} placeholder="Porcelanato" testId="scene-field-variantLabel" onChange={(e) => setVariantLabel(e.target.value)} />
+        ) : null}
         <TextField label="Orden" inputMode="numeric" value={sortOrder} error={errors.sortOrder} testId="scene-field-sortOrder" onChange={(e) => setSortOrder(e.target.value)} />
         <SelectField
           label="Panorama procesado (activo)"

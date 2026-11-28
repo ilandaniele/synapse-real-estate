@@ -34,11 +34,21 @@ export function sortUnits(units: readonly Unit[]): Unit[] {
 }
 
 export function scenesForUnit(scenes: readonly Scene[], unitId: string): Scene[] {
-  return scenes.filter((s) => s.unitId === unitId).sort((a, b) => a.sortOrder - b.sortOrder);
+  return scenes.filter((s) => s.unitId === unitId && !s.variantOf).sort((a, b) => a.sortOrder - b.sortOrder);
 }
 
 export function unitHasTour(scenes: readonly Scene[], unitId: string): boolean {
-  return scenes.some((s) => s.unitId === unitId);
+  return scenes.some((s) => s.unitId === unitId && !s.variantOf);
+}
+
+export function sceneVariants(scenes: readonly Scene[], baseId: string): Scene[] {
+  return scenes.filter((s) => s.variantOf === baseId).sort((a, b) => a.sortOrder - b.sortOrder);
+}
+
+/** The base room (its id, hotspots and place in the tour) wearing the variant's panorama. */
+export function withVariant(base: Scene, variant: Scene): Scene {
+  const { panoramaUrl, previewUrl, thumbnailUrl, cubeMap } = variant;
+  return { ...base, panoramaUrl, previewUrl, thumbnailUrl, cubeMap };
 }
 
 /** The manifest with every translatable text in the visitor's locale, falling back to the base text. */

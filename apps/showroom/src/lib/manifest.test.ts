@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { DevelopmentManifest } from "@synapse/contracts";
-import { localizeManifest } from "./manifest";
+import type { DevelopmentManifest, Scene } from "@synapse/contracts";
+import { localizeManifest, sceneVariants, scenesForUnit, unitHasTour, withVariant } from "./manifest";
 
 const manifest = {
   version: 1,
@@ -39,5 +39,27 @@ describe("localizeManifest", () => {
     const es = localizeManifest(manifest, "es");
     expect(es.units[0]?.name).toBe("Villa Uno");
     expect(es.scenes[0]?.hotspots[0]?.label).toBe("Cocina");
+  });
+});
+
+describe("material variants", () => {
+  const scene = (id: string, extra: object = {}) =>
+    ({ id, slug: id, unitId: "u1", sortOrder: 1, panoramaUrl: `/${id}.jpg`, previewUrl: null, thumbnailUrl: null, cubeMap: null, hotspots: [], variantOf: null, variantLabel: null, ...extra }) as unknown as Scene;
+  const base = scene("living", { hotspots: [{ id: "h1" }] });
+  const variant = scene("living-b", { variantOf: "living", variantLabel: "Porcelanato", previewUrl: "/b-preview.jpg" });
+  const scenes = [base, variant, scene("cocina", { sortOrder: 2 })];
+
+  it("keeps variants out of the room list and the tour check", () => {
+    expect(scenesForUnit(scenes, "u1").map((s) => s.id)).toEqual(["living", "cocina"]);
+    expect(unitHasTour([variant], "u1")).toBe(false);
+  });
+
+  it("lists the variants of a room", () => {
+    expect(sceneVariants(scenes, "living")).toEqual([variant]);
+    expect(sceneVariants(scenes, "cocina")).toEqual([]);
+  });
+
+  it("shows the variant panorama inside the base room", () => {
+    expect(withVariant(base, variant)).toMatchObject({ id: "living", slug: "living", hotspots: [{ id: "h1" }], panoramaUrl: "/living-b.jpg", previewUrl: "/b-preview.jpg" });
   });
 });

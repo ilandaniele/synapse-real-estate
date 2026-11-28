@@ -9,8 +9,8 @@ function exportedTour(demoDir: string, folder: string, villa: string, app = "app
     slug,
     name: slug,
     panorama: `panos/${slug}.jpg`,
-    preview: `app/previews/${slug}.jpg`,
-    thumbnail: `app/thumbs/${slug}.jpg`,
+    preview: `${app}/previews/${slug}.jpg`,
+    thumbnail: `${app}/thumbs/${slug}.jpg`,
     tiles: { path: `tiles/${slug}`, tileSize: 512, faceSizes: [512] },
     initialView: { yaw: 0, pitch: 0, fov: 1.4 },
     floorPlanPoint: { x: 0.5, y: 0.5 },
@@ -36,6 +36,19 @@ describe("demoTours", () => {
     expect(v3.floorPlan).toMatchObject({ name: "Villa 3 · Planta baja", imagePath: "demo/tour-villa-6-360/app/plano.svg" });
     expect(v3.scenes.map((s) => s.slug)).toEqual(["v3-living", "v3-cocina"]);
     expect(v3.scenes[0]!.hotspots[0]!.targetSlug).toBe("v3-cocina");
+    expect(v3.scenes[0]!.variants).toEqual([]);
+  });
+
+  it("adds the exported material styles of Villa 6 as variants of each room", () => {
+    const demoDir = mkdtempSync(path.join(tmpdir(), "tours-"));
+    exportedTour(demoDir, "tour-villa-6-360", "Villa 6");
+    exportedTour(demoDir, "tour-villa-6-360", "Villa 6", "app-mediterraneo-dia");
+
+    const v6 = demoTours(demoDir, new Map(), true).find((t) => t.unitCode === "V6")!;
+
+    expect(v6.scenes[0]!.variants).toEqual([
+      expect.objectContaining({ slug: "v6-living-mediterraneo-dia", label: "Mediterráneo", previewPath: "demo/tour-villa-6-360/app-mediterraneo-dia/previews/living.jpg" }),
+    ]);
   });
 
   it("falls back to the Villa 6 placeholder when no tour is exported", () => {
@@ -43,5 +56,7 @@ describe("demoTours", () => {
 
     expect(tours.map((t) => t.unitCode)).toEqual(["V6"]);
     expect(tours[0]!.scenes[0]!.slug).toBe("exterior");
+    const living = tours[0]!.scenes.find((s) => s.slug === "living")!;
+    expect(living.variants).toEqual([expect.objectContaining({ slug: "living-porcelanato", label: "Porcelanato", panoramaPath: "demo/panoramas/living-porcelanato.jpg" })]);
   });
 });

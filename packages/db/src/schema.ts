@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   bigint,
   boolean,
   date,
@@ -362,11 +363,15 @@ export const scenes = pgTable(
     translations: translations(),
     floorPlanX: doublePrecision("floor_plan_x"),
     floorPlanY: doublePrecision("floor_plan_y"),
+    /** Same room with other materials: the base scene keeps the hotspots and the place in the tour. */
+    variantOf: uuid("variant_of").references((): AnyPgColumn => scenes.id, { onDelete: "set null" }),
+    variantLabel: text("variant_label"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     index("scenes_org_idx").on(t.organizationId),
+    index("scenes_variant_idx").on(t.variantOf),
     index("scenes_dev_idx").on(t.developmentId),
     unique("scenes_dev_slug_uq").on(t.developmentId, t.slug),
   ],

@@ -314,7 +314,7 @@ async function main() {
         );
       }
       await tx.insert(constructionUpdates).values(CONSTRUCTION.map((c) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...c, translations: inEnglish({ title: c.title, description: c.description }) })));
-      await tx.insert(amenities).values(AMENITIES.map((a, i) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...a, sortOrder: i, translations: inEnglish({ name: a.name, description: a.description }) })));
+      await tx.insert(amenities).values(AMENITIES.map((a, i) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...a, markerPosition: [...a.markerPosition] as [number, number, number], sortOrder: i, translations: inEnglish({ name: a.name, description: a.description }) })));
       await tx.insert(paymentPlans).values(PAYMENT_PLANS.map((p, i) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...p, sortOrder: i, translations: inEnglish({ name: p.name, description: p.description }) })));
       await tx.insert(pointsOfInterest).values(POIS.map((p) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...p, translations: inEnglish({ name: p.name, distanceText: p.distanceText, description: "description" in p ? p.description : null }) })));
 

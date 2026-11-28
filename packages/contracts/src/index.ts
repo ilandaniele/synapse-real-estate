@@ -78,6 +78,8 @@ export const Scene = z.object({
   floorPlanPoint: NormalizedPoint.nullable(),
   hotspots: z.array(Hotspot),
   translations: SceneTranslations.default({}),
+  variantOf: Uuid.nullable().default(null),
+  variantLabel: z.string().nullable().default(null),
 });
 export type Scene = z.infer<typeof Scene>;
 
@@ -367,6 +369,8 @@ const SceneFields = z.object({
   initialView: Scene.shape.initialView.optional(),
   floorPlanPoint: NormalizedPoint.nullable().optional(),
   translations: SceneTranslations.optional(),
+  variantOf: Uuid.nullable().optional(),
+  variantLabel: z.string().trim().min(1).max(40).nullable().optional(),
 });
 export const SceneInput = SceneFields.extend({ sortOrder: z.number().int().default(0) });
 export const ScenePatch = SceneFields.partial();

@@ -58,7 +58,7 @@ function EditorBody({ scene, preview, onTogglePreview, onNavigate }: { scene: Sc
   const moveTimers = useRef(new Map<string, { timer: ReturnType<typeof setTimeout>; pos: PanoPosition }>());
 
   const editing = canWrite && !preview;
-  const targets = (siblings.data ?? []).filter((s) => s.id !== scene.id).sort((a, b) => a.sortOrder - b.sortOrder);
+  const targets = (siblings.data ?? []).filter((s) => s.id !== scene.id && !s.variantOf).sort((a, b) => a.sortOrder - b.sortOrder);
 
   const setHotspots = (fn: (current: Hotspot[]) => Hotspot[]) =>
     queryClient.setQueryData<Scene>(keys.scene(scene.id), (old) => (old ? { ...old, hotspots: fn(old.hotspots) } : old));

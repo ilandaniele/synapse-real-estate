@@ -9,6 +9,7 @@ import { badRequest, conflict, isUniqueViolation, notFound } from "../../lib/err
 import { hotspotToContract, loadScenes } from "../../lib/mappers";
 import { assertUnitInDevelopment } from "../../lib/ownership";
 import { IdParams } from "../../lib/params";
+import { resolveVariant } from "../../lib/scene-variants";
 import { toStoredPath } from "../../lib/storage";
 import { findDevelopment } from "./developments";
 
@@ -80,6 +81,7 @@ export default async function sceneRoutes(app: FastifyInstance) {
     const input = SceneInput.parse(request.body);
     await findDevelopment(app, actor.organizationId, developmentId);
     await assertUnitInDevelopment(app.db, actor.organizationId, developmentId, input.unitId);
+    const variant = await resolveVariant(app.db, { organizationId: actor.organizationId, developmentId }, input.variantOf ?? null, input.variantLabel ?? null);
     const pano = await resolvePanorama(app, actor.organizationId, input);
     if (!pano.panoramaPath) throw badRequest("panoramaAssetId or panoramaUrl is required");
     try {
@@ -89,7 +91,9 @@ export default async function sceneRoutes(app: FastifyInstance) {
           .values({
             organizationId: actor.organizationId,
             developmentId,
-            unitId: input.unitId,
+            unitId: variant.variantOf ? variant.unitId : input.unitId,
+            variantOf: variant.variantOf,
+            variantLabel: variant.variantLabel,
             slug: input.slug,
             name: input.name,
             sortOrder: input.sortOrder,
@@ -121,10 +125,17 @@ export default async function sceneRoutes(app: FastifyInstance) {
     const patch = ScenePatch.parse(request.body);
     const current = await findScene(app.db, actor.organizationId, id);
     if (patch.unitId !== undefined) await assertUnitInDevelopment(app.db, actor.organizationId, current.developmentId, patch.unitId);
+    const variant = await resolveVariant(
+      app.db,
+      current,
+      patch.variantOf === undefined ? current.variantOf : patch.variantOf,
+      patch.variantLabel === undefined ? current.variantLabel : patch.variantLabel,
+    );
     const pano = await resolvePanorama(app, actor.organizationId, patch);
 
-    const set: Partial<typeof scenes.$inferInsert> = { ...pano };
+    const set: Partial<typeof scenes.$inferInsert> = { ...pano, variantOf: variant.variantOf, variantLabel: variant.variantLabel };
     if (patch.unitId !== undefined) set.unitId = patch.unitId;
+    if (variant.variantOf) set.unitId = variant.unitId;
     if (patch.slug !== undefined) set.slug = patch.slug;
     if (patch.name !== undefined) set.name = patch.name;
     if (patch.sortOrder !== undefined) set.sortOrder = patch.sortOrder;
@@ -136,8 +147,9 @@ export default async function sceneRoutes(app: FastifyInstance) {
     }
     try {
       await app.db.transaction(async (tx) => {
-        if (Object.keys(set).length > 0) {
-          await tx.update(scenes).set(set).where(and(eq(scenes.id, id), eq(scenes.organizationId, actor.organizationId)));
+        await tx.update(scenes).set(set).where(and(eq(scenes.id, id), eq(scenes.organizationId, actor.organizationId)));
+        if (patch.unitId !== undefined && !variant.variantOf) {
+          await tx.update(scenes).set({ unitId: patch.unitId }).where(and(eq(scenes.variantOf, id), eq(scenes.organizationId, actor.organizationId)));
         }
         await audit(tx, actor, "scene.update", "scene", id, { fields: changedKeys(patch) });
       });
@@ -166,10 +178,11 @@ export default async function sceneRoutes(app: FastifyInstance) {
     if (!targetSceneId) return;
     if (targetSceneId === scene.id) throw badRequest("A hotspot cannot link to its own scene");
     const [target] = await app.db
-      .select({ id: scenes.id })
+      .select({ id: scenes.id, variantOf: scenes.variantOf })
       .from(scenes)
       .where(and(eq(scenes.id, targetSceneId), eq(scenes.organizationId, organizationId), eq(scenes.developmentId, scene.developmentId)));
     if (!target) throw badRequest("targetSceneId does not belong to the same development");
+    if (target.variantOf) throw badRequest("A hotspot cannot link to a material variant");
   }
 
   app.get("/scenes/:id/hotspots", { preHandler: app.requireAuth("development:read") }, async (request) => {

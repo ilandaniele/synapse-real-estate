@@ -1,0 +1,38 @@
+import { expect, test } from "@playwright/test";
+import { waitForPanorama } from "./helpers";
+
+test.describe("Flujo V — comparar materiales de una estancia", () => {
+  test("el visitante alterna el piso del living y la elección se reinicia al cambiar de estancia", async ({ page }) => {
+    await page.goto("/tour/villa-6?scene=living");
+    await waitForPanorama(page, "living");
+
+    const variants = page.getByTestId("tour-variants");
+    const original = variants.getByTestId("tour-variant-original");
+    const porcelain = variants.getByRole("button", { name: "Porcelanato" });
+    await expect(original).toHaveAttribute("aria-pressed", "true");
+
+    const porcelainMedia = page.waitForRequest(/living-porcelanato/);
+    await porcelain.click();
+    await porcelainMedia;
+    await expect(porcelain).toHaveAttribute("aria-pressed", "true");
+    await waitForPanorama(page, "living");
+
+    await original.click();
+    await expect(original).toHaveAttribute("aria-pressed", "true");
+
+    await porcelain.click();
+    await page.getByTestId("tour-room-cocina").click();
+    await waitForPanorama(page, "cocina");
+    await expect(page.getByTestId("tour-variants")).toHaveCount(0);
+
+    await page.getByTestId("tour-room-living").click();
+    await waitForPanorama(page, "living");
+    await expect(page.getByTestId("tour-variant-original")).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("las variantes no aparecen como estancias propias del recorrido", async ({ page }) => {
+    await page.goto("/tour/villa-6?scene=living");
+    await waitForPanorama(page, "living");
+    await expect(page.getByTestId("tour-room-living-porcelanato")).toHaveCount(0);
+  });
+});

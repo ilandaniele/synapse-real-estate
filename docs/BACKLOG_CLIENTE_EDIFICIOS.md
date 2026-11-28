@@ -61,7 +61,7 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 |---|---|---|---|
 | Tour 360 | C | Hecho (Marzipano + render Blender) | Panoramas reales por unidad (ver §5). |
 | Vista real desde el balcón | C, IG andre | — | Panorama `PANO_balcon` a la altura de cada piso, con foto de dron o render del entorno. |
-| Comparar materiales | C | — | Variantes de panorama por escena (`variant`) y selector A/B. |
+| Comparar materiales | C | **Hecho:** una escena puede ser variante de otra (`variantOf` + `variantLabel`, misma unidad, sin cadenas, validado en la API); el tour muestra «Comparar materiales» con «Original» y cada variante, conserva la vista al alternar y vuelve a «Original» al cambiar de estancia. Seed: «Porcelanato» en el living placeholder y estilos Contemporáneo/Mediterráneo en las villas 4D cuando están exportados | Traducir la etiqueta de la variante; hotspots propios por variante, si se piden. |
 | Tarjetas de tipología | IG andre | **Hecho:** tarjetas en `/unidades` por tipología (rango de m² y dormitorios, disponibles, «Desde» precio) que filtran la grilla | Imagen o plano por tipología, si se pide. |
 | Filtros | C | Hechos (masterplan/unidades); piso hecho en `/unidades` | Agregar tipo. |
 | Renders | C | Galería | — |

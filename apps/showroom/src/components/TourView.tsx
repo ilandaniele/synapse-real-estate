@@ -6,10 +6,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, Expand, Map as MapIcon, Shrink } from "lucide-react";
 import type { DevelopmentManifest, Scene } from "@synapse/contracts";
 import { EmptyState } from "@synapse/ui";
-import { FloorPlanMap, PanoramaViewer, SceneStrip, useTour } from "@synapse/tour-engine";
+import { FloorPlanMap, PanoramaViewer, SceneStrip, useTour, type PanoramaViewerHandle, type PanoView } from "@synapse/tour-engine";
 import { useI18n } from "@/i18n/I18nProvider";
 import { trackVisit } from "@/lib/analytics";
-import { scenesForUnit } from "@/lib/manifest";
+import { sceneVariants, scenesForUnit, withVariant } from "@/lib/manifest";
 import { useShowroomStore } from "@/lib/store";
 import { ManifestGate } from "./ManifestGate";
 import { Modal } from "./Modal";
@@ -21,16 +21,51 @@ interface PlayerProps {
   unitName: string;
   unitCode: string;
   scenes: Scene[];
+  variants: Scene[];
   initialSceneSlug: string | undefined;
   plan: DevelopmentManifest["floorPlans"][number] | null;
 }
 
-function TourPlayer({ unitName, unitCode, scenes, initialSceneSlug, plan }: PlayerProps) {
+interface MaterialChoice {
+  baseId: string;
+  variantId: string | null;
+  view: PanoView | undefined;
+}
+
+function MaterialToggle({ options, activeId, onPick }: { options: Scene[]; activeId: string | null; onPick: (variantId: string | null) => void }) {
+  const { t } = useI18n();
+  const choices = [{ id: null, label: t.tour.original }, ...options.map((v) => ({ id: v.id, label: v.variantLabel ?? v.name }))];
+  return (
+    <div role="group" aria-label={t.tour.materials} data-testid="tour-variants" className="pointer-events-auto flex rounded-full border border-white/25 bg-[#0b1220]/70 p-1 backdrop-blur">
+      {choices.map((choice) => (
+        <button
+          key={choice.id ?? "original"}
+          type="button"
+          aria-pressed={choice.id === activeId}
+          data-testid={`tour-variant-${choice.id ?? "original"}`}
+          onClick={() => onPick(choice.id)}
+          className={`min-h-9 rounded-full px-3 text-sm font-medium transition-colors ${choice.id === activeId ? "bg-[#d9b46a] text-[#0b1220]" : "text-white hover:bg-white/10"}`}
+        >
+          {choice.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneSlug, plan }: PlayerProps) {
   const router = useRouter();
   const selectUnit = useShowroomStore((s) => s.selectUnit);
   const { current, goTo } = useTour(scenes, initialSceneSlug);
   const { locale, t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
+  const viewerRef = useRef<PanoramaViewerHandle>(null);
+  const [material, setMaterial] = useState<MaterialChoice | null>(null);
+  const [materialScene, setMaterialScene] = useState(current?.id);
+  if (materialScene !== current?.id) {
+    setMaterialScene(current?.id);
+    setMaterial(null);
+  }
   const [planOpen, setPlanOpen] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   /** iOS Safari has no element fullscreen: fall back to a viewport-filling layout. */
@@ -103,6 +138,10 @@ function TourPlayer({ unitName, unitCode, scenes, initialSceneSlug, plan }: Play
   }
 
   const isFs = fullscreen || pseudoFullscreen;
+  const options = sceneVariants(variants, current.id);
+  const choice = material?.baseId === current.id ? material : null;
+  const shown = options.find((v) => v.id === choice?.variantId);
+  const pickMaterial = (variantId: string | null) => setMaterial({ baseId: current.id, variantId, view: viewerRef.current?.getView() ?? undefined });
 
   return (
     <div
@@ -112,8 +151,10 @@ function TourPlayer({ unitName, unitCode, scenes, initialSceneSlug, plan }: Play
       className={`bg-black ${pseudoFullscreen ? "fixed inset-0 z-50" : "relative h-[calc(100dvh-3.5rem)] w-full"} overflow-hidden`}
     >
       <PanoramaViewer
+        ref={viewerRef}
         className="absolute inset-0 h-full w-full"
-        scene={current}
+        scene={shown ? withVariant(current, shown) : current}
+        initialView={choice?.view}
         hotspots={current.hotspots}
         onNavigate={goTo}
         locale={locale}
@@ -131,6 +172,7 @@ function TourPlayer({ unitName, unitCode, scenes, initialSceneSlug, plan }: Play
                 {current.name}
               </span>
             </div>
+            {options.length > 0 ? <MaterialToggle options={options} activeId={shown?.id ?? null} onPick={pickMaterial} /> : null}
           </div>
           <div className="flex gap-2">
             {plan ? (
@@ -236,6 +278,7 @@ function TourLoader({ manifest, slug }: { manifest: DevelopmentManifest; slug: s
     );
   }
   const scenes = scenesForUnit(manifest.scenes, unit.id);
+  const variants = manifest.scenes.filter((s) => s.unitId === unit.id && s.variantOf);
   if (scenes.length === 0) {
     return (
       <div className="mx-auto max-w-lg py-16">
@@ -257,6 +300,7 @@ function TourLoader({ manifest, slug }: { manifest: DevelopmentManifest; slug: s
       unitName={unit.name}
       unitCode={unit.code}
       scenes={scenes}
+      variants={variants}
       initialSceneSlug={initialSceneSlug}
       plan={plan}
     />

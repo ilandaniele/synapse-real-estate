@@ -124,6 +124,8 @@ export function sceneToContract(config: Config, s: Row<"scenes">, hotspots: Hots
     floorPlanPoint: s.floorPlanX !== null && s.floorPlanY !== null ? { x: s.floorPlanX, y: s.floorPlanY } : null,
     hotspots,
     translations: s.translations,
+    variantOf: s.variantOf,
+    variantLabel: s.variantLabel,
   };
 }
 

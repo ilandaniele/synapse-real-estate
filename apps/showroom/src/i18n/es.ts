@@ -198,6 +198,8 @@ export const es = {
     exitFullscreen: "Salir de pantalla completa",
     exitShort: "Salir",
     rooms: "Estancias",
+    materials: "Comparar materiales",
+    original: "Original",
     goToPoint: "Ir a un punto",
     planHint: "Elige una estancia en el plano para saltar directamente a ella.",
     viewUnits: "Ver unidades",

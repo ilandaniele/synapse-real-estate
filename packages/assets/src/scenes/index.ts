@@ -4,9 +4,10 @@ import { lookAt } from "../raytracer/math";
 import type { Scene } from "../raytracer/scene";
 import { exteriorScene } from "./exterior";
 import { doorBetween, doorCenter, EXTERIOR_CAMERA, floorPlanPoint, ROOMS, type SceneSlug } from "./layout";
-import { ROOM_BUILDERS } from "./rooms";
+import { M } from "./common";
+import { livingScene, ROOM_BUILDERS } from "./rooms";
 
-export type SceneKey = SceneSlug | "exterior-dusk";
+export type SceneKey = SceneSlug | "exterior-dusk" | "living-porcelanato";
 
 /** Scenes are built lazily and cached per process (each worker thread has its own cache). */
 const cache = new Map<SceneKey, Scene>();
@@ -14,9 +15,16 @@ const cache = new Map<SceneKey, Scene>();
 export function buildScene(key: SceneKey): Scene {
   const hit = cache.get(key);
   if (hit) return hit;
-  const scene = key === "exterior" ? exteriorScene("day") : key === "exterior-dusk" ? exteriorScene("dusk") : ROOM_BUILDERS[key]();
+  const scene = sceneFor(key);
   cache.set(key, scene);
   return scene;
+}
+
+function sceneFor(key: SceneKey): Scene {
+  if (key === "exterior") return exteriorScene("day");
+  if (key === "exterior-dusk") return exteriorScene("dusk");
+  if (key === "living-porcelanato") return livingScene(M.porcelain);
+  return ROOM_BUILDERS[key]();
 }
 
 export interface HotspotDef {
@@ -100,6 +108,9 @@ export const PANORAMAS: PanoDef[] = [
     hotspots: [nav("bano", "dormitorio", "Dormitorio")],
   },
 ].map((p) => ({ ...p, floorPlanPoint: floorPlanPoint(p.slug as SceneSlug) })) as PanoDef[];
+
+/** Same camera as the base panorama, different finishes: rendered for the tour's material comparison. */
+export const MATERIAL_VARIANTS: { name: string; sceneKey: SceneKey; base: SceneSlug }[] = [{ name: "living-porcelanato", sceneKey: "living-porcelanato", base: "living" }];
 
 /** Marzipano yaw/pitch of a hotspot, computed from the same geometry that was rendered. */
 export function hotspotAngles(pano: PanoDef, h: HotspotDef): { yaw: number; pitch: number } {

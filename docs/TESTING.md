@@ -110,12 +110,15 @@ Specs (`tests/e2e`):
 | `flow-s-poi-route` | «Ubicación»: picking «Playa del Faro» shows «A N km en línea recta» and an OpenStreetMap «Cómo llegar» link (English too); when the map loads, `data-route` marks the drawn line |
 | `flow-t-org-home` | «Proyectos» shows the organization name and both published demo projects with availability; opening «Mirador del Puerto» makes it the active development (`site-name`) and marks it as current. An editor sees no brand form in «Mi cuenta»; the owner changes tagline and color and `/proyectos` shows both |
 | `flow-u-amenity-labels` | On the masterplan (desktop) the «Piscina comunitaria» floating label opens its card with the description; clicking villa V1 closes it and shows the unit card |
+| `flow-v-material-variants` | Villa 6 living: «Comparar materiales» starts on «Original», «Porcelanato» loads the `living-porcelanato` media and is pressed, «Original» comes back; after moving to the kitchen (no variants, no toggle) and back, the living is on «Original» again. Variants never show as rooms of their own |
 | `csp` | Masterplan, tour and location pages log no Content Security Policy violations (catches the production CSP blocking the GLB decoder's WebAssembly) |
 | `kiosk` | Kiosk mode with Playwright's simulated clock: after 90 s idle the warning appears and 15 s later the showroom returns home with the search cleared; «Seguir navegando» cancels it; the mode persists across pages and `?kiosk=0` turns it off; no reset outside kiosk mode; the manifest opens fullscreen in kiosk mode |
 | `i18n` | Switch to English: `lang`, menu, heading, unit count, status filter and page title change, the choice survives a reload, and switching back restores Spanish; with no cookie an `en-US` browser gets English; in English the tour rooms, hotspot and unit description show the seeded translations while the untranslated unit name stays in Spanish |
 | `a11y-touch-visual` | Tab through the main menu with visible focus; select a villa with the keyboard; accessibility-tree snapshots (what a screen reader is given) of the main menu, Villa 3's card and the contact form with its errors; mobile menu, tap a villa, swipe the panorama and tap a hotspot; a two-finger pinch zooms the masterplan in (the gap between the V1 and V7 labels grows); 15 visual baselines (5 pages × 3 projects, 3D canvas masked) |
 
-**Last full run (2026-11-28, after the POI route): 71 passed, 0 failed, 2 skipped (2.5 min); `pnpm test` exit 0 (API 237 passed, 6 skipped; domain 41).**
+**Last full run (2026-11-28, after material variants): 76 passed, 0 failed, 2 skipped (2.6 min); `pnpm test` exit 0 (API 253 passed, 6 skipped; showroom 25; domain 41).** The first run of this slice failed 2 (`flow-d` hotspot target ambiguous with the variant, `flow-v` choice not reset on room change); both fixed before this run.
+
+Previous full run (2026-11-28, after the POI route): 71 passed, 0 failed, 2 skipped (2.5 min); `pnpm test` exit 0 (API 237 passed, 6 skipped; domain 41).
 
 Previous full run (2026-11-28, after the day/night slider): 70 passed, 0 failed, 2 skipped (2.5 min).
 

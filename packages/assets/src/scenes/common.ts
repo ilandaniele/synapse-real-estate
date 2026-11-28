@@ -15,6 +15,7 @@ export const M = {
   ceiling: plaster("ceiling", "#f6f3ed"),
   kitchenFloor: tiles("kitchen-tile", "#a8a094", "#9d958a", 0.6),
   bathFloor: tiles("bath-floor", "#9d988e", "#8e887d", 0.45),
+  porcelain: tiles("porcelain", "#e2ddd3", "#c9c2b5", 1.2, { spec: 0.3, shine: 60 }),
   bathWall: tiles("bath-wall", "#e8e4da", "#bdb7aa", 0.3, { spec: 0.35 }),
   lacquerWhite: solid("lacquer-white", "#f2f0ea", { spec: 0.25, shine: 50 }),
   lacquerGraphite: solid("lacquer-graphite", "#3b3f43", { spec: 0.3, shine: 50 }),

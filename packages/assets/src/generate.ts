@@ -7,7 +7,7 @@ import { buildFloorplanSvg } from "./floorplan";
 import { buildMasterplanGlb } from "./glb";
 import { buildManifest, PANO_HEIGHT, PANO_WIDTH } from "./manifest";
 import { renderJobs, type RenderJob } from "./render-pool";
-import { GALLERY, HERO, PANORAMAS } from "./scenes/index";
+import { GALLERY, HERO, MATERIAL_VARIANTS, PANORAMAS, type SceneKey } from "./scenes/index";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..", "..");
@@ -53,12 +53,16 @@ async function main(): Promise<void> {
   const jobs: RenderJob[] = [];
   const panoW = dim(PANO_WIDTH);
   const panoH = dim(PANO_HEIGHT);
-  for (const p of PANORAMAS) {
-    if (!wanted(p.slug)) continue;
-    jobs.push({ id: `pano:${p.slug}`, sceneKey: p.slug, camera: { kind: "equirect", pos: p.camera }, width: panoW, height: panoH, spp: PANO_SPP });
+  const panoramas = [
+    ...PANORAMAS.map((p) => ({ name: p.slug as string, sceneKey: p.slug as SceneKey, p })),
+    ...MATERIAL_VARIANTS.map((v) => ({ name: v.name, sceneKey: v.sceneKey, p: PANORAMAS.find((p) => p.slug === v.base)! })),
+  ];
+  for (const { name, sceneKey, p } of panoramas) {
+    if (!wanted(name)) continue;
+    jobs.push({ id: `pano:${name}`, sceneKey, camera: { kind: "equirect", pos: p.camera }, width: panoW, height: panoH, spp: PANO_SPP });
     jobs.push({
-      id: `thumb:${p.slug}`,
-      sceneKey: p.slug,
+      id: `thumb:${name}`,
+      sceneKey,
       camera: { kind: "persp", pos: p.camera, yaw: p.initialView.yaw, pitch: p.initialView.pitch, fov: p.initialView.fov },
       width: dim(320),
       height: dim(180),

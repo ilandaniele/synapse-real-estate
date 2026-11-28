@@ -65,12 +65,12 @@ function doorOpening(room: RoomDef, other: SceneSlug): Opening {
   return { ...base, kind: "passage", beyond: beyondOf(other as RoomSlug) };
 }
 
-function shellFor(room: RoomDef, openings: Opening[], overrides: Partial<Record<Wall, Material>> = {}): RoomShell {
+function shellFor(room: RoomDef, openings: Opening[], overrides: Partial<Record<Wall, Material>> = {}, floor = floorMat[room.slug]): RoomShell {
   const wm = wallMat[room.slug];
   return {
     min: [room.x0, 0, room.z0],
     max: [room.x1, room.h, room.z1],
-    floor: floorMat[room.slug],
+    floor,
     ceiling: M.ceiling,
     walls: { N: wm, S: wm, E: wm, W: wm, ...overrides },
     openings,
@@ -109,7 +109,7 @@ function chair(x: number, z: number, back: 1 | -1): Box[] {
 
 /* ------------------------------------------------------------------ living */
 
-export function livingScene(): Scene {
+export function livingScene(floor = floorMat.living): Scene {
   const room = ROOMS.living;
   const openings: Opening[] = [
     { id: "ventanal", wall: "S", a: 0.8, b: 6.8, y0: 0.15, y1: 4.8, kind: "window", panes: 4 },
@@ -157,7 +157,7 @@ export function livingScene(): Scene {
     sphere(2.9, 0.5, 8.4, 0.08, M.pot),
   ];
   const lights = [light(3.0, 2.9, 8.6, 5.5), light(7.0, 2.6, 7.4, 3.2), light(4.7, 2.0, 10.7, 1.4, false), light(8.2, 2.2, 10.6, 2.0, false)];
-  return assemble("living", shellFor(room, openings, { W: M.plasterGreige }), boxes, spheres, lights, 0.8);
+  return assemble("living", shellFor(room, openings, { W: M.plasterGreige }, floor), boxes, spheres, lights, 0.8);
 }
 
 /* ------------------------------------------------------------------ comedor */

@@ -56,13 +56,23 @@ interface HotspotSeed {
   description: string | null;
 }
 
-interface SceneSeed {
-  slug: string;
-  name: string;
+interface PanoramaMedia {
   panoramaPath: string;
   previewPath: string;
   thumbnailPath: string;
   tiles: z.infer<typeof Tiles> | null;
+}
+
+/** Same room and camera as its base scene with other finishes (the tour's material comparison). */
+interface VariantSeed extends PanoramaMedia {
+  slug: string;
+  label: string;
+}
+
+interface SceneSeed extends PanoramaMedia {
+  slug: string;
+  name: string;
+  variants?: VariantSeed[];
   initialView: { yaw: number; pitch: number; fov: number };
   floorPlanPoint: { x: number; y: number } | null;
   hotspots: HotspotSeed[];
@@ -79,28 +89,53 @@ export interface TourSeed {
  * (V6 is the 4D model, V2 the 3D one, V7 the 5D one).
  * Scene slugs are unique per development, hence the unit prefix.
  */
-const BLENDER_TOURS = [
-  ...["V6", "V3", "V4", "V5"].map((unitCode) => ({ unitCode, folder: "tour-villa-6-360", app: "app" })),
-  ...["V2", "V1"].map((unitCode) => ({ unitCode, folder: "tour-villa-2-360", app: "app" })),
-  ...["V7", "V8"].map((unitCode) => ({ unitCode, folder: "tour-villa-7-360", app: "app" })),
+export interface MaterialStyle {
+  app: string;
+  label: string;
+}
+
+const VILLA_6_STYLES: MaterialStyle[] = [
+  { app: "app-contemporaneo-dia", label: "Contemporáneo" },
+  { app: "app-mediterraneo-dia", label: "Mediterráneo" },
 ];
 
-export function blenderTour(demoDir: string, unitCode: string, folder: string, app: string): TourSeed | null {
+const BLENDER_TOURS = [
+  ...["V6", "V3", "V4", "V5"].map((unitCode) => ({ unitCode, folder: "tour-villa-6-360", app: "app", styles: VILLA_6_STYLES })),
+  ...["V2", "V1"].map((unitCode) => ({ unitCode, folder: "tour-villa-2-360", app: "app", styles: [] })),
+  ...["V7", "V8"].map((unitCode) => ({ unitCode, folder: "tour-villa-7-360", app: "app", styles: [] })),
+];
+
+function readTour(demoDir: string, folder: string, app: string) {
   const file = path.join(demoDir, folder, app, "tour.json");
-  if (!existsSync(file)) return null;
-  const tour = BlenderTourFile.parse(JSON.parse(readFileSync(file, "utf8")));
+  return existsSync(file) ? BlenderTourFile.parse(JSON.parse(readFileSync(file, "utf8"))) : null;
+}
+
+export function blenderTour(demoDir: string, unitCode: string, folder: string, app: string, styles: MaterialStyle[] = []): TourSeed | null {
+  const tour = readTour(demoDir, folder, app);
+  if (!tour) return null;
   const media = (relative: string) => `demo/${folder}/${relative}`;
   const slug = (sceneSlug: string) => `${unitCode.toLowerCase()}-${sceneSlug}`;
+  const panoramaMedia = (s: z.infer<typeof BlenderTourFile>["scenes"][number]): PanoramaMedia => ({
+    panoramaPath: media(s.panorama),
+    previewPath: media(s.preview),
+    thumbnailPath: media(s.thumbnail),
+    tiles: { ...s.tiles, path: media(s.tiles.path) },
+  });
+  const styled = styles.flatMap((style) => {
+    const styleTour = readTour(demoDir, folder, style.app);
+    return styleTour ? [{ ...style, scenes: new Map(styleTour.scenes.map((s) => [s.slug, s])) }] : [];
+  });
   return {
     unitCode,
     floorPlan: { ...tour.floorPlan, name: `Villa ${unitCode.slice(1)} · Planta baja`, imagePath: media(tour.floorPlan.image) },
     scenes: tour.scenes.map((s) => ({
       slug: slug(s.slug),
       name: s.name,
-      panoramaPath: media(s.panorama),
-      previewPath: media(s.preview),
-      thumbnailPath: media(s.thumbnail),
-      tiles: { ...s.tiles, path: media(s.tiles.path) },
+      ...panoramaMedia(s),
+      variants: styled.flatMap((style) => {
+        const variant = style.scenes.get(s.slug);
+        return variant ? [{ slug: `${slug(s.slug)}-${style.app.replace(/^app-/, "")}`, label: style.label, ...panoramaMedia(variant) }] : [];
+      }),
       initialView: s.initialView,
       floorPlanPoint: s.floorPlanPoint,
       hotspots: s.hotspots.map((h) => ({ ...h, targetSlug: slug(h.targetSlug), type: "NAVIGATION" as const, description: null })),
@@ -149,6 +184,15 @@ function doorHotspots(slug: string): HotspotSeed[] {
   });
 }
 
+const placeholderMedia = (name: string, tiles: PanoramaHint["tiles"]): PanoramaMedia => ({
+  panoramaPath: `demo/panoramas/${name}.jpg`,
+  previewPath: `demo/panoramas/${name}-preview.jpg`,
+  thumbnailPath: `demo/thumbs/${name}.jpg`,
+  tiles: tiles ? { ...tiles, path: `demo/panoramas/${name}-tiles` } : null,
+});
+
+const PLACEHOLDER_VARIANTS: Record<string, { name: string; label: string }[]> = { living: [{ name: "living-porcelanato", label: "Porcelanato" }] };
+
 function placeholderVilla6Tour(panoramas: ReadonlyMap<string, PanoramaHint>): TourSeed {
   return {
     unitCode: "V6",
@@ -158,10 +202,8 @@ function placeholderVilla6Tour(panoramas: ReadonlyMap<string, PanoramaHint>): To
       return {
         slug: t.slug,
         name: hint?.name ?? t.name,
-        panoramaPath: `demo/panoramas/${t.slug}.jpg`,
-        previewPath: `demo/panoramas/${t.slug}-preview.jpg`,
-        thumbnailPath: `demo/thumbs/${t.slug}.jpg`,
-        tiles: hint?.tiles ? { ...hint.tiles, path: `demo/${hint.tiles.path}` } : null,
+        ...placeholderMedia(t.slug, hint?.tiles),
+        variants: (PLACEHOLDER_VARIANTS[t.slug] ?? []).map((v) => ({ slug: v.name, label: v.label, ...placeholderMedia(v.name, hint?.tiles) })),
         initialView: { yaw: hint?.initialView?.yaw ?? 0, pitch: hint?.initialView?.pitch ?? 0, fov: hint?.initialView?.fov ?? 1.2 },
         floorPlanPoint: hint?.floorPlanPoint !== undefined ? hint.floorPlanPoint : planPoint(t.camera),
         hotspots: hint?.hotspots
@@ -174,11 +216,13 @@ function placeholderVilla6Tour(panoramas: ReadonlyMap<string, PanoramaHint>): To
 
 /** Blender tours when exported; the generated placeholder keeps Villa 6 touring on a clean checkout (CI, e2e). */
 export function demoTours(demoDir: string, panoramas: ReadonlyMap<string, PanoramaHint>, withBlender: boolean): TourSeed[] {
-  const blender = withBlender ? BLENDER_TOURS.flatMap(({ unitCode, folder, app }) => blenderTour(demoDir, unitCode, folder, app) ?? []) : [];
+  const blender = withBlender ? BLENDER_TOURS.flatMap(({ unitCode, folder, app, styles }) => blenderTour(demoDir, unitCode, folder, app, styles) ?? []) : [];
   return blender.some((t) => t.unitCode === "V6") ? blender : [placeholderVilla6Tour(panoramas), ...blender];
 }
 
-/** Scenes first, then hotspots (they reference scene ids), then the floor plan. */
+const mediaColumns = (m: PanoramaMedia) => ({ panoramaPath: m.panoramaPath, previewPath: m.previewPath, thumbnailPath: m.thumbnailPath, tiles: m.tiles });
+
+/** Scenes first, then their material variants and hotspots (they reference scene ids), then the floor plan. */
 export async function insertTour(tx: Executor, owner: { organizationId: string; developmentId: string }, unitId: string, tour: TourSeed) {
   const sceneRows = await tx
     .insert(scenes)
@@ -190,10 +234,7 @@ export async function insertTour(tx: Executor, owner: { organizationId: string; 
         name: s.name,
         translations: inEnglish({ name: s.name }),
         sortOrder: index,
-        panoramaPath: s.panoramaPath,
-        previewPath: s.previewPath,
-        thumbnailPath: s.thumbnailPath,
-        tiles: s.tiles,
+        ...mediaColumns(s),
         initialYaw: s.initialView.yaw,
         initialPitch: s.initialView.pitch,
         initialFov: s.initialView.fov,
@@ -203,6 +244,23 @@ export async function insertTour(tx: Executor, owner: { organizationId: string; 
     )
     .returning();
   const sceneId = new Map(sceneRows.map((s) => [s.slug, s.id]));
+  const variantRows = tour.scenes.flatMap((s) =>
+    (s.variants ?? []).map((v, index) => ({
+      ...owner,
+      unitId,
+      slug: v.slug,
+      name: s.name,
+      translations: inEnglish({ name: s.name }),
+      sortOrder: index,
+      ...mediaColumns(v),
+      initialYaw: s.initialView.yaw,
+      initialPitch: s.initialView.pitch,
+      initialFov: s.initialView.fov,
+      variantOf: sceneId.get(s.slug)!,
+      variantLabel: v.label,
+    })),
+  );
+  if (variantRows.length > 0) await tx.insert(scenes).values(variantRows);
   const hotspotRows = tour.scenes.flatMap((s) =>
     s.hotspots.flatMap((h) => {
       const target = h.targetSlug ? sceneId.get(h.targetSlug) : null;
