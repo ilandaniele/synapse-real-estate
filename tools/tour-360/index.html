@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110e">
+<title>Tour 360</title>
+<style>
+  :root {
+    --tinta: #f6f1e9;
+    --tinta-suave: rgba(246, 241, 233, 0.72);
+    --panel: rgba(20, 17, 14, 0.62);
+    --borde: rgba(246, 241, 233, 0.22);
+    --acento: #e9c58b;
+    --fondo: #14110e;
+    --radio: 14px;
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; background: var(--fondo); color: var(--tinta); overflow: hidden; overscroll-behavior: none; }
+  button, a { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+
+  #pano { position: fixed; inset: 0; height: 100dvh; touch-action: none; }
+  .panel { background: var(--panel); border: 1px solid var(--borde); border-radius: var(--radio); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
+  .arriba { position: fixed; z-index: 1; top: calc(12px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: calc(100vw - 140px); }
+  header { padding: 10px 16px; max-width: min(72vw, 420px); }
+  #ajustes { display: flex; flex-wrap: wrap; gap: 6px; }
+  #ajustes [role="radiogroup"] { display: flex; padding: 4px; gap: 2px; }
+  #ajustes button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; font-size: 13px; white-space: nowrap; transition: background-color 150ms ease; }
+  #ajustes button[aria-checked="true"] { background: var(--tinta); color: #1d150a; font-weight: 600; }
+  #ajustes button:disabled { opacity: 0.38; cursor: not-allowed; }
+  @media (hover: hover) { #ajustes button:not([aria-checked="true"]):not(:disabled):hover { background: rgba(246, 241, 233, 0.14); } }
+  #cartel { position: fixed; inset: 0; display: grid; place-items: center; pointer-events: none; font-size: clamp(30px, 6vw, 64px); font-weight: 300; letter-spacing: 0.02em;
+    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55); opacity: 0; transition: opacity 500ms ease; }
+  #cartel.visible { opacity: 1; transition-duration: 200ms; }
+  header p { margin: 0; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--tinta-suave); }
+  header h1 { margin: 2px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; }
+  #villas { list-style: none; margin: 6px 0 0; padding: 0; display: flex; gap: 4px; }
+  #villas a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px; border-radius: 8px; font-size: 13px; text-decoration: none; color: var(--tinta-suave); }
+  #villas a[aria-current="page"] { background: var(--tinta); color: #1d150a; font-weight: 600; }
+  @media (hover: hover) { #villas a:not([aria-current="page"]):hover { background: rgba(246, 241, 233, 0.14); } }
+  header h1 span { font-size: 14px; color: var(--tinta-suave); font-weight: 400; margin-left: 6px; }
+
+  .contacto { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); min-height: 44px; padding: 0 18px;
+    display: inline-flex; align-items: center; border-radius: 999px; background: var(--acento); color: #1d150a; font-weight: 600; text-decoration: none; }
+
+  nav { position: fixed; left: 0; right: 0; bottom: calc(12px + env(safe-area-inset-bottom)); display: flex; justify-content: center; pointer-events: none; }
+  nav ul { pointer-events: auto; list-style: none; margin: 0 12px; padding: 6px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; max-width: calc(100vw - 24px); }
+  nav ul::-webkit-scrollbar { display: none; }
+  nav button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 10px; background: transparent; white-space: nowrap; transition: background-color 150ms ease; }
+  nav button[aria-current="true"] { background: var(--tinta); color: #1d150a; font-weight: 600; }
+  @media (hover: hover) { nav button:not([aria-current="true"]):hover { background: rgba(246, 241, 233, 0.14); } }
+
+  #plano { position: fixed; right: calc(12px + env(safe-area-inset-right)); bottom: calc(80px + env(safe-area-inset-bottom)); width: min(300px, 62vw); padding: 0; overflow: hidden; }
+  #plano summary { list-style: none; min-height: 44px; padding: 0 14px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-size: 14px; font-weight: 600; }
+  #plano summary::-webkit-details-marker { display: none; }
+  #plano summary::after { content: "–"; color: var(--tinta-suave); }
+  #plano:not([open]) summary::after { content: "+"; }
+  #plano svg { display: block; width: 100%; height: auto; padding: 0 10px 10px; }
+  #plano .lote { fill: rgba(120, 150, 90, 0.22); stroke: rgba(246, 241, 233, 0.35); stroke-width: 0.12; }
+  #plano .deck { fill: rgba(246, 241, 233, 0.16); }
+  #plano .agua { fill: #6fc3d8; }
+  #plano .local { fill: rgba(246, 241, 233, 0.9); stroke: #2b241c; stroke-width: 0.12; cursor: pointer; outline: none; }
+  #plano .local:focus-visible { stroke: var(--acento); stroke-width: 0.3; }
+  #plano .local[aria-current="true"] { fill: var(--acento); }
+  #plano .exterior { fill: transparent; stroke: none; }
+  #plano .exterior[aria-current="true"] { fill: rgba(233, 197, 139, 0.45); }
+  #plano text { font-size: 0.72px; fill: #2b241c; text-anchor: middle; pointer-events: none; font-weight: 600; }
+  #plano text.claro { fill: var(--tinta); }
+  #plano .punto { fill: #2b241c; stroke: var(--tinta); stroke-width: 0.1; pointer-events: none; }
+  #plano .punto.paso { pointer-events: auto; cursor: pointer; outline: none; }
+  #plano .punto.paso:focus-visible { stroke: var(--acento); stroke-width: 0.2; }
+  #plano .punto[aria-current="true"] { fill: #c45c26; }
+  #plano .cono { fill: rgba(196, 92, 38, 0.55); pointer-events: none; }
+
+  .salto { transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none; padding: 6px; }
+  .salto i { width: 46px; height: 46px; border-radius: 50%; background: var(--panel); border: 2px solid var(--tinta); display: grid; place-items: center; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); transition: transform 160ms ease-out; }
+  .salto i::before { content: ""; width: 12px; height: 12px; border-top: 3px solid var(--tinta); border-left: 3px solid var(--tinta); transform: translateY(3px) rotate(45deg); }
+  .salto b { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--panel); white-space: nowrap; }
+  .salto.piso i { width: 64px; height: 28px; border-width: 3px; background: rgba(20, 17, 14, 0.28); }
+  .salto.piso i::before { width: 9px; height: 9px; border-width: 3px 0 0 3px; transform: translateY(2px) rotate(45deg); }
+  .salto:active i { transform: scale(0.94); }
+  @media (hover: hover) { .salto:hover i { transform: scale(1.08); } }
+
+  footer { position: fixed; left: calc(12px + env(safe-area-inset-left)); bottom: calc(80px + env(safe-area-inset-bottom)); max-width: min(46vw, 360px); font-size: 12px; color: var(--tinta-suave); }
+  footer details { padding: 0 12px; }
+  footer summary { min-height: 36px; display: flex; align-items: center; cursor: pointer; list-style: none; }
+  footer summary::-webkit-details-marker { display: none; }
+  footer p { margin: 0 0 10px; line-height: 1.45; }
+
+  #aviso { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 24px; background: var(--fondo); }
+  #aviso[hidden] { display: none; }
+
+  #clip { position: fixed; inset: 0; z-index: 10; background: #000; visibility: hidden; opacity: 0; transition: opacity 400ms ease, visibility 0s 400ms; }
+  #clip.visible { visibility: visible; opacity: 1; transition: none; }
+  #clip video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  #saltar { position: absolute; right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); min-height: 44px; padding: 0 20px; border-radius: 999px; font-weight: 600; }
+
+  @media (max-width: 640px) {
+    header { padding: 8px 12px; max-width: 58vw; }
+    header h1 { font-size: 18px; }
+    header h1 span { display: block; margin: 0; font-size: 12px; }
+    .arriba { max-width: calc(100vw - 24px); }
+    #ajustes button { padding: 0 9px; }
+    footer { bottom: calc(136px + env(safe-area-inset-bottom)); max-width: 34vw; }
+    #plano { width: min(240px, 64vw); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="pano" aria-label="Vista 360 de la habitación. Arrastrá para mirar y pellizcá para acercar."></div>
+
+<div class="arriba">
+  <header class="panel">
+    <p><span id="villa">Villa</span> · casa de demostración</p>
+    <ul id="villas" aria-label="Elegir villa"></ul>
+    <h1><b id="titulo">Tour 360</b><span id="superficie"></span></h1>
+  </header>
+  <div id="ajustes">
+    <div role="radiogroup" aria-label="Estilo" class="panel" data-eje="estilo"></div>
+    <div role="radiogroup" aria-label="Luz" class="panel" data-eje="hora"></div>
+  </div>
+</div>
+<div id="cartel" aria-live="polite"></div>
+
+<a class="contacto" id="contacto" href="mailto:contacto@example.com">Contactar</a>
+
+<details id="plano" class="panel" open>
+  <summary>Ir a un punto</summary>
+  <svg id="mapa" role="group" aria-label="Plano de la casa: tocá un ambiente para ir"></svg>
+</details>
+
+<footer class="panel">
+  <details>
+    <summary>Créditos</summary>
+    <p>Imágenes generadas por computadora de una casa ficticia. Texturas y modelos de muebles y plantas: Poly Haven (polyhaven.com), licencia CC0, dominio público.</p>
+  </details>
+</footer>
+
+<nav aria-label="Ambientes"><ul id="ambientes" class="panel"></ul></nav>
+
+<div id="clip" aria-hidden="true">
+  <video muted playsinline preload="auto"></video>
+  <button type="button" id="saltar" class="panel">Saltar</button>
+</div>
+
+<div id="aviso" role="alert" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/marzipano@0.10.2/dist/marzipano.js"></script>
+<script>
+const SVG = "http://www.w3.org/2000/svg";
+const RAD = Math.PI / 180;
+const VISTA = { fov: 85 * RAD, fovMin: 40 * RAD, fovMax: 105 * RAD, transicion: 600, cambioVariante: 900, acercar: 450, llegada: 500, girar: 1100 };
+const LIMITE = Marzipano.util.compose(
+  Marzipano.RectilinearView.limit.vfov(VISTA.fovMin, VISTA.fovMax),
+  Marzipano.RectilinearView.limit.hfov(VISTA.fovMin, VISTA.fovMax),
+  Marzipano.RectilinearView.limit.pitch(-Math.PI / 2, Math.PI / 2),
+);
+const EJES = {
+  estilo: [["calido", "Cálido"], ["nordico", "Nórdico"], ["contemporaneo", "Contemporáneo"], ["mediterraneo", "Mediterráneo"]],
+  hora: [["amanecer", "Amanecer"], ["dia", "Día"], ["atardecer", "Atardecer"], ["noche", "Noche"]],
+};
+const BASE = "calido-dia";
+const sinMovimiento = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const elemento = (id) => document.getElementById(id);
+
+const VILLAS = { 6: "tour-villa-6-360/", 2: "tour-villa-2-360/" };
+const pedida = new URLSearchParams(location.search).get("villa");
+const VILLA = Object.hasOwn(VILLAS, pedida) ? pedida : "6";
+const CASA = VILLAS[VILLA];
+
+function presentarVilla(nombre) {
+  elemento("villa").textContent = nombre;
+  elemento("contacto").href = `mailto:contacto@example.com?subject=${encodeURIComponent(`Consulta por ${nombre}`)}`;
+}
+
+function listarVillas() {
+  for (const id of Object.keys(VILLAS).sort((a, b) => b - a)) {
+    const enlace = Object.assign(document.createElement("a"), { href: `?villa=${id}`, textContent: `Villa ${id}` });
+    if (id === VILLA) enlace.setAttribute("aria-current", "page");
+    const item = document.createElement("li");
+    item.append(enlace);
+    elemento("villas").append(item);
+  }
+}
+const svg = (tipo, atributos, texto) => {
+  const nodo = document.createElementNS(SVG, tipo);
+  for (const [clave, valor] of Object.entries(atributos)) nodo.setAttribute(clave, valor);
+  if (texto) nodo.textContent = texto;
+  return nodo;
+};
+const nombreDe = (eje, clave) => EJES[eje].find(([id]) => id === clave)[1];
+const girar = (angulo) => Math.atan2(Math.sin(angulo), Math.cos(angulo));
+
+/** Dirección desde una cámara hacia un punto del plano (x este, z sur): yaw 0 = norte, positivo hacia el este; pitch positivo hacia abajo. */
+function direccion(camara, punto, alturaCamara, alturaPunto) {
+  const dx = punto[0] - camara[0];
+  const dz = punto[1] - camara[1];
+  return { yaw: Math.atan2(dx, -dz), pitch: Math.atan2(alturaCamara - alturaPunto, Math.hypot(dx, dz)) };
+}
+
+/** Locales y pasos intermedios; cada paso hereda nombre y superficie de su local. */
+function nodosDe(tour) {
+  const locales = tour.locales.map((l) => ({ altura: tour.alturaCamara, ...l, local: l.id }));
+  const porLocal = Object.fromEntries(locales.map((l) => [l.id, l]));
+  return [...locales, ...tour.pasos.map((p) => ({ ...porLocal[p.local], ...p, paso: true }))];
+}
+
+/** Saltos visibles desde un nodo: sin `alto` la conexión es un aro en el piso sobre la cámara de destino. */
+function saltosDe(nodo, tour, porId) {
+  return tour.conexiones
+    .filter((c) => (c.a === nodo.id || c.b === nodo.id) && porId[c.a === nodo.id ? c.b : c.a])
+    .map((c) => {
+      const destino = porId[c.a === nodo.id ? c.b : c.a];
+      const piso = c.alto === undefined;
+      const punto = c.via?.[nodo.id] ?? c.punto ?? destino.camara;
+      return { destino, piso, ...direccion(nodo.camara, punto, nodo.altura, piso ? 0 : c.alto) };
+    });
+}
+
+/** Clips disponibles por "origen__destino", con la vista de llegada que empalma con su último cuadro. */
+function clipsDe(transiciones, archivos) {
+  const hfov = transiciones.hfovGrados * RAD;
+  return Object.fromEntries(transiciones.transiciones
+    .map((t) => [`${t.from}__${t.to}`, t])
+    .filter(([nombre]) => archivos.includes(`${nombre}.mp4`))
+    .map(([nombre, t]) => [nombre, { ruta: `${CASA}clips/${nombre}.mp4`, yaw: t.yaw, pitch: t.pitch, hfov }]));
+}
+
+/** Fov vertical del visor que iguala el encuadre de un video 16:9 mostrado con object-fit: cover. */
+const fovDeClip = (hfov) => 2 * Math.atan(Math.tan(hfov / 2) / Math.max(innerWidth / innerHeight, 16 / 9));
+
+/** Reproduce el clip a pantalla completa y avisa con `true` si terminó o se saltó, y con `false` si no se pudo reproducir. */
+function reproducirClip(ruta, alCerrar) {
+  const capa = elemento("clip");
+  const video = capa.querySelector("video");
+  const cerrar = (visto) => {
+    if (!capa.classList.contains("visible")) return;
+    video.onended = video.onerror = null;
+    video.pause();
+    alCerrar(visto);
+    capa.classList.remove("visible");
+    capa.setAttribute("aria-hidden", "true");
+  };
+  video.onended = () => cerrar(true);
+  video.onerror = () => cerrar(false);
+  elemento("saltar").onclick = () => cerrar(true);
+  video.src = ruta;
+  capa.classList.add("visible");
+  capa.setAttribute("aria-hidden", "false");
+  video.play().catch(() => cerrar(false));
+}
+
+/** Lleva la vista a `hasta` por el giro más corto. */
+function animar(vista, hasta, duracion) {
+  const desde = vista.parameters();
+  if (sinMovimiento) {
+    vista.setParameters(hasta);
+    return Promise.resolve();
+  }
+  const giro = girar(hasta.yaw - desde.yaw);
+  return new Promise((listo) => {
+    const inicio = performance.now();
+    const cuadro = (ahora) => {
+      const t = Math.min(1, (ahora - inicio) / duracion);
+      const suave = t * t * (3 - 2 * t);
+      vista.setParameters({ yaw: desde.yaw + giro * suave, pitch: desde.pitch + (hasta.pitch - desde.pitch) * suave, fov: desde.fov + (hasta.fov - desde.fov) * suave });
+      if (t < 1) requestAnimationFrame(cuadro); else listo();
+    };
+    requestAnimationFrame(cuadro);
+  });
+}
+
+const vistaInicial = (nodo) => ({ ...direccion(nodo.camara, nodo.mira, nodo.altura, nodo.mira[2] ?? nodo.altura), fov: VISTA.fov });
+
+function crearEscena(visor, nodo, variante, niveles, saltos, alSaltar) {
+  const base = `${CASA}tiles/${variante}/${nodo.id}`;
+  const fuente = Marzipano.ImageUrlSource.fromString(`${base}/{z}/{f}/{y}/{x}.jpg`, { cubeMapPreviewUrl: `${base}/preview.jpg` });
+  const geometria = new Marzipano.CubeGeometry([
+    { tileSize: 256, size: 256, fallbackOnly: true },
+    ...niveles.faceSizes.map((size) => ({ tileSize: Math.min(niveles.tileSize, size), size })),
+  ]);
+  const vista = new Marzipano.RectilinearView(vistaInicial(nodo), LIMITE);
+  const escena = visor.createScene({ source: fuente, geometry: geometria, view: vista, pinFirstLevel: true });
+  for (const salto of saltos) {
+    const mismoLocal = salto.destino.local === nodo.local;
+    const boton = document.createElement("button");
+    boton.className = salto.piso ? "salto piso" : "salto";
+    boton.dataset.destino = salto.destino.id;
+    boton.setAttribute("aria-label", mismoLocal ? `Avanzar por ${salto.destino.nombre}` : `Ir a ${salto.destino.nombre}`);
+    boton.innerHTML = mismoLocal ? "<i></i>" : `<i></i><b>${salto.destino.nombre}</b>`;
+    boton.addEventListener("click", () => alSaltar(salto));
+    escena.hotspotContainer().createHotspot(boton, { yaw: salto.yaw, pitch: salto.pitch });
+  }
+  return { escena, vista };
+}
+
+function dibujarPlano(tour, nodos, irA) {
+  const mapa = elemento("mapa");
+  const [lx0, lx1, lz0, lz1] = tour.lote;
+  const xs = [lx0, lx1, ...nodos.map((n) => n.camara[0])];
+  const zs = [lz0, lz1, ...nodos.map((n) => n.camara[1])];
+  const [x0, z0] = [Math.min(...xs) - 0.6, Math.min(...zs) - 0.6];
+  mapa.setAttribute("viewBox", `${x0} ${z0} ${Math.max(...xs) + 0.6 - x0} ${Math.max(...zs) + 0.6 - z0}`);
+  mapa.append(svg("rect", { class: "lote", x: lx0, y: lz0, width: lx1 - lx0, height: lz1 - lz0 }));
+  for (const [x0, x1, z0, z1] of tour.deck) mapa.append(svg("rect", { class: "deck", x: x0, y: z0, width: x1 - x0, height: z1 - z0 }));
+  const [px0, px1, pz0, pz1] = tour.piscina;
+  mapa.append(svg("rect", { class: "agua", x: px0, y: pz0, width: px1 - px0, height: pz1 - pz0, rx: 0.2 }));
+  const activar = (marca, id) => {
+    marca.addEventListener("click", () => irA(id));
+    marca.addEventListener("keydown", (evento) => { if (evento.key === "Enter" || evento.key === " ") { evento.preventDefault(); irA(id); } });
+  };
+  for (const local of tour.locales.filter((l) => l.rect && nodos.some((n) => n.id === l.id))) {
+    const [x0, x1, z0, z1] = local.rect;
+    const interior = Boolean(local.piso);
+    const zona = svg("rect", { class: interior ? "local" : "local exterior", x: x0, y: z0, width: x1 - x0, height: z1 - z0, tabindex: 0, role: "button",
+      "aria-label": `Ir a ${local.nombre}`, "data-local": local.id });
+    activar(zona, local.id);
+    mapa.append(zona, svg("text", { class: interior ? "" : "claro", x: (x0 + x1) / 2, y: (z0 + z1) / 2 + (interior ? -0.9 : 0.25) }, local.nombre));
+  }
+  const cono = svg("path", { class: "cono" });
+  mapa.append(cono);
+  for (const nodo of nodos) {
+    const atributos = { class: nodo.paso ? "punto paso" : "punto", cx: nodo.camara[0], cy: nodo.camara[1], r: nodo.paso ? 0.36 : 0.28, "data-nodo": nodo.id };
+    const punto = svg("circle", nodo.paso ? { ...atributos, tabindex: 0, role: "button", "aria-label": `Ir a otro punto de ${nodo.nombre}` } : atributos);
+    if (nodo.paso) activar(punto, nodo.id);
+    mapa.append(punto);
+  }
+  return (nodo, yaw, fov) => {
+    const [x, z] = nodo.camara;
+    const borde = (angulo) => `${x + 2.2 * Math.sin(angulo)} ${z - 2.2 * Math.cos(angulo)}`;
+    cono.setAttribute("d", `M${x} ${z} L${borde(yaw - fov / 2)} A2.2 2.2 0 0 1 ${borde(yaw + fov / 2)} Z`);
+  };
+}
+
+let esperaCartel;
+function mostrarCartel(texto) {
+  const cartel = elemento("cartel");
+  cartel.textContent = texto;
+  cartel.classList.add("visible");
+  clearTimeout(esperaCartel);
+  esperaCartel = setTimeout(() => cartel.classList.remove("visible"), 2000);
+}
+
+function iniciar(tour, niveles, listos, clips) {
+  presentarVilla(tour.nombre);
+  const visor = new Marzipano.Viewer(elemento("pano"), { controls: { mouseViewMode: "drag" } });
+  const enBase = new Set(listos[BASE]);
+  const nodos = nodosDe(tour).filter((n) => enBase.has(n.id));
+  const porId = Object.fromEntries(nodos.map((n) => [n.id, n]));
+  const elegido = { estilo: "calido", hora: "dia" };
+  const escenas = {};
+  let actual;
+  let ocupado = false;
+
+  const variante = () => `${elegido.estilo}-${elegido.hora}`;
+  const varianteDe = (id, clave = variante()) => (listos[clave]?.includes(id) ? clave : BASE);
+  const moverCono = dibujarPlano(tour, nodos, (id) => viajar(id));
+  const vistaActual = () => escenaDe(actual).vista;
+  const actualizarCono = () => moverCono(porId[actual], vistaActual().yaw(), vistaActual().fov());
+
+  function escenaDe(id) {
+    const clave = `${varianteDe(id)}/${id}`;
+    if (!escenas[clave]) {
+      escenas[clave] = crearEscena(visor, porId[id], varianteDe(id), niveles, saltosDe(porId[id], tour, porId), caminar);
+      escenas[clave].vista.addEventListener("change", () => { if (escenaDe(actual) === escenas[clave]) actualizarCono(); });
+    }
+    return escenas[clave];
+  }
+
+  function mostrar(id, parametros, duracion) {
+    actual = id;
+    const nodo = porId[id];
+    const { escena, vista } = escenaDe(id);
+    vista.setParameters(parametros ?? vistaInicial(nodo));
+    escena.switchTo({ transitionDuration: sinMovimiento ? 0 : duracion });
+    elemento("titulo").textContent = nodo.nombre;
+    elemento("superficie").textContent = nodo.m2 ? `${nodo.m2} m²` : "";
+    document.title = `${nodo.nombre} · ${tour.nombre} · Tour 360`;
+    document.body.dataset.escena = id;
+    for (const marca of document.querySelectorAll("[data-local]")) marca.setAttribute("aria-current", String(marca.dataset.local === nodo.local));
+    for (const marca of document.querySelectorAll("[data-nodo]")) marca.setAttribute("aria-current", String(marca.dataset.nodo === id));
+    actualizarAjustes();
+    actualizarCono();
+  }
+
+  const clipHacia = (id) => variante() === BASE && clips[`${actual}__${id}`];
+
+  async function caminar(salto) {
+    if (ocupado) return;
+    if (clipHacia(salto.destino.id)) return viajar(salto.destino.id);
+    ocupado = true;
+    const { fov } = vistaActual().parameters();
+    await animar(vistaActual(), { yaw: salto.yaw, pitch: 0, fov: fov * 0.65 }, VISTA.acercar);
+    const rumbo = direccion(porId[actual].camara, salto.destino.camara, 0, 0).yaw;
+    mostrar(salto.destino.id, { yaw: rumbo, pitch: 0, fov }, VISTA.llegada);
+    await animar(vistaActual(), { ...vistaInicial(salto.destino), fov }, VISTA.girar);
+    ocupado = false;
+  }
+
+  function viajar(id) {
+    if (id === actual || ocupado) return;
+    const clip = clipHacia(id);
+    if (!clip) return mostrar(id, undefined, VISTA.transicion);
+    reproducirClip(clip.ruta, (visto) => mostrar(id, visto ? { yaw: clip.yaw, pitch: clip.pitch, fov: fovDeClip(clip.hfov) } : undefined, visto ? 0 : VISTA.transicion));
+  }
+
+  function elegir(eje, clave) {
+    if (elegido[eje] === clave || ocupado) return;
+    const { yaw, pitch, fov } = vistaActual().parameters();
+    elegido[eje] = clave;
+    mostrar(actual, { yaw, pitch, fov }, VISTA.cambioVariante);
+    mostrarCartel(`${nombreDe("estilo", elegido.estilo)} · ${nombreDe("hora", elegido.hora)}`);
+  }
+
+  function actualizarAjustes() {
+    for (const boton of document.querySelectorAll("#ajustes button")) {
+      const { eje, clave } = boton.dataset;
+      const prueba = { ...elegido, [eje]: clave };
+      const combinacion = `${prueba.estilo}-${prueba.hora}`;
+      boton.setAttribute("aria-checked", String(elegido[eje] === clave));
+      boton.disabled = combinacion !== BASE && varianteDe(actual, combinacion) === BASE;
+    }
+  }
+
+  for (const grupo of document.querySelectorAll("#ajustes [role=radiogroup]")) {
+    const eje = grupo.dataset.eje;
+    for (const [clave, nombre] of EJES[eje]) {
+      const boton = document.createElement("button");
+      boton.type = "button";
+      boton.textContent = nombre;
+      boton.setAttribute("role", "radio");
+      Object.assign(boton.dataset, { eje, clave });
+      boton.addEventListener("click", () => elegir(eje, clave));
+      grupo.append(boton);
+    }
+  }
+
+  for (const local of tour.locales.filter((l) => porId[l.id])) {
+    const item = document.createElement("li");
+    const boton = document.createElement("button");
+    boton.textContent = local.nombre;
+    boton.dataset.local = local.id;
+    boton.addEventListener("click", () => viajar(local.id));
+    item.append(boton);
+    elemento("ambientes").append(item);
+  }
+  if (matchMedia("(max-width: 640px)").matches) elemento("plano").open = false;
+  window.tour360 = { vista: vistaActual, actual: () => actual, variante, elegir, ir: viajar };
+  mostrar(tour.locales[0].id, undefined, 0);
+}
+
+const leer = (ruta) => fetch(CASA + ruta, { cache: "no-cache" }).then((respuesta) => { if (!respuesta.ok) throw new Error(ruta); return respuesta.json(); });
+
+listarVillas();
+presentarVilla(`Villa ${VILLA}`);
+Promise.all([leer("tour.json"), leer("tiles/tiles.json"), leer("tiles/variantes.json"), leer("transiciones/transiciones.json"), leer("clips/clips.json")])
+  .then(([tour, niveles, listos, transiciones, archivos]) => iniciar(tour, niveles, listos, clipsDe(transiciones, archivos)))
+  .catch(() => {
+    elemento("aviso").textContent = "No se pudo cargar el recorrido. Revisá la conexión y volvé a intentar.";
+    elemento("aviso").hidden = false;
+  });
+</script>
+</body>
+</html>
