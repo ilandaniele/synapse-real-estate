@@ -1,4 +1,4 @@
-import { Box3, Color, Mesh, MeshStandardMaterial, type Material, type Object3D } from "three";
+import { Box3, Color, DoubleSide, Mesh, MeshStandardMaterial, Plane, Vector3, type Material, type Object3D, type Side } from "three";
 import type { Unit } from "@synapse/contracts";
 import { STATUS_META } from "@synapse/domain";
 import type { BoxLike, UnitVisual, Vec3 } from "./helpers";
@@ -8,7 +8,15 @@ export interface UnitNode {
   meshes: Mesh[];
   /** Ground plates (`Villa_0N_Plot`) that get tinted with the commercial status color. */
   plots: Mesh[];
+  /** Walls, roofs and interior that the roofless view clips. */
+  cut: Mesh[];
+  /** Ground-floor furniture and partitions, hidden until the villa is cut. */
+  interior: Mesh[];
+  /** World height of the villa ground, where the cut plane is measured from. */
+  ground: number;
   box: BoxLike;
+  /** Walls, roof and interior only: the house without its plot, garden or pool. */
+  building: BoxLike;
 }
 
 export interface PreparedModel {
@@ -35,10 +43,17 @@ interface MaterialBase {
   opacity: number;
   transparent: boolean;
   depthWrite: boolean;
+  side: Side;
 }
 
 const PLOT_PATTERN = /_Plot$/i;
+const CUT_PATTERN = /_(Body|Roof|Interior)$/i;
+const INTERIOR_PATTERN = /_Interior$/i;
+/** Height of the roofless cut above the villa ground, in meters. */
+export const CUT_HEIGHT = 2.4;
 const NO_CAST = /^(Terrain|Road)/i;
+/** GLTFLoader names a multi-primitive node's meshes `<node>_<n>`, so a part is matched by the mesh or its parent node. */
+const isPart = (mesh: Mesh, pattern: RegExp) => pattern.test(mesh.name) || pattern.test(mesh.parent?.name ?? "");
 const LIT_MATERIAL = /^(Glass|Lamp)/i;
 const INTERIOR_LIGHT = new Color("#ffc27a");
 const INTERIOR_LIGHT_INTENSITY = 1.4;
@@ -74,10 +89,11 @@ export function prepareModel(source: Object3D, units: readonly Unit[]): Prepared
           opacity: material.opacity,
           transparent: material.transparent,
           depthWrite: material.depthWrite,
+          side: material.side,
         });
         if (LIT_MATERIAL.test(material.name)) lit.push({ material, emissive: material.emissive.clone(), emissiveIntensity: material.emissiveIntensity });
       } else {
-        base.set(material, { emissive: new Color(0), emissiveIntensity: 0, opacity: material.opacity, transparent: material.transparent, depthWrite: material.depthWrite });
+        base.set(material, { emissive: new Color(0), emissiveIntensity: 0, opacity: material.opacity, transparent: material.transparent, depthWrite: material.depthWrite, side: material.side });
       }
     }
   });
@@ -88,16 +104,31 @@ export function prepareModel(source: Object3D, units: readonly Unit[]): Prepared
   for (const unit of units) {
     const meshes: Mesh[] = [];
     const box = new Box3();
+    let ground: number | null = null;
     for (const name of unit.meshNames) {
       const group = root.getObjectByName(name);
       if (!group) continue;
+      ground ??= group.getWorldPosition(new Vector3()).y;
       box.expandByObject(group);
       group.traverse((c) => {
         if (c instanceof Mesh) meshes.push(c);
       });
     }
     if (meshes.length === 0 || box.isEmpty()) continue;
-    nodes.set(unit.id, { unitId: unit.id, meshes, plots: meshes.filter((m) => PLOT_PATTERN.test(m.name)), box: toBox(box) });
+    const interior = meshes.filter((m) => isPart(m, INTERIOR_PATTERN));
+    for (const mesh of interior) mesh.visible = false;
+    const cut = meshes.filter((m) => isPart(m, CUT_PATTERN));
+    const building = cut.reduce((acc, mesh) => acc.expandByObject(mesh), new Box3());
+    nodes.set(unit.id, {
+      unitId: unit.id,
+      meshes,
+      plots: meshes.filter((m) => PLOT_PATTERN.test(m.name)),
+      cut,
+      interior,
+      ground: ground ?? 0,
+      box: toBox(box),
+      building: toBox(building.isEmpty() ? box : building),
+    });
   }
 
   return {
@@ -150,6 +181,22 @@ export function setInteriorGlow(model: PreparedModel, glow: number): void {
     if (pristine) {
       pristine.emissive.copy(material.emissive);
       pristine.emissiveIntensity = material.emissiveIntensity;
+    }
+  }
+}
+
+/** Roofless view: clips the given villa above its ground floor and reveals its interior; null restores every villa. */
+export function setCutaway(model: PreparedModel, unitId: string | null): void {
+  for (const node of model.units.values()) {
+    const active = node.unitId === unitId;
+    const planes = active ? [new Plane(new Vector3(0, -1, 0), node.ground + CUT_HEIGHT)] : [];
+    for (const mesh of node.interior) mesh.visible = active;
+    for (const mesh of node.cut) {
+      for (const material of materialsOf(mesh)) {
+        material.clippingPlanes = planes;
+        material.side = active ? DoubleSide : (model.base.get(material)?.side ?? material.side);
+        material.needsUpdate = true;
+      }
     }
   }
 }

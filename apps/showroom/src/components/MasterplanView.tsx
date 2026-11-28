@@ -13,7 +13,7 @@ import { trackVisit } from "@/lib/analytics";
 import { useShowroomStore } from "@/lib/store";
 import { AmenityCard } from "./AmenityCard";
 import { TimeOfDaySlider } from "./TimeOfDaySlider";
-import { UnitCard } from "./UnitCard";
+import { UnitCard, type UnitView } from "./UnitCard";
 import { UnitFilters } from "./UnitFilters";
 
 const Masterplan = dynamic(() => import("@synapse/3d-engine").then((m) => m.Masterplan), {
@@ -42,6 +42,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
   const [panelOpen, setPanelOpen] = useState(false);
   const [hour, setHour] = useState(DEFAULT_HOUR);
   const [amenityId, setAmenityId] = useState<string | null>(null);
+  const [unitView, setUnitView] = useState<{ code: string; kind: UnitView } | null>(null);
   const amenity = amenities.find((a) => a.id === amenityId) ?? null;
   const { locale, t } = useI18n();
   const labels = STATUS_LABELS[locale];
@@ -52,6 +53,8 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
   const filterMatch = useCallback((id: string) => matchingIds.has(id), [matchingIds]);
 
   const selected = useMemo(() => units.find((u) => u.code === selectedCode) ?? null, [units, selectedCode]);
+  const view = selected !== null && unitView?.code === selected.code ? unitView.kind : null;
+  const viewUnitId = (kind: UnitView) => (view === kind ? selected!.id : null);
 
   const onSelect = useCallback(
     (id: string | null) => {
@@ -86,6 +89,8 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
         hour={hour}
         amenities={amenities}
         selectedAmenityId={amenityId}
+        cutawayUnitId={viewUnitId("cutaway")}
+        balconyUnitId={viewUnitId("balcony")}
         onAmenitySelect={(id) => {
           selectUnit(null);
           setAmenityId(id);
@@ -193,7 +198,13 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
 
       {selected ? (
         <div className={`absolute inset-x-3 bottom-16 z-10 md:inset-x-auto md:bottom-4 md:right-4 md:w-96 ${panelOpen ? "max-md:hidden" : ""}`}>
-          <UnitCard unit={selected} hasTour={unitHasTour(scenes, selected.id)} onClose={() => selectUnit(null)} />
+          <UnitCard
+            unit={selected}
+            hasTour={unitHasTour(scenes, selected.id)}
+            onClose={() => selectUnit(null)}
+            view={view}
+            onToggleView={selected.buildingId === null ? (kind) => setUnitView(view === kind ? null : { code: selected.code, kind }) : undefined}
+          />
         </div>
       ) : amenity ? (
         <div className={`absolute inset-x-3 bottom-16 z-10 md:inset-x-auto md:bottom-4 md:right-4 md:w-96 ${panelOpen ? "max-md:hidden" : ""}`}>

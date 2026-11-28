@@ -11,6 +11,7 @@ import {
   boxSize,
   presetDirection,
   type BoxLike,
+  type CameraGoal,
   type CameraPreset,
   type Vec3,
 } from "./helpers";
@@ -23,16 +24,20 @@ export interface CameraRigProps {
   /** Selected villa box, or `null` to frame the whole model. */
   focus: BoxLike | null;
   preset: CameraPreset;
+  /** First-person viewpoint (the balcony view): the camera flies there and only looks around. */
+  eye?: CameraGoal | null;
 }
 
 const FLY_RATE = 6;
+const EYE_POLAR: readonly [number, number] = [0.9, 2.2];
 
 /** OrbitControls + smooth fly-to for demand-rendered canvases. */
-export function CameraRig({ overall, villas, focus, preset }: CameraRigProps) {
+export function CameraRig({ overall, villas, focus, preset, eye = null }: CameraRigProps) {
   const controlsRef = useRef<ElementRef<typeof OrbitControls>>(null);
   const goal = useRef<{ target: Vector3; position: Vector3 } | null>(null);
   const initialized = useRef(false);
   const lastPreset = useRef<CameraPreset>(preset);
+  const wasEye = useRef(false);
   const camera = useThree((s) => s.camera);
   const invalidate = useThree((s) => s.invalidate);
   const viewport = useThree((s) => s.size);
@@ -47,14 +52,22 @@ export function CameraRig({ overall, villas, focus, preset }: CameraRigProps) {
 
   const framed = focus ?? overviewBox(overall, villas, aspectRef.current);
   const framingKey = boxesKey(focus, framed);
+  const eyeKey = eye ? [...eye.position, ...eye.target].join(",") : "";
 
   // Compute a new goal when the selection, preset or model changes.
   useEffect(() => {
     const controls = controlsRef.current;
     if (!controls) return;
 
-    const presetChanged = lastPreset.current !== preset;
+    if (eye) {
+      wasEye.current = true;
+      goal.current = { target: new Vector3(...eye.target), position: new Vector3(...eye.position) };
+      invalidate();
+      return;
+    }
+    const presetChanged = lastPreset.current !== preset || wasEye.current;
     lastPreset.current = preset;
+    wasEye.current = false;
     const current = camera.position.clone().sub(controls.target);
     const keepDirection = initialized.current && !presetChanged && current.lengthSq() > 1e-6;
     const direction: Vec3 = keepDirection ? [current.x, Math.max(current.y, 0.2 * current.length()), current.z] : presetDirection(preset);
@@ -79,7 +92,7 @@ export function CameraRig({ overall, villas, focus, preset }: CameraRigProps) {
       goal.current = { target, position };
     }
     invalidate();
-  }, [camera, framingKey, preset, fov, invalidate, minDistance]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [camera, framingKey, eyeKey, preset, fov, invalidate, minDistance]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Any manual interaction cancels the fly-to so the user is never fought by the camera.
   useEffect(() => {
@@ -114,10 +127,12 @@ export function CameraRig({ overall, villas, focus, preset }: CameraRigProps) {
       makeDefault
       enableDamping
       dampingFactor={0.08}
-      minDistance={minDistance}
-      maxDistance={overallDistance * 1.8}
-      minPolarAngle={0.05}
-      maxPolarAngle={Math.PI / 2 - 0.04}
+      enableZoom={!eye}
+      enablePan={!eye}
+      minDistance={eye ? eye.distance : minDistance}
+      maxDistance={eye ? eye.distance : overallDistance * 1.8}
+      minPolarAngle={eye ? EYE_POLAR[0] : 0.05}
+      maxPolarAngle={eye ? EYE_POLAR[1] : Math.PI / 2 - 0.04}
       screenSpacePanning={false}
     />
   );

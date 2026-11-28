@@ -5,7 +5,7 @@ import { buildManifest } from "./manifest";
 import { PANORAMAS } from "./scenes/index";
 
 describe("masterplan GLB", () => {
-  it("contains 8 villa groups with Body/Garden/Plot/Pool/Roof children in three typologies", async () => {
+  it("contains 8 villa groups with Body/Garden/Interior/Plot/Pool/Roof children in three typologies", async () => {
     const model = await buildMasterplanGlb();
     expect(model.glb.byteLength).toBeLessThan(2 * 1024 * 1024);
 
@@ -19,7 +19,9 @@ describe("masterplan GLB", () => {
       const group = byName.get(name);
       expect(group, name).toBeDefined();
       const children = (group?.listChildren() ?? []).map((c) => c.getName()).sort();
-      expect(children).toEqual([`${name}_Body`, `${name}_Garden`, `${name}_Plot`, `${name}_Pool`, `${name}_Roof`]);
+      expect(children).toEqual([`${name}_Body`, `${name}_Garden`, `${name}_Interior`, `${name}_Plot`, `${name}_Pool`, `${name}_Roof`]);
+      const interiorMaterials = byName.get(`${name}_Interior`)?.getMesh()?.listPrimitives().map((p) => p.getMaterial()?.getName());
+      expect(interiorMaterials).toEqual(expect.arrayContaining(["Floor_Oak", "Interior_Wall"]));
       const bodyMaterials = byName.get(`${name}_Body`)?.getMesh()?.listPrimitives().map((p) => p.getMaterial()?.getName());
       expect(bodyMaterials).toEqual(expect.arrayContaining(["Glass_Tinted", "Window_Frame"]));
       roofMaterials.push(...(byName.get(`${name}_Roof`)?.getMesh()?.listPrimitives().map((p) => p.getMaterial()?.getName()) ?? []));

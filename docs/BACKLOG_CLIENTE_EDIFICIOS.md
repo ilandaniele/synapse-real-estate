@@ -52,7 +52,7 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 | Vista de edificio con pisos y disponibilidad por piso | C, IG urbania3d/andre | **Hecho:** en `/unidades`, una pila por edificio con «Piso N · X de Y disponibles»; un clic filtra la grilla. La ficha muestra edificio y piso | Torre 3D con pisos resaltados en el masterplan. |
 | Día/noche con hora ajustable | C, IG winbuild/andre | **Hecho:** slider de hora (00–23) en el masterplan: mueve el sol, cambia cielo y luz ambiente, y de noche enciende ventanas y lámparas | Hora real según la ubicación, si se pide. |
 | Entorno realista (Google) | C, IG urbania3d/inzide | MapLibre 2D | Google Photorealistic 3D Tiles. **Requiere API key y es pago: falta OK.** |
-| Corte «dollhouse» de unidad | IG lz_render | — | Vista sin techo de una unidad, con panel de superficies. |
+| Corte «dollhouse» de unidad | IG lz_render | **Hecho:** «Vista sin techo» en la tarjeta de una villa: un plano de corte a 2,4 m quita techo y planta alta, aparecen piso, tabiques y muebles de planta baja (parte `_Interior` del GLB) y la tarjeta lista superficies (interior, terraza, total construido, parcela). Se apaga al elegir otra unidad | Interiores reales por tipología (hoy volúmenes genéricos); unidades de edificio. |
 | Etiquetas flotantes clicables en la torre | IG urbania3d/andre | **Hecho** para villas y amenities (`markerPosition` editable en X/Y/Z desde el admin; tarjeta en el masterplan) | Faltan pisos/torres (el masterplan demo no tiene torres) y ubicar la etiqueta haciendo clic en el modelo. |
 
 ## 4. Unidad
@@ -60,7 +60,7 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 | Ítem | Origen | Hoy | Falta |
 |---|---|---|---|
 | Tour 360 | C | Hecho (Marzipano + render Blender) | Panoramas reales por unidad (ver §5). |
-| Vista real desde el balcón | C, IG andre | — | Panorama `PANO_balcon` a la altura de cada piso, con foto de dron o render del entorno. |
+| Vista real desde el balcón | C, IG andre | **Hecho (3D):** «Vista desde el balcón» en la tarjeta de la villa lleva la cámara a la fachada que mira hacia afuera del complejo, a 4,6 m del suelo, y solo deja mirar alrededor (sin zoom ni desplazamiento); es excluyente con la vista sin techo | Panorama `PANO_balcon` real a la altura de cada piso (foto de dron o render del entorno) y unidades de edificio. |
 | Comparar materiales | C | **Hecho:** una escena puede ser variante de otra (`variantOf` + `variantLabel`, misma unidad, sin cadenas, validado en la API); el tour muestra «Comparar materiales» con «Original» y cada variante, conserva la vista al alternar y vuelve a «Original» al cambiar de estancia. Seed: «Porcelanato» en el living placeholder y estilos Contemporáneo/Mediterráneo en las villas 4D cuando están exportados | Traducir la etiqueta de la variante; hotspots propios por variante, si se piden. |
 | Tarjetas de tipología | IG andre | **Hecho:** tarjetas en `/unidades` por tipología (rango de m² y dormitorios, disponibles, «Desde» precio) que filtran la grilla | Imagen o plano por tipología, si se pide. |
 | Filtros | C | Hechos (masterplan/unidades); piso hecho en `/unidades` | Agregar tipo. |

@@ -67,6 +67,11 @@ export const es = {
     publishedHomes: "Viviendas publicadas",
     available: "Disponibles",
     quickLinks: "Accesos rápidos",
+    plan: {
+      title: "El plano del desarrollo",
+      text: "Cada parcela con su estado comercial actualizado. En el masterplan puedes recorrerlas en 3D.",
+      cta: "Ver en 3D",
+    },
     cards: {
       masterplan: { title: "Masterplan 3D", text: "Elige tu villa sobre el plano interactivo." },
       units: { title: "Unidades", text: "Compara precios, superficies y dormitorios." },
@@ -162,6 +167,10 @@ export const es = {
     summary: (name: string) => `Resumen de ${name}`,
     unit: (code: string) => `Unidad ${code}`,
     close: "Cerrar resumen de la unidad",
+    cutaway: "Vista sin techo",
+    balcony: "Vista desde el balcón",
+    surfaces: "Superficies",
+    builtTotal: "Total construido",
   },
   sheet: {
     notPublished: "Puede que ya no esté publicada.",

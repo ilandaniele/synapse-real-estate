@@ -38,6 +38,10 @@ export interface MasterplanProps {
   amenities?: MasterplanAmenity[];
   selectedAmenityId?: string | null;
   onAmenitySelect?: (amenityId: string) => void;
+  /** Villa shown without roof: walls clipped above the ground floor and its interior revealed. */
+  cutawayUnitId?: string | null;
+  /** Villa whose balcony the camera stands on, looking away from the development. */
+  balconyUnitId?: string | null;
 }
 
 const NO_AMENITIES: MasterplanAmenity[] = [];
@@ -76,6 +80,8 @@ export function Masterplan({
   amenities = NO_AMENITIES,
   selectedAmenityId = null,
   onAmenitySelect = ignoreAmenity,
+  cutawayUnitId = null,
+  balconyUnitId = null,
 }: MasterplanProps) {
   const strings = MASTERPLAN_STRINGS[locale];
   const daylight = useMemo(() => daylightAt(hour), [hour]);
@@ -109,6 +115,8 @@ export function Masterplan({
       data-hovered-unit={hoveredUnitId ?? ""}
       data-hour={hour}
       data-night={daylight.isNight}
+      data-cutaway-unit={cutawayUnitId ?? ""}
+      data-balcony-unit={balconyUnitId ?? ""}
       style={{
         position: "relative",
         overflow: "hidden",
@@ -127,6 +135,9 @@ export function Masterplan({
             frameloop="demand"
             camera={{ fov: 45, near: 0.5, far: 5000, position: [60, 60, 60] }}
             gl={{ antialias: true, alpha: true }}
+            onCreated={({ gl: renderer }) => {
+              renderer.localClippingEnabled = true;
+            }}
             style={{ position: "absolute", inset: 0 }}
             onPointerMissed={(event) => {
               if (isLabelEvent(event)) return;
@@ -150,6 +161,8 @@ export function Masterplan({
                 amenities={amenities}
                 selectedAmenityId={selectedAmenityId}
                 onAmenitySelect={onAmenitySelect}
+                cutawayUnitId={cutawayUnitId}
+                balconyUnitId={balconyUnitId}
               />
             </Suspense>
           </Canvas>

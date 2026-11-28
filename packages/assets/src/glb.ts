@@ -58,6 +58,7 @@ export async function buildMasterplanGlb(): Promise<MasterplanModel> {
     group.addChild(partsNode(`${p.node}_Roof`, villa.roof));
     group.addChild(partsNode(`${p.node}_Pool`, villa.pool));
     group.addChild(partsNode(`${p.node}_Garden`, villa.garden));
+    group.addChild(partsNode(`${p.node}_Interior`, villa.interior));
     // Each plot owns its material so the frontend can tint it by commercial status.
     const plotMaterial = doc.createMaterial(`${p.node}_Plot_Mat`).setBaseColorFactor([0.86, 0.83, 0.75, 1]).setRoughnessFactor(0.9).setMetallicFactor(0);
     group.addChild(meshNode(`${p.node}_Plot`, [[villa.plot, plotMaterial]]));

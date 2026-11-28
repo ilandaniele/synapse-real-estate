@@ -69,6 +69,11 @@ export const en: Messages = {
     publishedHomes: "Listed homes",
     available: "Available",
     quickLinks: "Quick links",
+    plan: {
+      title: "The site plan",
+      text: "Every plot with its current sales status. Walk around them in 3D on the masterplan.",
+      cta: "View in 3D",
+    },
     cards: {
       masterplan: { title: "3D masterplan", text: "Pick your villa on the interactive plan." },
       units: { title: "Units", text: "Compare prices, areas and bedrooms." },
@@ -164,6 +169,10 @@ export const en: Messages = {
     summary: (name) => `Summary of ${name}`,
     unit: (code) => `Unit ${code}`,
     close: "Close unit summary",
+    cutaway: "Roofless view",
+    balcony: "Balcony view",
+    surfaces: "Floor areas",
+    builtTotal: "Total built",
   },
   sheet: {
     notPublished: "It may no longer be listed.",

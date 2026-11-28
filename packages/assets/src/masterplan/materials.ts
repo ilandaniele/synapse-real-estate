@@ -30,6 +30,8 @@ const SPECS = {
   Rubber: { rgb: [0.02, 0.02, 0.02], roughness: 0.9 },
   Metal_Steel: { rgb: [0.3, 0.31, 0.33], roughness: 0.45, metallic: 0.8 },
   Lamp_Glow: { rgb: [1, 0.86, 0.6], roughness: 0.5 },
+  Floor_Oak: { rgb: [0.55, 0.38, 0.22], roughness: 0.7 },
+  Interior_Wall: { rgb: [0.93, 0.92, 0.9], roughness: 0.9 },
   Terrain_Grass: { rgb: [1, 1, 1], roughness: 0.95 },
   Terrain_Soil: { rgb: [0.36, 0.25, 0.16], roughness: 1 },
   Road_Asphalt: { rgb: [0.12, 0.12, 0.13], roughness: 0.9 },

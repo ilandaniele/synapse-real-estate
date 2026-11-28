@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { X } from "lucide-react";
+import { Eye, Layers, X, type LucideIcon } from "lucide-react";
 import type { Unit } from "@synapse/contracts";
 import { Price, StatusBadge } from "@synapse/ui";
 import { INTL_LOCALE } from "@synapse/domain";
@@ -13,9 +13,24 @@ export const BTN_PRIMARY =
 export const BTN_SECONDARY =
   "inline-flex min-h-11 items-center justify-center rounded-md border border-white/40 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10";
 
-/** Floating unit summary shown over the masterplan. */
-export function UnitCard({ unit, hasTour, onClose }: { unit: Unit; hasTour: boolean; onClose: () => void }) {
+/** Special 3D views of one unit: roofless (cutaway) or standing on its balcony. */
+export type UnitView = "cutaway" | "balcony";
+
+const VIEW_ICONS: Record<UnitView, LucideIcon> = { cutaway: Layers, balcony: Eye };
+
+interface UnitCardProps {
+  unit: Unit;
+  hasTour: boolean;
+  onClose: () => void;
+  /** Active 3D view of the unit; the view toggles are hidden without a handler. */
+  view?: UnitView | null;
+  onToggleView?: (view: UnitView) => void;
+}
+
+/** Floating unit summary shown over the masterplan; in the roofless view it lists every floor area. */
+export function UnitCard({ unit, hasTour, onClose, view = null, onToggleView }: UnitCardProps) {
   const { locale, t } = useI18n();
+  const cutaway = view === "cutaway";
   return (
     <section
       data-testid="unit-card"
@@ -44,9 +59,18 @@ export function UnitCard({ unit, hasTour, onClose }: { unit: Unit; hasTour: bool
         </span>
         <Price amount={unit.price} currency={unit.currency} locale={INTL_LOCALE[locale]} onRequestLabel={t.common.priceOnRequest} className="text-lg font-semibold text-[#f0d79a]" />
       </div>
-      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
+      {cutaway ? <h3 className="mt-3 text-xs uppercase tracking-widest text-white/60">{t.unitCard.surfaces}</h3> : null}
+      <dl data-testid="unit-card-specs" className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1 text-sm">
         <dt className="text-white/60">{t.specs.interiorArea}</dt>
         <dd className="text-right">{formatArea(unit.interiorArea, locale)}</dd>
+        {cutaway ? (
+          <>
+            <dt className="text-white/60">{t.specs.terrace}</dt>
+            <dd className="text-right">{formatArea(unit.terraceArea, locale)}</dd>
+            <dt className="text-white/60">{t.unitCard.builtTotal}</dt>
+            <dd className="text-right font-semibold">{formatArea(unit.interiorArea + unit.terraceArea, locale)}</dd>
+          </>
+        ) : null}
         <dt className="text-white/60">{t.specs.plot}</dt>
         <dd className="text-right">{formatArea(unit.plotArea, locale)}</dd>
         <dt className="text-white/60">{t.specs.bedrooms}</dt>
@@ -63,6 +87,18 @@ export function UnitCard({ unit, hasTour, onClose }: { unit: Unit; hasTour: bool
             {t.common.tour360}
           </Link>
         ) : null}
+        {onToggleView
+          ? (Object.keys(VIEW_ICONS) as UnitView[]).map((kind) => {
+              const Icon = VIEW_ICONS[kind];
+              const pressed = view === kind;
+              return (
+                <button key={kind} type="button" onClick={() => onToggleView(kind)} aria-pressed={pressed} data-testid={`unit-card-${kind}`} className={`${BTN_SECONDARY} gap-2 ${pressed ? "bg-white/15" : ""}`}>
+                  <Icon aria-hidden="true" size={16} />
+                  {t.unitCard[kind]}
+                </button>
+              );
+            })
+          : null}
       </div>
     </section>
   );

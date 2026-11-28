@@ -1,4 +1,5 @@
 import { hipRoofMesh, lumpy, mirrorX, quadMesh, scaleMesh, sphereMesh, translate, type MeshData } from "../geometry";
+import { interiorParts } from "./interior";
 import { add, block, car, gardenWalls, glassRail, glazing, lounger, mergeParts, parapet, pergola, pool, type Parts } from "./parts";
 import { plant } from "./plants";
 import { PLOT_D, PLOT_W } from "./terrain";
@@ -12,6 +13,8 @@ export interface VillaParts {
   roof: Parts;
   pool: Parts;
   garden: Parts;
+  /** Floor, partitions and furniture of the ground floor, revealed by the roofless view. */
+  interior: Parts;
   plot: MeshData;
   /** Highest point of the house, for the label anchor. */
   height: number;
@@ -54,6 +57,7 @@ const cubist: Typology = (site) => {
   const { body, roof, pool: water, garden } = emptyVilla();
 
   add(body, "Render_White", block(-0.5, 0, -7, 18, 3.3, 10));
+  const interior = interiorParts([{ x: -0.5, z: -7, w: 18, d: 10, floor: 0 }]);
   add(body, "Render_White", block(-0.5, 3.3, -6.7, 18.8, 0.35, 11.4));
   add(body, "Wood_Cladding", block(3, 3.65, -6.5, 11, 3.1, 9));
   add(body, "Render_White", block(3, 6.75, -6.5, 11.6, 0.35, 9.6));
@@ -82,7 +86,7 @@ const cubist: Typology = (site) => {
   driveway(garden, 13.5, 5, site);
   mergeParts(garden, plant("broadleaf", -14, 0, 10.5, 0.8, 1, site.seed));
   shrubs(garden, [[-11, 3], [9.5, 3.5], [6, 11], [-15, 1]], site.seed);
-  return { body, roof, pool: water, garden, height: 7.5 };
+  return { body, roof, pool: water, garden, interior, height: 7.5 };
 };
 
 /** Mediterranean villa: cream render on a limestone plinth, terracotta hip roofs, shutters and a vine pergola. */
@@ -92,6 +96,7 @@ const mediterranean: Typology = (site) => {
     { x: -3, z: -8, w: 13, d: 9, h: 6.2, pitch: 2.4 },
     { x: 7.5, z: -8.5, w: 8, d: 7, h: 3.2, pitch: 1.6 },
   ];
+  const interior = interiorParts(volumes.map((v) => ({ x: v.x, z: v.z, w: v.w, d: v.d, floor: 0.6 })));
   for (const v of volumes) {
     add(body, "Stone_Limestone", block(v.x, 0, v.z, v.w + 0.3, 0.6, v.d + 0.3));
     add(body, "Render_Cream", block(v.x, 0.6, v.z, v.w, v.h - 0.6, v.d));
@@ -120,7 +125,7 @@ const mediterranean: Typology = (site) => {
   mergeParts(garden, plant("olive", 10, 0, 9, 0.9, 1.1, site.seed + 5));
   [-11, -6, -1, 4].forEach((z, i) => mergeParts(garden, plant("cypress", 15.2, 0, z, 0.6, 1, site.seed + 20 + i)));
   shrubs(garden, [[3.5, 1.5], [12, 1.5], [-9, 1.5]], site.seed);
-  return { body, roof, pool: water, garden, height: 10 };
+  return { body, roof, pool: water, garden, interior, height: 10 };
 };
 
 /** Courtyard villa: L-shaped single storey with green roofs, a zinc-clad studio on top and a lap pool. */
@@ -130,6 +135,7 @@ const courtyard: Typology = (site) => {
     { x: -1, z: -9.5, w: 22, d: 7 },
     { x: 6.5, z: -1, w: 7, d: 10 },
   ];
+  const interior = interiorParts(wings.map((v) => ({ ...v, floor: 0 })));
   for (const v of wings) {
     add(body, "Render_White", block(v.x, 0, v.z, v.w, 3.4, v.d));
     add(body, "Render_White", block(v.x, 3.4, v.z, v.w + 0.4, 0.3, v.d + 0.4));
@@ -156,7 +162,7 @@ const courtyard: Typology = (site) => {
   mergeParts(garden, plant("broadleaf", -14, 0, 11, 0.75, 0.95, site.seed));
   mergeParts(garden, plant("olive", 8, 0, 10, 0.9, 1, site.seed + 3));
   shrubs(garden, [[-14.5, -2], [-14.5, 2], [1, 11], [10.5, 7]], site.seed);
-  return { body, roof, pool: water, garden, height: 7.2 };
+  return { body, roof, pool: water, garden, interior, height: 7.2 };
 };
 
 const TYPOLOGIES = [cubist, mediterranean, courtyard];
@@ -176,7 +182,7 @@ function mirrorParts(parts: Parts): void {
 export function villaParts(index: number, streetSide: 1 | -1): VillaParts {
   const build = TYPOLOGIES[(index - 1) % TYPOLOGIES.length] ?? cubist;
   const villa = build({ streetSide, carColor: CAR_COLORS[index % CAR_COLORS.length] ?? [0.5, 0.5, 0.5], seed: index * 101 });
-  if (index % 2 === 0) for (const parts of [villa.body, villa.roof, villa.pool, villa.garden]) mirrorParts(parts);
+  if (index % 2 === 0) for (const parts of [villa.body, villa.roof, villa.pool, villa.garden, villa.interior]) mirrorParts(parts);
   const plot = quadMesh(-HALF_W, HALF_W, -HALF_D, HALF_D, 0.06);
   return { ...villa, plot };
 }

@@ -5,10 +5,12 @@ import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { Line, useGLTF } from "@react-three/drei";
 import type { Unit } from "@synapse/contracts";
 import { STATUS_LABELS, STATUS_META, buildMeshIndex, type Locale } from "@synapse/domain";
+import { balconyView } from "./balcony";
 import { CameraRig } from "./CameraRig";
 import type { Daylight } from "./daylight";
 import { SkyLighting } from "./SkyLighting";
 import {
+  boxCenter,
   computeUnitVisual,
   defaultLabelPosition,
   filterOpacity,
@@ -19,7 +21,7 @@ import {
   type ObjectLike,
   type Vec3,
 } from "./helpers";
-import { applyUnitVisual, prepareModel, setInteriorGlow } from "./scene-prep";
+import { applyUnitVisual, prepareModel, setCutaway, setInteriorGlow } from "./scene-prep";
 import { AmenityLabel, type MasterplanAmenity } from "./AmenityLabel";
 import { UnitLabel } from "./UnitLabel";
 
@@ -39,6 +41,8 @@ export interface MasterplanModelProps {
   amenities: MasterplanAmenity[];
   selectedAmenityId: string | null;
   onAmenitySelect: (amenityId: string) => void;
+  cutawayUnitId: string | null;
+  balconyUnitId: string | null;
 }
 
 /** Everything that lives inside the R3F canvas: model, picking, highlight, labels, lights, camera. */
@@ -58,6 +62,8 @@ export function MasterplanModel({
   amenities,
   selectedAmenityId,
   onAmenitySelect,
+  cutawayUnitId,
+  balconyUnitId,
 }: MasterplanModelProps) {
   // Draco decoders live on a CDN by default; the showroom must not fetch anything remote.
   const gltf = useGLTF(modelUrl, false);
@@ -97,6 +103,11 @@ export function MasterplanModel({
     invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [prepared, statusKey, selectedUnitId, hoveredUnitId, filterMatch, daylight.interiorGlow, invalidate]);
+
+  useEffect(() => {
+    setCutaway(prepared, cutawayUnitId);
+    invalidate();
+  }, [prepared, cutawayUnitId, invalidate]);
 
   useEffect(() => {
     invalidate();
@@ -150,6 +161,14 @@ export function MasterplanModel({
   const sunPosition: Vec3 = [sunX * sunDistance, sunY * sunDistance, sunZ * sunDistance];
   const selectedNode = selectedUnitId ? prepared.units.get(selectedUnitId) : undefined;
   const selectedUnit = selectedUnitId ? units.find((u) => u.id === selectedUnitId) : undefined;
+
+  const eye = useMemo(() => {
+    const node = balconyUnitId ? prepared.units.get(balconyUnitId) : undefined;
+    if (!node) return null;
+    const [vx, , vz] = boxCenter(node.box);
+    const [cx, , cz] = boxCenter(villasBox ?? bounds);
+    return balconyView(node.building, node.ground, [vx - cx, 0, vz - cz]);
+  }, [prepared, balconyUnitId, villasBox, bounds]);
 
   const outline = useMemo(() => {
     if (!selectedNode) return null;
@@ -229,7 +248,7 @@ export function MasterplanModel({
           )
         : null}
 
-      <CameraRig overall={bounds} villas={villasBox} focus={selectedNode ? selectedNode.box : null} preset={cameraPreset} />
+      <CameraRig overall={bounds} villas={villasBox} focus={selectedNode ? selectedNode.box : null} preset={cameraPreset} eye={eye} />
     </>
   );
 }
