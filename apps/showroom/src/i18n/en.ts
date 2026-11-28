@@ -25,6 +25,8 @@ export const en: Messages = {
     bedrooms: "Bedrooms",
     bathrooms: "Bathrooms",
     floors: "Floors",
+    building: "Building",
+    floorLevel: "Floor",
     orientation: "Orientation",
     propertyType: "Property type",
     unitType: "Type",
@@ -130,6 +132,8 @@ export const en: Messages = {
     title: "Units",
     emptyTitle: "No units listed yet",
     noMatch: "No unit matches the filters",
+    floorsTitle: "Availability by floor",
+    floorAvailable: (available, total) => `${available} of ${total} available`,
   },
   filters: {
     label: "Filter units",

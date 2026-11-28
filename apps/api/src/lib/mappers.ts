@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray, type SQL } from "drizzle-orm";
-import type { Amenity, Asset, PaymentPlan, ConstructionUpdate, Development, FloorPlan, GalleryItem, Hotspot, Job, Lead, PointOfInterest, Reservation, Scene, Unit } from "@synapse/contracts";
+import type { Amenity, Asset, Building, PaymentPlan, ConstructionUpdate, Development, FloorPlan, GalleryItem, Hotspot, Job, Lead, PointOfInterest, Reservation, Scene, Unit } from "@synapse/contracts";
 import {
   sceneHotspots,
   scenes,
@@ -57,6 +57,8 @@ export function unitToContract(u: Row<"units">, unitType: string | null, meshNam
     bedrooms: u.bedrooms,
     bathrooms: u.bathrooms,
     floors: u.floors,
+    buildingId: u.buildingId,
+    floorLevel: u.floorLevel,
     unitType: unitType ?? "",
     sector: u.sector,
     orientation: u.orientation,
@@ -193,6 +195,10 @@ export function paymentPlanToContract(p: Row<"paymentPlans">): PaymentPlan {
     sortOrder: p.sortOrder,
     translations: p.translations,
   };
+}
+
+export function buildingToContract(b: Row<"buildings">): Building {
+  return { id: b.id, developmentId: b.developmentId, code: b.code, name: b.name, floors: b.floors };
 }
 
 export function assetToContract(a: Row<"assets">): Asset {

@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { EmptyState } from "@synapse/ui";
+import { BuildingFloors } from "@/components/BuildingFloors";
 import { ManifestGate } from "@/components/ManifestGate";
 import { UnitFilters } from "@/components/UnitFilters";
 import { UnitTile } from "@/components/UnitTile";
@@ -31,22 +32,25 @@ function UnitsGrid({ manifest }: { manifest: DevelopmentManifest }) {
         </p>
       </div>
 
-      {filtered.length === 0 ? (
-        <EmptyState
-          title={t.units.noMatch}
-          action={
-            <button type="button" onClick={resetFilters} className="inline-flex min-h-11 items-center rounded-md border border-slate-400 px-4 text-sm">
-              {t.common.clearFilters}
-            </button>
-          }
-        />
-      ) : (
-        <ul className="m-0 grid list-none gap-5 p-0 sm:grid-cols-2 xl:grid-cols-3" data-testid="units-grid">
-          {filtered.map((u) => (
-            <UnitTile key={u.id} unit={u} hasTour={unitHasTour(manifest.scenes, u.id)} />
-          ))}
-        </ul>
-      )}
+      <div>
+        {manifest.buildings.length > 0 ? <BuildingFloors buildings={manifest.buildings} units={manifest.units} /> : null}
+        {filtered.length === 0 ? (
+          <EmptyState
+            title={t.units.noMatch}
+            action={
+              <button type="button" onClick={resetFilters} className="inline-flex min-h-11 items-center rounded-md border border-slate-400 px-4 text-sm">
+                {t.common.clearFilters}
+              </button>
+            }
+          />
+        ) : (
+          <ul className="m-0 grid list-none gap-5 p-0 sm:grid-cols-2 xl:grid-cols-3" data-testid="units-grid">
+            {filtered.map((u) => (
+              <UnitTile key={u.id} unit={u} hasTour={unitHasTour(manifest.scenes, u.id)} />
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

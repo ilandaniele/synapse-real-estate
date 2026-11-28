@@ -2,6 +2,7 @@ export * from "./locale";
 export * from "./availability";
 export * from "./money";
 export * from "./payments";
+export * from "./buildings";
 export * from "./coordinates";
 export * from "./tour";
 export * from "./mesh-mapping";

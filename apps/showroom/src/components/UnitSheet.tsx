@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
 import type { DevelopmentManifest } from "@synapse/contracts";
 import { EmptyState, Price, StatusBadge } from "@synapse/ui";
-import { INTL_LOCALE, PROPERTY_TYPE_LABELS } from "@synapse/domain";
+import { floorLabel, INTL_LOCALE, PROPERTY_TYPE_LABELS } from "@synapse/domain";
 import { useI18n } from "@/i18n/I18nProvider";
 import { formatArea } from "@/lib/format";
 import { sortUnits, unitHasTour } from "@/lib/manifest";
@@ -19,7 +19,7 @@ import { ManifestGate } from "./ManifestGate";
 import { BTN_PRIMARY } from "./UnitCard";
 
 function UnitSheet({ manifest, slug }: { manifest: DevelopmentManifest; slug: string }) {
-  const { development, units, scenes, gallery } = manifest;
+  const { development, units, scenes, gallery, buildings } = manifest;
   const unit = units.find((u) => u.slug === slug);
   const selectUnit = useShowroomStore((s) => s.selectUnit);
   const { locale, t } = useI18n();
@@ -57,7 +57,16 @@ function UnitSheet({ manifest, slug }: { manifest: DevelopmentManifest; slug: st
   const reservable = reservations.data?.enabled === true && unit.status === "AVAILABLE";
   const others = sortUnits(units).filter((u) => u.id !== unit.id);
 
+  const building = buildings.find((b) => b.id === unit.buildingId);
+  const placement: [string, string][] =
+    building && unit.floorLevel !== null
+      ? [
+          [t.specs.building, building.name],
+          [t.specs.floorLevel, floorLabel(unit.floorLevel, locale)],
+        ]
+      : [];
   const specs: [string, string][] = [
+    ...placement,
     [t.specs.propertyType, PROPERTY_TYPE_LABELS[locale][unit.propertyType]],
     [t.specs.unitType, unit.unitType],
     [t.specs.sector, unit.sector],

@@ -8,6 +8,7 @@ import { session } from "../../lib/auth";
 import { conflict, isUniqueViolation, notFound } from "../../lib/errors";
 import { loadUnits } from "../../lib/mappers";
 import { IdParams, slugify } from "../../lib/params";
+import { assertUnitPlacement } from "./buildings";
 import { findDevelopment } from "./developments";
 
 async function loadUnit(db: Db, organizationId: string, id: string) {
@@ -54,6 +55,7 @@ export default async function unitRoutes(app: FastifyInstance) {
     const { id: developmentId } = IdParams.parse(request.params);
     const { unitType, meshNames, slug, ...rest } = UnitInput.parse(request.body);
     await findDevelopment(app, actor.organizationId, developmentId);
+    await assertUnitPlacement(app.db, actor.organizationId, developmentId, rest.buildingId ?? null, rest.floorLevel ?? null);
     try {
       const unitId = await app.db.transaction(async (tx) => {
         const unitTypeId = await resolveUnitTypeId(tx, actor.organizationId, developmentId, unitType);
@@ -88,6 +90,11 @@ export default async function unitRoutes(app: FastifyInstance) {
     const current = await loadUnit(app.db, actor.organizationId, id);
     if (rest.status && !canTransition(current.status, rest.status)) {
       throw conflict(`Cannot move unit from ${current.status} to ${rest.status}`, "INVALID_TRANSITION");
+    }
+    if (rest.buildingId !== undefined || rest.floorLevel !== undefined) {
+      const buildingId = rest.buildingId === undefined ? current.buildingId : rest.buildingId;
+      const floorLevel = rest.floorLevel === undefined ? current.floorLevel : rest.floorLevel;
+      await assertUnitPlacement(app.db, actor.organizationId, current.developmentId, buildingId, floorLevel);
     }
     try {
       await app.db.transaction(async (tx) => {

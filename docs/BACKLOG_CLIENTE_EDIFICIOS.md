@@ -27,7 +27,7 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 
 | Ítem | Origen | Hoy | Falta |
 |---|---|---|---|
-| Jerarquía Edificio → Piso → Unidad | C, IG urbania3d/andre | Solo `Unit` plano con `floors` (cantidad de plantas de la villa) | Entidad `Building` y `Unit.floorLevel`. Disponibilidad agregada por piso. |
+| Jerarquía Edificio → Piso → Unidad | C, IG urbania3d/andre | **Hecho:** entidad `buildings` (código, nombre, pisos) y `Unit.buildingId`/`floorLevel` (0 = planta baja), validados en la API | Pisos con planos propios, si se piden. |
 | Tipo de propiedad | C | **Hecho:** enum `propertyType` (BUILDING_UNIT, DUPLEX, SINGLE_HOUSE, COMMERCIAL) en unidad, admin, ficha y filtro | — |
 | Ocultar/mostrar precios | C | **Hecho:** `priceVisible` por unidad; el manifiesto público no envía el precio y muestra «Consultar precio» | Flag a nivel desarrollo, si se pide. |
 | Formas de pago | C | **Hecho:** `paymentPlans` por desarrollo (anticipo %, cuotas o saldo a la entrega); la ficha calcula los importes con el precio visible de la unidad | Planes por unidad o con interés, si se piden. |
@@ -49,7 +49,7 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 
 | Ítem | Origen | Hoy | Falta |
 |---|---|---|---|
-| Vista de edificio con pisos y disponibilidad por piso | C, IG urbania3d/andre | Masterplan de villas | Pisos apilados seleccionables, chips de piso y contador de unidades. |
+| Vista de edificio con pisos y disponibilidad por piso | C, IG urbania3d/andre | **Hecho:** en `/unidades`, una pila por edificio con «Piso N · X de Y disponibles»; un clic filtra la grilla. La ficha muestra edificio y piso | Torre 3D con pisos resaltados en el masterplan. |
 | Día/noche con hora ajustable | C, IG winbuild/andre | Luz fija | Slider de hora → posición del sol + luces interiores de noche. |
 | Entorno realista (Google) | C, IG urbania3d/inzide | MapLibre 2D | Google Photorealistic 3D Tiles. **Requiere API key y es pago: falta OK.** |
 | Corte «dollhouse» de unidad | IG lz_render | — | Vista sin techo de una unidad, con panel de superficies. |
@@ -63,7 +63,7 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 | Vista real desde el balcón | C, IG andre | — | Panorama `PANO_balcon` a la altura de cada piso, con foto de dron o render del entorno. |
 | Comparar materiales | C | — | Variantes de panorama por escena (`variant`) y selector A/B. |
 | Tarjetas de tipología | IG andre | Ficha de unidad | Agrupar por tipología («Tipo A», m², dormitorios). |
-| Filtros | C | Hechos (masterplan/unidades) | Agregar piso y tipo. |
+| Filtros | C | Hechos (masterplan/unidades); piso hecho en `/unidades` | Agregar tipo. |
 | Renders | C | Galería | — |
 | POI con descripción y distancias | C, IG winbuild | **Hecho:** campo `description` (con inglés) editable en el admin; se ve al elegir el punto en «Ubicación» | Ruta dibujada en el mapa. |
 

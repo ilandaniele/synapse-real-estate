@@ -150,6 +150,7 @@ export const buildings = pgTable(
       .references(() => developments.id, { onDelete: "cascade" }),
     code: text("code").notNull(),
     name: text("name").notNull(),
+    floors: integer("floors").notNull().default(1),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -181,6 +182,8 @@ export const units = pgTable(
       .notNull()
       .references(() => developments.id, { onDelete: "cascade" }),
     buildingId: uuid("building_id").references(() => buildings.id, { onDelete: "set null" }),
+    /** 0 is the ground floor; null when the unit is not in a building. */
+    floorLevel: integer("floor_level"),
     unitTypeId: uuid("unit_type_id").references(() => unitTypes.id, { onDelete: "set null" }),
     code: text("code").notNull(),
     name: text("name").notNull(),

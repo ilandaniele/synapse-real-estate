@@ -182,6 +182,14 @@ describe("filters", () => {
     expect(filterUnits([...units, local], { maxPrice: "2000000" }).map((u) => u.code)).toEqual(["V6", "V1"]);
     expect(filterUnits([...units, local], {}).map((u) => u.code)).toEqual(["V6", "V1", "L1"]);
   });
+  it("filters by building floor and leaves out units without a floor", () => {
+    const placed = [
+      { ...base, code: "A1", buildingId: "t1", floorLevel: 2 },
+      { ...base, code: "A2", buildingId: "t1", floorLevel: 1 },
+      { ...base, code: "B1", buildingId: "t2", floorLevel: 2 },
+    ];
+    expect(filterUnits([...units, ...placed], { floor: { buildingId: "t1", level: 2 } }).map((u) => u.code)).toEqual(["A1"]);
+  });
   it("labels every property type in every locale", () => {
     for (const locale of LOCALES) for (const type of PROPERTY_TYPES) expect(PROPERTY_TYPE_LABELS[locale][type]).toBeTruthy();
   });

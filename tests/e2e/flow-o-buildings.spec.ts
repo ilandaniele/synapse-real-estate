@@ -1,0 +1,70 @@
+import { expect, test, type Page } from "@playwright/test";
+import { ADMIN, adminLogin } from "./helpers";
+
+async function openDevelopmentTab(page: Page, tab: string) {
+  await page.goto(`${ADMIN}/developments`);
+  await page.getByTestId("dev-row-lomas-del-faro").click();
+  await page.getByTestId(`tab-${tab}`).click();
+}
+
+async function publish(page: Page) {
+  await openDevelopmentTab(page, "publicar");
+  await page.getByTestId("publish-button").click();
+  await expect(page.getByTestId("publish-result")).toContainText(/versi[oó]n/i);
+}
+
+test.describe("Flujo O — edificios y disponibilidad por piso", () => {
+  test("el admin ubica una unidad en un piso, el showroom filtra por piso y la ficha lo muestra", async ({ page, browser }) => {
+    await adminLogin(page);
+    await openDevelopmentTab(page, "edificios");
+    await page.getByTestId("building-create-open").click();
+    const form = page.getByTestId("building-form");
+    await form.getByTestId("building-field-code").fill("TE2E");
+    await form.getByTestId("building-field-name").fill("Torre E2E");
+    await form.getByTestId("building-field-floors").fill("0");
+    await form.getByTestId("building-save").click();
+    await expect(form.getByTestId("building-field-floors")).toHaveAttribute("aria-invalid", "true");
+    await form.getByTestId("building-field-floors").fill("3");
+    await form.getByTestId("building-save").click();
+    await expect(page.getByTestId("building-row")).toHaveCount(1);
+
+    await page.getByTestId("tab-unidades").click();
+    await page.getByTestId("unit-edit-V3").click();
+    const unitForm = page.getByTestId("unit-form");
+    await unitForm.getByTestId("unit-field-building").selectOption({ label: "Torre E2E" });
+    await unitForm.getByTestId("unit-field-floorLevel").selectOption({ label: "Piso 2" });
+    await unitForm.getByTestId("unit-save").click();
+    await expect(page.getByTestId("unit-dialog")).toHaveCount(0);
+    await publish(page);
+
+    await page.goto("/unidades");
+    const chips = page.getByTestId("building-stack").getByTestId("floor-chip");
+    await expect(chips).toHaveCount(3);
+    await expect(chips.first()).toContainText("Piso 2");
+    await expect(chips.first()).toContainText("de 1 disponibles");
+    await expect(chips.last()).toBeDisabled();
+    await chips.first().click();
+    await expect(chips.first()).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("units-grid").locator("li")).toHaveCount(1);
+    await expect(page.getByTestId("unit-row-V3")).toBeVisible();
+    await chips.first().click();
+    await expect(page.getByTestId("units-grid").locator("li")).not.toHaveCount(1);
+
+    await page.goto("/unidades/villa-3");
+    await expect(page.getByTestId("unit-sheet")).toContainText("Torre E2E");
+    await expect(page.getByTestId("unit-sheet")).toContainText("Piso 2");
+
+    await openDevelopmentTab(page, "edificios");
+    await page.getByTestId("building-edit").click();
+    await page.getByTestId("building-delete").click();
+    await page.getByTestId("building-delete-confirm").click();
+    await expect(page.getByTestId("building-row")).toHaveCount(0);
+    await publish(page);
+
+    const visitor = await browser.newPage({ baseURL: test.info().project.use.baseURL, locale: "es-ES" });
+    await visitor.goto("/unidades");
+    await expect(visitor.getByTestId("units-grid")).toBeVisible();
+    await expect(visitor.getByTestId("building-floors")).toHaveCount(0);
+    await visitor.close();
+  });
+});

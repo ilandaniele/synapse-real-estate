@@ -3,10 +3,10 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { UnitInput, type Unit } from "@synapse/contracts";
-import { canTransition, PROPERTY_TYPE_LABELS, PROPERTY_TYPES, STATUS_META, UNIT_STATUSES, type PropertyType, type UnitStatus } from "@synapse/domain";
+import { canTransition, floorLabel, PROPERTY_TYPE_LABELS, PROPERTY_TYPES, STATUS_META, UNIT_STATUSES, type PropertyType, type UnitStatus } from "@synapse/domain";
 import { Price, StatusBadge } from "@synapse/ui";
 import { api } from "@/lib/api";
-import { keys, useUnits } from "@/lib/queries";
+import { keys, useBuildings, useUnits } from "@/lib/queries";
 import { useCan } from "@/lib/session";
 import { apiFieldErrors, parseNumber, zodFieldErrors, type FieldErrors } from "@/lib/forms";
 import { ConfirmDelete } from "../content";
@@ -147,6 +147,10 @@ function UnitDialog({
   const [bedrooms, setBedrooms] = useState(String(unit?.bedrooms ?? ""));
   const [bathrooms, setBathrooms] = useState(String(unit?.bathrooms ?? ""));
   const [floors, setFloors] = useState(String(unit?.floors ?? 1));
+  const buildings = useBuildings(developmentId).data ?? [];
+  const [buildingId, setBuildingId] = useState(unit?.buildingId ?? "");
+  const [floorLevel, setFloorLevel] = useState(unit?.floorLevel === null || unit?.floorLevel === undefined ? "" : String(unit.floorLevel));
+  const building = buildings.find((b) => b.id === buildingId);
   const [unitType, setUnitType] = useState(unit?.unitType ?? "Villa");
   const [sector, setSector] = useState(unit?.sector ?? "");
   const [orientation, setOrientation] = useState(unit?.orientation ?? "");
@@ -183,6 +187,8 @@ function UnitDialog({
       bedrooms: parseNumber(bedrooms),
       bathrooms: parseNumber(bathrooms),
       floors: parseNumber(floors),
+      buildingId: buildingId === "" ? null : buildingId,
+      floorLevel: floorLevel === "" ? null : Number(floorLevel),
       unitType,
       sector,
       orientation: orientation.trim() === "" ? null : orientation.trim(),
@@ -236,6 +242,36 @@ function UnitDialog({
         <TextField label="Dormitorios" inputMode="numeric" value={bedrooms} disabled={readOnly} error={errors.bedrooms} testId="unit-field-bedrooms" onChange={(e) => setBedrooms(e.target.value)} />
         <TextField label="Baños" inputMode="numeric" value={bathrooms} disabled={readOnly} error={errors.bathrooms} testId="unit-field-bathrooms" onChange={(e) => setBathrooms(e.target.value)} />
         <TextField label="Plantas" inputMode="numeric" value={floors} disabled={readOnly} error={errors.floors} testId="unit-field-floors" onChange={(e) => setFloors(e.target.value)} />
+        {buildings.length > 0 ? (
+          <>
+            <SelectField
+              label="Edificio"
+              value={buildingId}
+              disabled={readOnly}
+              error={errors.buildingId}
+              testId="unit-field-building"
+              onChange={(e) => {
+                setBuildingId(e.target.value);
+                setFloorLevel(e.target.value === "" ? "" : "0");
+              }}
+            >
+              <option value="">Sin edificio</option>
+              {buildings.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </SelectField>
+            <SelectField label="Piso" value={floorLevel} disabled={readOnly || !building} error={errors.floorLevel} testId="unit-field-floorLevel" onChange={(e) => setFloorLevel(e.target.value)}>
+              <option value="">Sin piso</option>
+              {Array.from({ length: building?.floors ?? 0 }, (_, level) => (
+                <option key={level} value={level}>
+                  {floorLabel(level, "es")}
+                </option>
+              ))}
+            </SelectField>
+          </>
+        ) : null}
         <SelectField label="Tipo de propiedad" value={propertyType} disabled={readOnly} error={errors.propertyType} testId="unit-field-propertyType" onChange={(e) => setPropertyType(e.target.value as PropertyType)}>
           {PROPERTY_TYPES.map((type) => (
             <option key={type} value={type}>

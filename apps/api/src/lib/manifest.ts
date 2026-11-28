@@ -1,11 +1,12 @@
 import { and, asc, desc, eq } from "drizzle-orm";
 import { DevelopmentManifest } from "@synapse/contracts";
-import { amenities as amenitiesTable, constructionUpdates, floorPlans, galleryItems, paymentPlans, pointsOfInterest, scenes as scenesTable, units, type Db, type schema } from "@synapse/db";
+import { amenities as amenitiesTable, buildings, constructionUpdates, floorPlans, galleryItems, paymentPlans, pointsOfInterest, scenes as scenesTable, units, type Db, type schema } from "@synapse/db";
 import { isPubliclyVisible } from "@synapse/domain";
 import type { Config } from "../config";
 import {
   amenityToContract,
   paymentPlanToContract,
+  buildingToContract,
   constructionUpdateToContract,
   developmentToContract,
   floorPlanToContract,
@@ -58,7 +59,7 @@ export async function buildManifest(
   publishedAt: Date,
 ): Promise<DevelopmentManifest> {
   const orgId = development.organizationId;
-  const [allUnits, allScenes, plans, gallery, pois, progress, amenityRows, planRows] = await Promise.all([
+  const [allUnits, allScenes, plans, gallery, pois, progress, amenityRows, planRows, buildingRows] = await Promise.all([
     loadUnits(db, orgId, eq(units.developmentId, development.id)),
     loadScenes(db, config, orgId, eq(scenesTable.developmentId, development.id)),
     db
@@ -91,6 +92,11 @@ export async function buildManifest(
       .from(paymentPlans)
       .where(and(eq(paymentPlans.organizationId, orgId), eq(paymentPlans.developmentId, development.id)))
       .orderBy(asc(paymentPlans.sortOrder), asc(paymentPlans.name)),
+    db
+      .select()
+      .from(buildings)
+      .where(and(eq(buildings.organizationId, orgId), eq(buildings.developmentId, development.id)))
+      .orderBy(asc(buildings.code)),
   ]);
 
   const visibleIds = new Set(allUnits.filter((u) => isPubliclyVisible(u.status)).map((u) => u.id));
@@ -113,5 +119,6 @@ export async function buildManifest(
     constructionUpdates: progress.map((c) => constructionUpdateToContract(config, c)),
     amenities: amenityRows.map((a) => amenityToContract(config, a)),
     paymentPlans: planRows.map(paymentPlanToContract),
+    buildings: buildingRows.map(buildingToContract),
   });
 }

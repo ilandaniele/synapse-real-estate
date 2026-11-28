@@ -11,9 +11,10 @@ export interface FilterState {
   minBedrooms: string;
   /** Maximum price as a decimal string; empty = any. */
   maxPrice: string;
+  floor: { buildingId: string; level: number } | null;
 }
 
-export const EMPTY_FILTERS: FilterState = { query: "", status: "", minBedrooms: "", maxPrice: "" };
+export const EMPTY_FILTERS: FilterState = { query: "", status: "", minBedrooms: "", maxPrice: "", floor: null };
 
 interface ShowroomState {
   selectedUnitCode: string | null;

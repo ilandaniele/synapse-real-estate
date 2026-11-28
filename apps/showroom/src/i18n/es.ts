@@ -23,6 +23,8 @@ export const es = {
     bedrooms: "Dormitorios",
     bathrooms: "Baños",
     floors: "Plantas",
+    building: "Edificio",
+    floorLevel: "Piso",
     orientation: "Orientación",
     propertyType: "Tipo de propiedad",
     unitType: "Tipología",
@@ -128,6 +130,8 @@ export const es = {
     title: "Unidades",
     emptyTitle: "Todavía no hay unidades publicadas",
     noMatch: "Ninguna unidad coincide con los filtros",
+    floorsTitle: "Disponibilidad por piso",
+    floorAvailable: (available: number, total: number) => `${available} de ${total} disponibles`,
   },
   filters: {
     label: "Filtrar unidades",

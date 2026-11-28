@@ -14,6 +14,8 @@ export interface FilterableUnit {
   unitType: string;
   sector: string;
   propertyType: PropertyType;
+  buildingId?: string | null;
+  floorLevel?: number | null;
 }
 
 export interface UnitFilter {
@@ -27,6 +29,7 @@ export interface UnitFilter {
   unitType?: string;
   sector?: string;
   propertyType?: PropertyType;
+  floor?: { buildingId: string; level: number };
 }
 
 export function matchesFilter(unit: FilterableUnit, filter: UnitFilter): boolean {
@@ -45,6 +48,7 @@ export function matchesFilter(unit: FilterableUnit, filter: UnitFilter): boolean
   if (filter.unitType && unit.unitType !== filter.unitType) return false;
   if (filter.sector && unit.sector !== filter.sector) return false;
   if (filter.propertyType && unit.propertyType !== filter.propertyType) return false;
+  if (filter.floor && (unit.buildingId !== filter.floor.buildingId || unit.floorLevel !== filter.floor.level)) return false;
   return true;
 }
 

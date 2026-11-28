@@ -149,6 +149,16 @@ export const PaymentPlan = z.object({
 });
 export type PaymentPlan = z.infer<typeof PaymentPlan>;
 
+/** A building of the development; its units sit on floors 0 (ground) to floors - 1. */
+export const Building = z.object({
+  id: Uuid,
+  developmentId: Uuid,
+  code: z.string(),
+  name: z.string(),
+  floors: z.number().int(),
+});
+export type Building = z.infer<typeof Building>;
+
 export const Unit = z.object({
   id: Uuid,
   developmentId: Uuid,
@@ -167,6 +177,8 @@ export const Unit = z.object({
   bedrooms: z.number().int().nonnegative(),
   bathrooms: z.number().int().nonnegative(),
   floors: z.number().int().positive(),
+  buildingId: Uuid.nullable().default(null),
+  floorLevel: z.number().int().min(0).max(199).nullable().default(null),
   unitType: z.string(),
   sector: z.string(),
   orientation: z.string().nullable(),
@@ -211,6 +223,7 @@ export const DevelopmentManifest = z.object({
   constructionUpdates: z.array(ConstructionUpdate).default([]),
   amenities: z.array(Amenity).default([]),
   paymentPlans: z.array(PaymentPlan).default([]),
+  buildings: z.array(Building).default([]),
 });
 export type DevelopmentManifest = z.infer<typeof DevelopmentManifest>;
 
@@ -282,6 +295,8 @@ export const UnitInput = Unit.omit({ id: true, developmentId: true, updatedAt: t
   price: Decimal,
   priceVisible: z.boolean().optional(),
   propertyType: PropertyType.optional(),
+  buildingId: Uuid.nullable().optional(),
+  floorLevel: z.number().int().min(0).max(199).nullable().optional(),
   slug: Slug.optional(),
   translations: UnitTranslations.optional(),
 });
@@ -398,6 +413,14 @@ export const PaymentPlanInput = PaymentPlanFields.extend({ description: z.string
 export type PaymentPlanInput = z.infer<typeof PaymentPlanInput>;
 export const PaymentPlanPatch = PaymentPlanFields.partial();
 
+export const BuildingInput = z.object({
+  code: z.string().trim().min(1).max(40),
+  name: z.string().trim().min(1).max(120),
+  floors: z.number().int().min(1).max(200),
+});
+export type BuildingInput = z.infer<typeof BuildingInput>;
+export const BuildingPatch = BuildingInput.partial();
+
 export const NewPassword = z.string().min(12).max(200);
 export const PasswordChangeInput = z.object({ currentPassword: z.string().min(1).max(200), newPassword: NewPassword });
 export type PasswordChangeInput = z.infer<typeof PasswordChangeInput>;
@@ -498,7 +521,7 @@ export const Publication = z.object({
 });
 export type Publication = z.infer<typeof Publication>;
 
-export const PublicationDiffSection = z.enum(["development", "units", "scenes", "floorPlans", "gallery", "pointsOfInterest", "constructionUpdates", "amenities", "paymentPlans"]);
+export const PublicationDiffSection = z.enum(["development", "units", "scenes", "floorPlans", "gallery", "pointsOfInterest", "constructionUpdates", "amenities", "paymentPlans", "buildings"]);
 export type PublicationDiffSection = z.infer<typeof PublicationDiffSection>;
 
 export const FieldChange = z.object({ field: z.string(), before: z.unknown(), after: z.unknown() });
