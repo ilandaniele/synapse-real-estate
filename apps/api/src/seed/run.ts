@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { inArray } from "drizzle-orm";
 import { z } from "zod";
 import {
+  constructionUpdates,
   createDb,
   developments,
   galleryItems,
@@ -114,6 +115,13 @@ const POIS = [
   { name: "Estación de autobuses Faro", category: "TRANSPORT", lat: 36.5156, lng: -4.8845, distanceText: "7 min en coche" },
   { name: "Club de Golf Las Dunas", category: "GOLF", lat: 36.4983, lng: -4.8964, distanceText: "15 min en coche" },
   { name: "Restaurante La Almadraba", category: "RESTAURANT", lat: 36.5078, lng: -4.8779, distanceText: "6 min andando" },
+] as const;
+
+/** Fictional «avance de obra» entries, without photos: the demo has no real site pictures. */
+const CONSTRUCTION = [
+  { day: "2026-02-02", percent: 10, title: "Movimiento de suelos", description: "Replanteo, excavación y nivelación de las ocho parcelas." },
+  { day: "2026-05-11", percent: 35, title: "Estructura en marcha", description: "Cimentación terminada y estructura de hormigón de las villas del sector norte." },
+  { day: "2026-09-21", percent: 60, title: "Cerramientos y cubiertas", description: "Fachadas y cubiertas cerradas en seis villas; comienzan las instalaciones." },
 ] as const;
 
 const humanise = (file: string) => {
@@ -276,6 +284,7 @@ async function main() {
           })),
         );
       }
+      await tx.insert(constructionUpdates).values(CONSTRUCTION.map((c) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...c, translations: inEnglish({ title: c.title, description: c.description }) })));
       await tx.insert(pointsOfInterest).values(POIS.map((p) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...p, translations: inEnglish({ name: p.name, distanceText: p.distanceText }) })));
 
       // Smaller development for the second organization (tenant isolation demo).

@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import type { Asset, Development, FloorPlan, GalleryItem, Invitation, Job, Lead, Member, PointOfInterest, Publication, PublicationDiff, Reservation, Scene, SessionUser, Unit, VisitAnalytics, WebhookDelivery, WebhookEndpoint } from "@synapse/contracts";
+import type { Asset, ConstructionUpdate, Development, FloorPlan, GalleryItem, Invitation, Job, Lead, Member, PointOfInterest, Publication, PublicationDiff, Reservation, Scene, SessionUser, Unit, VisitAnalytics, WebhookDelivery, WebhookEndpoint } from "@synapse/contracts";
 import type { JobStatus, UnitStatus } from "@synapse/domain";
 import { api, ApiRequestError } from "./api";
 
@@ -35,6 +35,7 @@ export const keys = {
   floorPlans: (devId: string) => ["developments", devId, "floor-plans"] as const,
   gallery: (devId: string) => ["developments", devId, "gallery"] as const,
   pointsOfInterest: (devId: string) => ["developments", devId, "points-of-interest"] as const,
+  constructionUpdates: (devId: string) => ["developments", devId, "construction-updates"] as const,
   publications: (devId: string) => ["developments", devId, "publications"] as const,
   analytics: (devId: string, days: number) => ["developments", devId, "analytics", days] as const,
   publicationDiff: (devId: string, from: number, to: number) => ["developments", devId, "publications", "diff", from, to] as const,
@@ -76,6 +77,8 @@ export const useGallery = (devId: string) =>
   useQuery({ queryKey: keys.gallery(devId), queryFn: () => api<GalleryItem[]>(`/admin/developments/${devId}/gallery`), retry });
 export const usePointsOfInterest = (devId: string) =>
   useQuery({ queryKey: keys.pointsOfInterest(devId), queryFn: () => api<PointOfInterest[]>(`/admin/developments/${devId}/points-of-interest`), retry });
+export const useConstructionUpdates = (devId: string) =>
+  useQuery({ queryKey: keys.constructionUpdates(devId), queryFn: () => api<ConstructionUpdate[]>(`/admin/developments/${devId}/construction-updates`), retry });
 export const useMembers = () => useQuery({ queryKey: keys.members, queryFn: () => api<Member[]>("/admin/members"), retry });
 export const useVisitAnalytics = (devId: string, days: number) =>
   useQuery({

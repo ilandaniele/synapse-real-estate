@@ -38,6 +38,7 @@ import jobRoutes from "./routes/admin/jobs";
 import leadRoutes from "./routes/admin/leads";
 import memberRoutes from "./routes/admin/members";
 import pointOfInterestRoutes from "./routes/admin/points-of-interest";
+import constructionUpdateRoutes from "./routes/admin/construction-updates";
 import sceneRoutes from "./routes/admin/scenes";
 import unitRoutes from "./routes/admin/units";
 
@@ -196,6 +197,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
           await admin.register(floorPlanRoutes);
           await admin.register(galleryRoutes);
           await admin.register(pointOfInterestRoutes);
+          await admin.register(constructionUpdateRoutes);
           await admin.register(memberRoutes);
           await admin.register(invitationRoutes);
           await admin.register(leadRoutes);

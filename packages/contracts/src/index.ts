@@ -32,6 +32,7 @@ const SceneTranslations = translationsOf({ name: text(80) });
 const FloorPlanTranslations = translationsOf({ name: text(120) });
 const GalleryItemTranslations = translationsOf({ title: text(120) });
 const PointOfInterestTranslations = translationsOf({ name: text(120), distanceText: text(80) });
+const ConstructionUpdateTranslations = translationsOf({ title: text(120), description: text(2000) });
 const UnitTranslations = translationsOf({ name: text(120), description: text(4000), orientation: text(80) });
 const DevelopmentTranslations = translationsOf({ tagline: text(200), description: text(4000) });
 
@@ -108,6 +109,20 @@ export const PointOfInterest = z.object({
 });
 export type PointOfInterest = z.infer<typeof PointOfInterest>;
 
+export const IsoDay = z.iso.date();
+
+/** One «avance de obra» entry: overall progress of the development on a given day. */
+export const ConstructionUpdate = z.object({
+  id: Uuid,
+  day: IsoDay,
+  percent: z.number().int().min(0).max(100),
+  title: z.string(),
+  description: z.string(),
+  imageUrl: z.string().nullable(),
+  translations: ConstructionUpdateTranslations.default({}),
+});
+export type ConstructionUpdate = z.infer<typeof ConstructionUpdate>;
+
 export const Unit = z.object({
   id: Uuid,
   developmentId: Uuid,
@@ -167,6 +182,7 @@ export const DevelopmentManifest = z.object({
   floorPlans: z.array(FloorPlan),
   gallery: z.array(GalleryItem),
   pointsOfInterest: z.array(PointOfInterest),
+  constructionUpdates: z.array(ConstructionUpdate).default([]),
 });
 export type DevelopmentManifest = z.infer<typeof DevelopmentManifest>;
 
@@ -318,6 +334,17 @@ export const PointOfInterestInput = PointOfInterestFields.extend({
 export type PointOfInterestInput = z.infer<typeof PointOfInterestInput>;
 export const PointOfInterestPatch = PointOfInterestFields.partial();
 
+const ConstructionUpdateFields = ImageSource.extend({
+  day: IsoDay,
+  percent: z.number().int().min(0).max(100),
+  title: z.string().trim().min(1).max(120),
+  description: z.string().max(2000),
+  translations: ConstructionUpdateTranslations.optional(),
+});
+export const ConstructionUpdateInput = ConstructionUpdateFields.extend({ description: z.string().max(2000).default("") });
+export type ConstructionUpdateInput = z.infer<typeof ConstructionUpdateInput>;
+export const ConstructionUpdatePatch = ConstructionUpdateFields.partial();
+
 export const NewPassword = z.string().min(12).max(200);
 export const PasswordChangeInput = z.object({ currentPassword: z.string().min(1).max(200), newPassword: NewPassword });
 export type PasswordChangeInput = z.infer<typeof PasswordChangeInput>;
@@ -418,7 +445,7 @@ export const Publication = z.object({
 });
 export type Publication = z.infer<typeof Publication>;
 
-export const PublicationDiffSection = z.enum(["development", "units", "scenes", "floorPlans", "gallery", "pointsOfInterest"]);
+export const PublicationDiffSection = z.enum(["development", "units", "scenes", "floorPlans", "gallery", "pointsOfInterest", "constructionUpdates"]);
 export type PublicationDiffSection = z.infer<typeof PublicationDiffSection>;
 
 export const FieldChange = z.object({ field: z.string(), before: z.unknown(), after: z.unknown() });

@@ -1,9 +1,10 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
 import { DevelopmentManifest } from "@synapse/contracts";
-import { floorPlans, galleryItems, pointsOfInterest, scenes as scenesTable, units, type Db, type schema } from "@synapse/db";
+import { constructionUpdates, floorPlans, galleryItems, pointsOfInterest, scenes as scenesTable, units, type Db, type schema } from "@synapse/db";
 import { isPubliclyVisible } from "@synapse/domain";
 import type { Config } from "../config";
 import {
+  constructionUpdateToContract,
   developmentToContract,
   floorPlanToContract,
   galleryToContract,
@@ -55,7 +56,7 @@ export async function buildManifest(
   publishedAt: Date,
 ): Promise<DevelopmentManifest> {
   const orgId = development.organizationId;
-  const [allUnits, allScenes, plans, gallery, pois] = await Promise.all([
+  const [allUnits, allScenes, plans, gallery, pois, progress] = await Promise.all([
     loadUnits(db, orgId, eq(units.developmentId, development.id)),
     loadScenes(db, config, orgId, eq(scenesTable.developmentId, development.id)),
     db
@@ -73,6 +74,11 @@ export async function buildManifest(
       .from(pointsOfInterest)
       .where(and(eq(pointsOfInterest.organizationId, orgId), eq(pointsOfInterest.developmentId, development.id)))
       .orderBy(asc(pointsOfInterest.name)),
+    db
+      .select()
+      .from(constructionUpdates)
+      .where(and(eq(constructionUpdates.organizationId, orgId), eq(constructionUpdates.developmentId, development.id)))
+      .orderBy(desc(constructionUpdates.day), desc(constructionUpdates.createdAt)),
   ]);
 
   const visibleIds = new Set(allUnits.filter((u) => isPubliclyVisible(u.status)).map((u) => u.id));
@@ -92,5 +98,6 @@ export async function buildManifest(
     development: developmentToContract(config, development),
     ...content,
     pointsOfInterest: pois.map(poiToContract),
+    constructionUpdates: progress.map((c) => constructionUpdateToContract(config, c)),
   });
 }

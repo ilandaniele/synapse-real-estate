@@ -4,7 +4,7 @@ import { SERVER_MANIFEST_URL, SITE_URL } from "@/lib/config";
 
 export const dynamic = "force-dynamic";
 
-const PUBLIC_PATHS = ["/", "/masterplan", "/areas", "/unidades", "/galeria", "/ubicacion", "/contacto", "/cotizar", "/privacidad"];
+const PUBLIC_PATHS = ["/", "/masterplan", "/areas", "/unidades", "/galeria", "/ubicacion", "/obra", "/contacto", "/cotizar", "/privacidad"];
 
 async function unitPaths(): Promise<string[]> {
   try {

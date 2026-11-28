@@ -44,6 +44,7 @@ export const en: Messages = {
       unidades: "Units",
       galeria: "Gallery",
       ubicacion: "Location",
+      obra: "Construction",
       contacto: "Contact",
     },
   },
@@ -103,6 +104,12 @@ export const en: Messages = {
     next: "Next image",
     empty: "No images in the gallery yet",
     enlarge: (title) => `Enlarge: ${title}`,
+  },
+  progress: {
+    title: "Construction progress",
+    current: (percent) => `Construction ${percent}% complete`,
+    empty: "No construction updates yet",
+    photoAlt: (title) => `Construction photo: ${title}`,
   },
   location: {
     title: "Location",

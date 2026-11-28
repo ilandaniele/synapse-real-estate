@@ -426,6 +426,25 @@ export const pointsOfInterest = pgTable(
   (t) => [index("poi_org_idx").on(t.organizationId), index("poi_dev_idx").on(t.developmentId)],
 );
 
+export const constructionUpdates = pgTable(
+  "construction_updates",
+  {
+    id: id(),
+    organizationId: orgId(),
+    developmentId: uuid("development_id")
+      .notNull()
+      .references(() => developments.id, { onDelete: "cascade" }),
+    day: date("day", { mode: "string" }).notNull(),
+    percent: integer("percent").notNull(),
+    title: text("title").notNull(),
+    description: text("description").notNull().default(""),
+    imagePath: text("image_path"),
+    translations: translations(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("construction_updates_org_idx").on(t.organizationId), index("construction_updates_dev_day_idx").on(t.developmentId, t.day)],
+);
+
 export const leads = pgTable(
   "leads",
   {

@@ -41,5 +41,6 @@ export function diffManifests(from: DevelopmentManifest, to: DevelopmentManifest
     ...diffSection("floorPlans", from.floorPlans, to.floorPlans),
     ...diffSection("gallery", from.gallery, to.gallery),
     ...diffSection("pointsOfInterest", from.pointsOfInterest, to.pointsOfInterest),
+    ...diffSection("constructionUpdates", from.constructionUpdates, to.constructionUpdates),
   ];
 }

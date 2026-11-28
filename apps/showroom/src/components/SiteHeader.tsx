@@ -15,6 +15,7 @@ const NAV = [
   { slug: "unidades", href: "/unidades" },
   { slug: "galeria", href: "/galeria" },
   { slug: "ubicacion", href: "/ubicacion" },
+  { slug: "obra", href: "/obra" },
   { slug: "contacto", href: "/contacto" },
 ] as const;
 

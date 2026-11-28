@@ -8,6 +8,7 @@ import { DatosTab } from "@/components/dev/DatosTab";
 import { FloorPlanTab } from "@/components/dev/FloorPlanTab";
 import { GalleryTab } from "@/components/dev/GalleryTab";
 import { LocationTab } from "@/components/dev/LocationTab";
+import { ProgressTab } from "@/components/dev/ProgressTab";
 import { PublishTab } from "@/components/dev/PublishTab";
 import { ScenesTab } from "@/components/dev/ScenesTab";
 import { UnitsTab } from "@/components/dev/UnitsTab";
@@ -20,6 +21,7 @@ const TABS = [
   { name: "plano", label: "Plano" },
   { name: "galeria", label: "Galería" },
   { name: "ubicacion", label: "Ubicación" },
+  { name: "obra", label: "Avance de obra" },
   { name: "publicar", label: "Publicar" },
 ] as const;
 type TabName = (typeof TABS)[number]["name"];
@@ -80,6 +82,7 @@ export default function DevelopmentDetailPage() {
               {tab === "plano" ? <FloorPlanTab developmentId={dev.id} /> : null}
               {tab === "galeria" ? <GalleryTab developmentId={dev.id} /> : null}
               {tab === "ubicacion" ? <LocationTab developmentId={dev.id} /> : null}
+              {tab === "obra" ? <ProgressTab developmentId={dev.id} /> : null}
               {tab === "publicar" ? <PublishTab developmentId={dev.id} /> : null}
             </div>
           </>

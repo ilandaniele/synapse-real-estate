@@ -42,6 +42,7 @@ export const es = {
       unidades: "Unidades",
       galeria: "Galería",
       ubicacion: "Ubicación",
+      obra: "Avance de obra",
       contacto: "Contacto",
     },
   },
@@ -101,6 +102,12 @@ export const es = {
     next: "Imagen siguiente",
     empty: "Aún no hay imágenes en la galería",
     enlarge: (title: string) => `Ampliar: ${title}`,
+  },
+  progress: {
+    title: "Avance de obra",
+    current: (percent: number) => `Obra completada al ${percent} %`,
+    empty: "Todavía no hay novedades de la obra",
+    photoAlt: (title: string) => `Foto de la obra: ${title}`,
   },
   location: {
     title: "Ubicación",

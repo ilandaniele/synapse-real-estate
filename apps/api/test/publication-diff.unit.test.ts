@@ -10,6 +10,7 @@ const manifest = (overrides: Partial<Record<keyof DevelopmentManifest, unknown>>
     floorPlans: [],
     gallery: [],
     pointsOfInterest: [],
+    constructionUpdates: [],
     ...overrides,
   }) as unknown as DevelopmentManifest;
 
