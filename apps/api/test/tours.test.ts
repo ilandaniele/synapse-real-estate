@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { demoTours } from "../src/seed/tours";
 
-function exportedTour(demoDir: string, folder: string, villa: string) {
+function exportedTour(demoDir: string, folder: string, villa: string, app = "app") {
   const scene = (slug: string, target: string) => ({
     slug,
     name: slug,
@@ -16,9 +16,9 @@ function exportedTour(demoDir: string, folder: string, villa: string) {
     floorPlanPoint: { x: 0.5, y: 0.5 },
     hotspots: [{ label: target, targetSlug: target, yaw: 1, pitch: 0 }],
   });
-  mkdirSync(path.join(demoDir, folder, "app"), { recursive: true });
-  const tour = { floorPlan: { name: `${villa} · Planta baja`, image: "app/plano.svg", width: 800, height: 600 }, scenes: [scene("living", "cocina"), scene("cocina", "living")] };
-  writeFileSync(path.join(demoDir, folder, "app", "tour.json"), JSON.stringify(tour));
+  mkdirSync(path.join(demoDir, folder, app), { recursive: true });
+  const tour = { floorPlan: { name: `${villa} · Planta baja`, image: `${app}/plano.svg`, width: 800, height: 600 }, scenes: [scene("living", "cocina"), scene("cocina", "living")] };
+  writeFileSync(path.join(demoDir, folder, app, "tour.json"), JSON.stringify(tour));
 }
 
 describe("demoTours", () => {
@@ -26,10 +26,12 @@ describe("demoTours", () => {
     const demoDir = mkdtempSync(path.join(tmpdir(), "tours-"));
     exportedTour(demoDir, "tour-villa-6-360", "Villa 6");
     exportedTour(demoDir, "tour-villa-2-360", "Villa 2");
+    exportedTour(demoDir, "tour-villa-6-360", "Villa 6", "app-contemporaneo-dia");
 
     const tours = demoTours(demoDir, new Map(), true);
 
-    expect(tours.map((t) => t.unitCode)).toEqual(["V6", "V3", "V4", "V5", "V2", "V1"]);
+    expect(tours.map((t) => t.unitCode)).toEqual(["V6", "V3", "V4", "V5", "V2", "V1", "V7"]);
+    expect(tours.find((t) => t.unitCode === "V7")!.floorPlan.imagePath).toBe("demo/tour-villa-6-360/app-contemporaneo-dia/plano.svg");
     const v3 = tours.find((t) => t.unitCode === "V3")!;
     expect(v3.floorPlan).toMatchObject({ name: "Villa 3 · Planta baja", imagePath: "demo/tour-villa-6-360/app/plano.svg" });
     expect(v3.scenes.map((s) => s.slug)).toEqual(["v3-living", "v3-cocina"]);

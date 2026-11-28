@@ -1,8 +1,9 @@
 /**
  * Exporta el tour de una villa al formato que siembra la app (apps/api/src/seed/tours.ts):
  * app/tour.json con escenas y hotspots, app/plano.svg, miniaturas y previews de la variante calido-dia.
+ * Con otra variante escribe en app-<variante>/.
  *
- *   pnpm exec tsx tools/tour-360/exportar_app.mts storage/demo/tour-villa-6-360   (desde la raíz del repo)
+ *   pnpm exec tsx tools/tour-360/exportar_app.mts storage/demo/tour-villa-6-360 [variante]   (desde la raíz del repo)
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -17,7 +18,6 @@ interface Conexion { a: string; b: string; punto?: Punto; alto?: number; via?: R
 interface Tour { nombre: string; alturaCamara: number; lote: Rect; piscina: Rect; deck: Rect[]; locales: Local[]; pasos: Paso[]; conexiones: Conexion[] }
 interface Nodo { id: string; local: string; nombre: string; camara: Punto; mira: number[]; altura: number }
 
-const VARIANTE = "calido-dia";
 const FOV = (85 * Math.PI) / 180;
 const PX_POR_METRO = 40;
 const MARGEN = 0.6;
@@ -27,6 +27,8 @@ const MINIATURA = { width: 320, height: 180 };
 const sharp = createRequire(path.join(path.dirname(fileURLToPath(import.meta.url)), "../../packages/cubemap/package.json"))("sharp");
 if (!process.argv[2]) throw new Error("Falta la carpeta de la villa");
 const aqui = path.resolve(process.argv[2]);
+const VARIANTE = process.argv[3] ?? "calido-dia";
+const SALIDA = VARIANTE === "calido-dia" ? "app" : `app-${VARIANTE}`;
 const leerJson = async (ruta: string) => JSON.parse(await readFile(path.join(aqui, ruta), "utf8"));
 const tour: Tour = await leerJson("tour.json");
 const { tileSize, faceSizes } = await leerJson("tiles/tiles.json");
@@ -95,15 +97,15 @@ async function imagenes(nodo: Nodo, yaw: number) {
   const left = Math.min(Math.max(centro - recorteAncho / 2, 0), width - recorteAncho);
   const slug = slugDe(nodo.id);
   await Promise.all([
-    origen.clone().resize(PREVIEW).jpeg({ quality: 80 }).toFile(path.join(aqui, "app", "previews", `${slug}.jpg`)),
-    origen.clone().extract({ left: Math.round(left), top: Math.round((height - recorteAlto) / 2), width: recorteAncho, height: recorteAlto }).resize(MINIATURA).jpeg({ quality: 80 }).toFile(path.join(aqui, "app", "thumbs", `${slug}.jpg`)),
+    origen.clone().resize(PREVIEW).jpeg({ quality: 80 }).toFile(path.join(aqui, SALIDA, "previews", `${slug}.jpg`)),
+    origen.clone().extract({ left: Math.round(left), top: Math.round((height - recorteAlto) / 2), width: recorteAncho, height: recorteAlto }).resize(MINIATURA).jpeg({ quality: 80 }).toFile(path.join(aqui, SALIDA, "thumbs", `${slug}.jpg`)),
   ]);
 }
 
 const nodos = nodosDe();
 const porId = new Map(nodos.map((n) => [n.id, n]));
 const marco = encuadre(nodos);
-await Promise.all(["previews", "thumbs"].map((carpeta) => mkdir(path.join(aqui, "app", carpeta), { recursive: true })));
+await Promise.all(["previews", "thumbs"].map((carpeta) => mkdir(path.join(aqui, SALIDA, carpeta), { recursive: true })));
 const escenas = [];
 for (const nodo of nodos) {
   const vista = direccion(nodo.camara, nodo.mira, nodo.altura, nodo.mira[2] ?? nodo.altura);
@@ -113,8 +115,8 @@ for (const nodo of nodos) {
     slug,
     name: nodo.nombre,
     panorama: `panos/${VARIANTE}/${nodo.id}.jpg`,
-    preview: `app/previews/${slug}.jpg`,
-    thumbnail: `app/thumbs/${slug}.jpg`,
+    preview: `${SALIDA}/previews/${slug}.jpg`,
+    thumbnail: `${SALIDA}/thumbs/${slug}.jpg`,
     tiles: { path: `tiles/${VARIANTE}/${nodo.id}`, tileSize, faceSizes },
     initialView: { ...vista, fov: redondear(FOV) },
     floorPlanPoint: { x: redondear((nodo.camara[0] - marco.x0) / marco.ancho), y: redondear((nodo.camara[1] - marco.z0) / marco.alto) },
@@ -122,7 +124,7 @@ for (const nodo of nodos) {
   });
 }
 const svg = planoSvg(nodos, marco);
-await writeFile(path.join(aqui, "app", "plano.svg"), svg);
-const floorPlan = { name: `${tour.nombre} · Planta baja`, image: "app/plano.svg", width: Math.round(marco.ancho * PX_POR_METRO), height: Math.round(marco.alto * PX_POR_METRO) };
-await writeFile(path.join(aqui, "app", "tour.json"), JSON.stringify({ floorPlan, scenes: escenas }, null, 2));
-console.log(`${tour.nombre}: ${escenas.length} escenas, ${escenas.reduce((n, e) => n + e.hotspots.length, 0)} hotspots`);
+await writeFile(path.join(aqui, SALIDA, "plano.svg"), svg);
+const floorPlan = { name: `${tour.nombre} · Planta baja`, image: `${SALIDA}/plano.svg`, width: Math.round(marco.ancho * PX_POR_METRO), height: Math.round(marco.alto * PX_POR_METRO) };
+await writeFile(path.join(aqui, SALIDA, "tour.json"), JSON.stringify({ floorPlan, scenes: escenas }, null, 2));
+console.log(`${tour.nombre} (${VARIANTE}): ${escenas.length} escenas, ${escenas.reduce((n, e) => n + e.hotspots.length, 0)} hotspots`);
