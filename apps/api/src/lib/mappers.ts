@@ -157,7 +157,7 @@ export function galleryToContract(config: Config, g: Row<"galleryItems">): Galle
 }
 
 export function poiToContract(p: Row<"pointsOfInterest">): PointOfInterest {
-  return { id: p.id, name: p.name, category: p.category, lat: p.lat, lng: p.lng, distanceText: p.distanceText, translations: p.translations };
+  return { id: p.id, name: p.name, category: p.category, lat: p.lat, lng: p.lng, distanceText: p.distanceText, description: p.description, translations: p.translations };
 }
 
 export function constructionUpdateToContract(config: Config, c: Row<"constructionUpdates">): ConstructionUpdate {

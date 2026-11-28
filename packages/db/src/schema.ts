@@ -421,6 +421,7 @@ export const pointsOfInterest = pgTable(
     lng: doublePrecision("lng").notNull(),
     translations: translations(),
     distanceText: text("distance_text"),
+    description: text("description").notNull().default(""),
     createdAt: createdAt(),
   },
   (t) => [index("poi_org_idx").on(t.organizationId), index("poi_dev_idx").on(t.developmentId)],

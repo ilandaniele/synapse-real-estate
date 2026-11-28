@@ -40,6 +40,7 @@ test.describe("Flujo E — contenidos, miembros y cuenta en el admin", () => {
     await poi.getByTestId("poi-field-name").fill("Club de pádel");
     await poi.getByTestId("poi-field-lat").fill("200");
     await poi.getByTestId("poi-field-lng").fill("-4.88");
+    await poi.getByTestId("poi-field-description").fill("Pistas cubiertas");
     await poi.getByTestId("poi-save").click();
     await expect(poi.getByTestId("poi-field-lat")).toHaveAttribute("aria-invalid", "true");
     await poi.getByTestId("poi-field-lat").fill("36.51");

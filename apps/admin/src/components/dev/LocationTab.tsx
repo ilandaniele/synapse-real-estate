@@ -9,12 +9,13 @@ import { useCan } from "@/lib/session";
 import { POI_CATEGORY_LABELS } from "@/lib/format";
 import { apiFieldErrors, parseNumber, zodFieldErrors, type FieldErrors } from "@/lib/forms";
 import { ConfirmDelete } from "../content";
-import { Button, ErrorBanner, Modal, QueryBoundary, SelectField, TableShell, TD, TextField, TH } from "../ui";
+import { Button, ErrorBanner, Modal, QueryBoundary, SelectField, TableShell, TD, TextAreaField, TextField, TH } from "../ui";
 import { EnglishFields, useEnglishText } from "../EnglishFields";
 
 const ENGLISH_FIELDS = [
   { name: "name", label: "Nombre" },
   { name: "distanceText", label: "Distancia" },
+  { name: "description", label: "Descripción" },
 ];
 
 type Category = PointOfInterest["category"];
@@ -94,6 +95,7 @@ function PoiDialog({ developmentId, target, onClose }: { developmentId: string; 
   const [lat, setLat] = useState(String(poi?.lat ?? ""));
   const [lng, setLng] = useState(String(poi?.lng ?? ""));
   const [distanceText, setDistanceText] = useState(poi?.distanceText ?? "");
+  const [description, setDescription] = useState(poi?.description ?? "");
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const english = useEnglishText(poi?.translations);
 
@@ -118,6 +120,7 @@ function PoiDialog({ developmentId, target, onClose }: { developmentId: string; 
       lat: parseNumber(lat),
       lng: parseNumber(lng),
       distanceText: distanceText.trim() || null,
+      description: description.trim(),
       translations: english.translations,
     });
     const errors: FieldErrors = parsed.success ? {} : zodFieldErrors(parsed.error);
@@ -148,6 +151,7 @@ function PoiDialog({ developmentId, target, onClose }: { developmentId: string; 
         <TextField label="Distancia" value={distanceText} error={errors.distanceText} hint="Opcional, p. ej. 5 min en coche" testId="poi-field-distance" onChange={(e) => setDistanceText(e.target.value)} />
         <TextField label="Latitud" inputMode="decimal" value={lat} error={errors.lat} hint="Entre -90 y 90" testId="poi-field-lat" onChange={(e) => setLat(e.target.value)} />
         <TextField label="Longitud" inputMode="decimal" value={lng} error={errors.lng} hint="Entre -180 y 180" testId="poi-field-lng" onChange={(e) => setLng(e.target.value)} />
+        <TextAreaField label="Descripción" className="md:col-span-2" value={description} error={errors.description} hint="Opcional" testId="poi-field-description" onChange={(e) => setDescription(e.target.value)} />
         <EnglishFields fields={ENGLISH_FIELDS} {...english} errors={errors} testId="poi-field-en" />
         <div className="flex flex-col gap-2 md:col-span-2">
           <ErrorBanner error={save.error} testId="poi-form-error" />

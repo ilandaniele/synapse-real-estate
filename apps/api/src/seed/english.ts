@@ -19,6 +19,8 @@ const ENGLISH: Record<string, string> = {
   Exterior: "Outside",
   "Movimiento de suelos": "Earthworks",
   "Piscina comunitaria": "Shared pool",
+  "Playa de arena fina con chiringuitos y bandera azul.": "Fine-sand Blue Flag beach with beach bars.",
+  "Campo de 18 hoyos con escuela y casa club.": "18-hole course with a golf school and clubhouse.",
   "Piscina exterior con solárium y vistas al mar.": "Outdoor pool with a sun deck and sea views.",
   Gimnasio: "Gym",
   "Sala equipada abierta las 24 horas.": "Fully equipped room open around the clock.",

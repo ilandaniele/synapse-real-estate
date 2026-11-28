@@ -101,12 +101,13 @@ Specs (`tests/e2e`):
 | `flow-g-webhooks` | Owner creates a webhook to a local receiver from «Integraciones», the secret is shown once; a public lead arrives signed (HMAC checked in the test); the delivery log shows «Entregado»; the webhook is deleted |
 | `flow-k-construction-progress` | `/obra` from the menu shows the seeded timeline newest first with the 60 % bar, and in English the translated title and date; the admin «Avance de obra» tab rejects 120 %, creates an entry at 75 % that lists first, and deletes it |
 | `flow-l-amenities` | «Áreas» lists the four seeded amenities in order, translated in English; the admin «Amenities» tab rejects order -1, creates one that lists first, and deletes it |
+| `flow-m-poi-description` | «Ubicación» shows a point's description only once it is selected, also in English |
 | `csp` | Masterplan, tour and location pages log no Content Security Policy violations (catches the production CSP blocking the GLB decoder's WebAssembly) |
 | `kiosk` | Kiosk mode with Playwright's simulated clock: after 90 s idle the warning appears and 15 s later the showroom returns home with the search cleared; «Seguir navegando» cancels it; the mode persists across pages and `?kiosk=0` turns it off; no reset outside kiosk mode; the manifest opens fullscreen in kiosk mode |
 | `i18n` | Switch to English: `lang`, menu, heading, unit count, status filter and page title change, the choice survives a reload, and switching back restores Spanish; with no cookie an `en-US` browser gets English; in English the tour rooms, hotspot and unit description show the seeded translations while the untranslated unit name stays in Spanish |
 | `a11y-touch-visual` | Tab through the main menu with visible focus; select a villa with the keyboard; accessibility-tree snapshots (what a screen reader is given) of the main menu, Villa 3's card and the contact form with its errors; mobile menu, tap a villa, swipe the panorama and tap a hotspot; a two-finger pinch zooms the masterplan in (the gap between the V1 and V7 labels grows); 15 visual baselines (5 pages × 3 projects, 3D canvas masked) |
 
-**Last full run (2026-11-28, after amenities): 63 passed, 0 failed, 2 skipped (`flow-f-invitations`,
+**Last full run (2026-11-28, after POI descriptions): 64 passed, 0 failed, 2 skipped (`flow-f-invitations`,
 run without `E2E_SMTP_URL`), 2.3 min**, on PGlite, with `E2E_SHOWROOM_PORT=3002`.
 
 Previous full run (2026-11-18, after the pinch and screen-reader tests): 53 passed, 0 failed, 0 skipped,

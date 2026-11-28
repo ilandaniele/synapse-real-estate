@@ -109,12 +109,12 @@ const VILLAS: VillaSeed[] = [
 ];
 
 const POIS = [
-  { name: "Playa del Faro", category: "BEACH", lat: 36.5062, lng: -4.8751, distanceText: "5 min en coche" },
+  { name: "Playa del Faro", category: "BEACH", lat: 36.5062, lng: -4.8751, distanceText: "5 min en coche", description: "Playa de arena fina con chiringuitos y bandera azul." },
   { name: "Colegio Internacional Mirador", category: "SCHOOL", lat: 36.5183, lng: -4.8917, distanceText: "10 min en coche" },
   { name: "Centro de Salud Costa Sol", category: "HEALTH", lat: 36.5139, lng: -4.8802, distanceText: "8 min en coche" },
   { name: "Centro Comercial Las Terrazas", category: "SHOPPING", lat: 36.5224, lng: -4.8689, distanceText: "12 min en coche" },
   { name: "Estación de autobuses Faro", category: "TRANSPORT", lat: 36.5156, lng: -4.8845, distanceText: "7 min en coche" },
-  { name: "Club de Golf Las Dunas", category: "GOLF", lat: 36.4983, lng: -4.8964, distanceText: "15 min en coche" },
+  { name: "Club de Golf Las Dunas", category: "GOLF", lat: 36.4983, lng: -4.8964, distanceText: "15 min en coche", description: "Campo de 18 hoyos con escuela y casa club." },
   { name: "Restaurante La Almadraba", category: "RESTAURANT", lat: 36.5078, lng: -4.8779, distanceText: "6 min andando" },
 ] as const;
 
@@ -295,7 +295,7 @@ async function main() {
       }
       await tx.insert(constructionUpdates).values(CONSTRUCTION.map((c) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...c, translations: inEnglish({ title: c.title, description: c.description }) })));
       await tx.insert(amenities).values(AMENITIES.map((a, i) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...a, sortOrder: i, translations: inEnglish({ name: a.name, description: a.description }) })));
-      await tx.insert(pointsOfInterest).values(POIS.map((p) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...p, translations: inEnglish({ name: p.name, distanceText: p.distanceText }) })));
+      await tx.insert(pointsOfInterest).values(POIS.map((p) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...p, translations: inEnglish({ name: p.name, distanceText: p.distanceText, description: "description" in p ? p.description : null }) })));
 
       // Smaller development for the second organization (tenant isolation demo).
       const otherUnits = await tx

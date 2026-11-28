@@ -31,7 +31,7 @@ const HotspotTranslations = translationsOf({ label: text(80), description: text(
 const SceneTranslations = translationsOf({ name: text(80) });
 const FloorPlanTranslations = translationsOf({ name: text(120) });
 const GalleryItemTranslations = translationsOf({ title: text(120) });
-const PointOfInterestTranslations = translationsOf({ name: text(120), distanceText: text(80) });
+const PointOfInterestTranslations = translationsOf({ name: text(120), distanceText: text(80), description: text(1000) });
 const ConstructionUpdateTranslations = translationsOf({ title: text(120), description: text(2000) });
 const AmenityTranslations = translationsOf({ name: text(120), description: text(2000) });
 const UnitTranslations = translationsOf({ name: text(120), description: text(4000), orientation: text(80) });
@@ -106,6 +106,7 @@ export const PointOfInterest = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
   distanceText: z.string().nullable(),
+  description: z.string().default(""),
   translations: PointOfInterestTranslations.default({}),
 });
 export type PointOfInterest = z.infer<typeof PointOfInterest>;
@@ -339,10 +340,12 @@ export const GalleryItemPatch = GalleryItemFields.partial();
 const PointOfInterestFields = PointOfInterest.omit({ id: true }).extend({
   name: z.string().min(1).max(120),
   distanceText: z.string().max(80).nullable(),
+  description: z.string().max(1000),
   translations: PointOfInterestTranslations.optional(),
 });
 export const PointOfInterestInput = PointOfInterestFields.extend({
   distanceText: z.string().max(80).nullable().default(null),
+  description: z.string().max(1000).default(""),
 });
 export type PointOfInterestInput = z.infer<typeof PointOfInterestInput>;
 export const PointOfInterestPatch = PointOfInterestFields.partial();

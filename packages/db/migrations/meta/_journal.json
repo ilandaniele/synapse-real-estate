@@ -99,6 +99,13 @@
       "when": 1795893687895,
       "tag": "0013_amenities",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1795894032131,
+      "tag": "0014_poi_description",
+      "breakpoints": true
     }
   ]
 }

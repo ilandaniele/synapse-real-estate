@@ -15,7 +15,7 @@ const manifest = {
   ],
   floorPlans: [{ name: "Planta baja", translations: {} }],
   gallery: [{ title: "Piscina", translations: { en: { title: "Pool" } } }],
-  pointsOfInterest: [{ name: "Playa", distanceText: "5 min a pie", translations: { en: { name: "Beach" } } }],
+  pointsOfInterest: [{ name: "Playa", distanceText: "5 min a pie", description: "Arena", translations: { en: { name: "Beach", description: "Sand" } } }],
   constructionUpdates: [{ title: "Estructura", description: "Hormigón", translations: { en: { title: "Structure" } } }],
   amenities: [{ name: "Gimnasio", description: "24 h", translations: { en: { name: "Gym" } } }],
 } as unknown as DevelopmentManifest;
@@ -28,7 +28,7 @@ describe("localizeManifest", () => {
     expect(en.scenes[0]).toMatchObject({ name: "Living room", hotspots: [{ label: "Kitchen" }] });
     expect(en.floorPlans[0]?.name).toBe("Planta baja");
     expect(en.gallery[0]?.title).toBe("Pool");
-    expect(en.pointsOfInterest[0]).toMatchObject({ name: "Beach", distanceText: "5 min a pie" });
+    expect(en.pointsOfInterest[0]).toMatchObject({ name: "Beach", distanceText: "5 min a pie", description: "Sand" });
     expect(en.constructionUpdates[0]).toMatchObject({ title: "Structure", description: "Hormigón" });
     expect(en.amenities[0]).toMatchObject({ name: "Gym", description: "24 h" });
   });

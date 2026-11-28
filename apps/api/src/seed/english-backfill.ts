@@ -31,7 +31,7 @@ const TRANSLATABLE: [string, TranslatableTable, string[]][] = [
   ["hotspots", sceneHotspots as unknown as TranslatableTable, ["label", "description"]],
   ["floor plans", floorPlans as unknown as TranslatableTable, ["name"]],
   ["gallery", galleryItems as unknown as TranslatableTable, ["title"]],
-  ["points of interest", pointsOfInterest as unknown as TranslatableTable, ["name", "distanceText"]],
+  ["points of interest", pointsOfInterest as unknown as TranslatableTable, ["name", "distanceText", "description"]],
   ["construction updates", constructionUpdates as unknown as TranslatableTable, ["title", "description"]],
   ["amenities", amenities as unknown as TranslatableTable, ["name", "description"]],
 ];

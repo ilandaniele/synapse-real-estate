@@ -65,7 +65,7 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 | Tarjetas de tipología | IG andre | Ficha de unidad | Agrupar por tipología («Tipo A», m², dormitorios). |
 | Filtros | C | Hechos (masterplan/unidades) | Agregar piso y tipo. |
 | Renders | C | Galería | — |
-| POI con descripción y distancias | C, IG winbuild | Categoría y distancia en texto | Campo `description`. Ruta dibujada en el mapa. |
+| POI con descripción y distancias | C, IG winbuild | **Hecho:** campo `description` (con inglés) editable en el admin; se ve al elegir el punto en «Ubicación» | Ruta dibujada en el mapa. |
 
 ## 5. Ingesta desde planos (pipeline)
 

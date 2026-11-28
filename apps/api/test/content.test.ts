@@ -71,8 +71,8 @@ describe("points of interest CRUD", () => {
     expect(created.statusCode).toBe(201);
     const poi = PointOfInterest.parse(created.json());
 
-    const patched = await send("PATCH", `${ADMIN}/points-of-interest/${poi.id}`, editor, { distanceText: null });
-    expect(patched.json()).toMatchObject({ name: "Colegio", category: "SCHOOL", distanceText: null });
+    const patched = await send("PATCH", `${ADMIN}/points-of-interest/${poi.id}`, editor, { distanceText: null, description: "Bilingüe" });
+    expect(patched.json()).toMatchObject({ name: "Colegio", category: "SCHOOL", distanceText: null, description: "Bilingüe" });
 
     expect((await send("DELETE", `${ADMIN}/points-of-interest/${poi.id}`, editor)).statusCode).toBe(204);
     expect((await send("DELETE", `${ADMIN}/points-of-interest/${poi.id}`, editor)).statusCode).toBe(404);

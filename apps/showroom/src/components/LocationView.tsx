@@ -180,6 +180,11 @@ export function LocationView({ development, pois }: { development: Development; 
                   <span>
                     <span className="block font-medium">{poi.name}</span>
                     <span className="text-xs text-slate-600">{t.poi[poi.category]}</span>
+                    {selected === poi.id && poi.description ? (
+                      <span className="mt-1 block text-sm text-slate-700" data-testid="poi-description">
+                        {poi.description}
+                      </span>
+                    ) : null}
                   </span>
                   {poi.distanceText ? <span className="shrink-0 text-sm text-slate-700">{poi.distanceText}</span> : null}
                 </button>
