@@ -125,6 +125,8 @@ export const es = {
     data: "Datos",
     osmContributors: "colaboradores de OpenStreetMap",
     osmLicenseNote: " (OpenStreetMap contributors)",
+    straightLine: (distance: string) => `A ${distance} en línea recta`,
+    directions: "Cómo llegar",
   },
   units: {
     title: "Unidades",

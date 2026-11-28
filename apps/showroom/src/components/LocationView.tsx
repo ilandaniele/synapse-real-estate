@@ -4,8 +4,11 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Map as MapLibreMap, Marker, Popup } from "maplibre-gl";
 import type { Development, PointOfInterest } from "@synapse/contracts";
+import { directionsUrl, straightLineKm } from "@synapse/domain";
 import { EmptyState, ErrorState, Spinner } from "@synapse/ui";
 import { useI18n } from "@/i18n/I18nProvider";
+import { formatKm } from "@/lib/format";
+import { clearRoute, showRoute } from "@/lib/map-route";
 
 const STYLE_URL = "https://tiles.openfreemap.org/styles/liberty";
 const WORKER_URL = "/vendor/maplibre-gl-worker.mjs";
@@ -39,7 +42,8 @@ export function LocationView({ development, pois }: { development: Development; 
   const [attempt, setAttempt] = useState(0);
   const [category, setCategory] = useState<Category | "ALL">("ALL");
   const [selected, setSelected] = useState<string | null>(null);
-  const { t } = useI18n();
+  const [routedPoi, setRoutedPoi] = useState<string | null>(null);
+  const { locale, t } = useI18n();
 
   const indexed = useMemo(() => pois.map((poi, i) => ({ poi, i })), [pois]);
   const visible = useMemo(() => indexed.filter(({ poi }) => category === "ALL" || poi.category === category), [indexed, category]);
@@ -115,21 +119,26 @@ export function LocationView({ development, pois }: { development: Development; 
     }
   }, [status, visible, development.name, development.lat, development.lng]);
 
-  // Selecting a POI (list or marker) recentres the map and labels it.
+  // Selecting a POI (list or marker) draws the line from the development and labels it.
   useEffect(() => {
     const map = mapRef.current;
     const ml = mlRef.current;
     popupRef.current?.remove();
     popupRef.current = null;
-    if (status !== "ready" || !map || !ml || !selected) return;
+    if (status !== "ready" || !map || !ml) return;
     const poi = pois.find((p) => p.id === selected);
-    if (!poi) return;
-    map.easeTo({ center: [poi.lng, poi.lat], duration: 600 });
+    if (!poi) {
+      clearRoute(map);
+      setRoutedPoi(null);
+      return;
+    }
+    showRoute(map, development, poi);
+    setRoutedPoi(poi.id);
     popupRef.current = new ml.Popup({ closeButton: false, offset: 22 })
       .setLngLat([poi.lng, poi.lat])
       .setText(poi.distanceText ? `${poi.name} · ${poi.distanceText}` : poi.name)
       .addTo(map);
-  }, [selected, status, pois]);
+  }, [selected, status, pois, development]);
 
   useEffect(() => {
     if (selected && !visible.some(({ poi }) => poi.id === selected)) setSelected(null);
@@ -188,6 +197,20 @@ export function LocationView({ development, pois }: { development: Development; 
                   </span>
                   {poi.distanceText ? <span className="shrink-0 text-sm text-slate-700">{poi.distanceText}</span> : null}
                 </button>
+                {selected === poi.id ? (
+                  <p className="m-0 flex flex-wrap items-center justify-between gap-2 px-4 pt-2 text-sm text-slate-700" data-testid="poi-route">
+                    <span>{t.location.straightLine(formatKm(straightLineKm(development, poi), locale))}</span>
+                    <a
+                      href={directionsUrl(development, poi)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-11 items-center font-medium text-[#0b1220] underline"
+                      data-testid="poi-directions"
+                    >
+                      {t.location.directions}
+                    </a>
+                  </p>
+                ) : null}
               </li>
             ))}
           </ul>
@@ -195,7 +218,7 @@ export function LocationView({ development, pois }: { development: Development; 
       </section>
 
       <div className="relative order-1 h-[60dvh] min-h-80 overflow-hidden rounded-xl bg-slate-200 shadow-sm lg:order-2 lg:h-[75dvh]">
-        <div ref={containerRef} data-testid="map-container" data-status={status} aria-label={t.location.mapOf(development.name)} className="h-full w-full" />
+        <div ref={containerRef} data-testid="map-container" data-status={status} data-route={routedPoi ?? undefined} aria-label={t.location.mapOf(development.name)} className="h-full w-full" />
         {status === "loading" ? (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center text-slate-700">
             <Spinner label={t.location.loadingMap} />

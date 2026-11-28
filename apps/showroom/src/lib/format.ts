@@ -8,3 +8,7 @@ export function formatDay(day: string, locale: Locale): string {
 export function formatArea(m2: number, locale: Locale): string {
   return `${new Intl.NumberFormat(INTL_LOCALE[locale]).format(m2)} m²`;
 }
+
+export function formatKm(km: number, locale: Locale): string {
+  return `${new Intl.NumberFormat(INTL_LOCALE[locale], { maximumFractionDigits: 1 }).format(km)} km`;
+}

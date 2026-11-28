@@ -107,12 +107,15 @@ Specs (`tests/e2e`):
 | `flow-p-typologies` | `/unidades` shows one card per typology (m² range, bedrooms, «X de Y disponibles», «Desde» price). Picking «Villa 4D» presses the card and filters the grid to that typology; picking it again clears the filter |
 | `flow-q-bulk-units` | Admin «Edición masiva»: an invalid price (`1.234`) is flagged, two prices are saved in one request («Guardar 2 cambios») and show in the units table, then restored |
 | `flow-r-day-night` | Masterplan «Hora del día»: the slider moves to 21:00 (`data-night=true`), then ArrowLeft twice brings it to 19:00 (day again) |
+| `flow-s-poi-route` | «Ubicación»: picking «Playa del Faro» shows «A N km en línea recta» and an OpenStreetMap «Cómo llegar» link (English too); when the map loads, `data-route` marks the drawn line |
 | `csp` | Masterplan, tour and location pages log no Content Security Policy violations (catches the production CSP blocking the GLB decoder's WebAssembly) |
 | `kiosk` | Kiosk mode with Playwright's simulated clock: after 90 s idle the warning appears and 15 s later the showroom returns home with the search cleared; «Seguir navegando» cancels it; the mode persists across pages and `?kiosk=0` turns it off; no reset outside kiosk mode; the manifest opens fullscreen in kiosk mode |
 | `i18n` | Switch to English: `lang`, menu, heading, unit count, status filter and page title change, the choice survives a reload, and switching back restores Spanish; with no cookie an `en-US` browser gets English; in English the tour rooms, hotspot and unit description show the seeded translations while the untranslated unit name stays in Spanish |
 | `a11y-touch-visual` | Tab through the main menu with visible focus; select a villa with the keyboard; accessibility-tree snapshots (what a screen reader is given) of the main menu, Villa 3's card and the contact form with its errors; mobile menu, tap a villa, swipe the panorama and tap a hotspot; a two-finger pinch zooms the masterplan in (the gap between the V1 and V7 labels grows); 15 visual baselines (5 pages × 3 projects, 3D canvas masked) |
 
-**Last full run (2026-11-28, after the day/night slider): 70 passed, 0 failed, 2 skipped (2.5 min); `pnpm test` exit 0 (API 237 passed, 6 skipped; 3d-engine 25; domain 38).**
+**Last full run (2026-11-28, after the POI route): 71 passed, 0 failed, 2 skipped (2.5 min); `pnpm test` exit 0 (API 237 passed, 6 skipped; domain 41).**
+
+Previous full run (2026-11-28, after the day/night slider): 70 passed, 0 failed, 2 skipped (2.5 min).
 
 Previous full run (2026-11-28, after bulk unit editing): 69 passed, 0 failed, 2 skipped (2.4 min).
 

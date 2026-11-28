@@ -127,6 +127,8 @@ export const en: Messages = {
     data: "Data",
     osmContributors: "OpenStreetMap contributors",
     osmLicenseNote: "",
+    straightLine: (distance) => `${distance} as the crow flies`,
+    directions: "Get directions",
   },
   units: {
     title: "Units",

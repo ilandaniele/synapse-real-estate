@@ -65,7 +65,7 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 | Tarjetas de tipología | IG andre | **Hecho:** tarjetas en `/unidades` por tipología (rango de m² y dormitorios, disponibles, «Desde» precio) que filtran la grilla | Imagen o plano por tipología, si se pide. |
 | Filtros | C | Hechos (masterplan/unidades); piso hecho en `/unidades` | Agregar tipo. |
 | Renders | C | Galería | — |
-| POI con descripción y distancias | C, IG winbuild | **Hecho:** campo `description` (con inglés) editable en el admin; se ve al elegir el punto en «Ubicación» | Ruta dibujada en el mapa. |
+| POI con descripción y distancias | C, IG winbuild | **Hecho:** campo `description` (con inglés) editable en el admin; se ve al elegir el punto en «Ubicación». Al elegirlo, el mapa dibuja una línea desde el desarrollo, muestra la distancia en línea recta y un enlace «Cómo llegar» (OpenStreetMap) | Ruta por calles (necesita un servicio de rutas), si se pide. |
 
 ## 5. Ingesta desde planos (pipeline)
 

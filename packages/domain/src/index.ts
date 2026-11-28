@@ -5,6 +5,7 @@ export * from "./payments";
 export * from "./buildings";
 export * from "./typologies";
 export * from "./coordinates";
+export * from "./geo";
 export * from "./tour";
 export * from "./mesh-mapping";
 export * from "./files";
