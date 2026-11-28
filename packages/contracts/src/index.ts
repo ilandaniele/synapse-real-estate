@@ -303,6 +303,16 @@ export const UnitInput = Unit.omit({ id: true, developmentId: true, updatedAt: t
 export type UnitInput = z.infer<typeof UnitInput>;
 export const UnitPatch = UnitInput.partial();
 export const AvailabilityInput = z.object({ status: UnitStatus, reason: z.string().max(300).optional() });
+export const UnitBulkRow = z.object({ id: Uuid, status: UnitStatus.optional(), price: Decimal.optional(), priceVisible: z.boolean().optional() });
+export type UnitBulkRow = z.infer<typeof UnitBulkRow>;
+export const UnitBulkPatch = z.object({
+  units: z
+    .array(UnitBulkRow)
+    .min(1)
+    .max(200)
+    .refine((rows) => new Set(rows.map((r) => r.id)).size === rows.length, "Each unit may appear only once"),
+});
+export type UnitBulkPatch = z.infer<typeof UnitBulkPatch>;
 
 export const DevelopmentInput = Development.pick({
   name: true,

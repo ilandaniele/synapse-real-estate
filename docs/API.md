@@ -40,6 +40,7 @@ Errors always use the `ApiError` shape `{error: {code, message, details?}}`. Bod
 | POST | /admin/developments/:id/publications/:version/restore | development:publish | **201** new Publication with `restoredFromVersion`; keeps current unit status and price, drops units that no longer exist or are UNLISTED; audit `development.restore` |
 | GET/POST | /admin/developments/:id/units | read / unit:write | |
 | GET/PATCH/DELETE | /admin/units/:id | read / unit:write | status changes validated with `canTransition` (409 `INVALID_TRANSITION`) + history row |
+| PATCH | /admin/developments/:id/units | unit:write | bulk edit of `status` / `price` / `priceVisible` for up to 200 units; all or nothing (404 if a unit is not in the development, 409 `INVALID_TRANSITION` names the units); one history row per status change and one `unit.bulk_update` audit event |
 | PATCH | /admin/units/:id/availability | unit:availability | SALES allowed; writes `unit_availability_history` |
 | GET/POST | /admin/developments/:id/scenes | read / scene:write | |
 | GET/PATCH/DELETE | /admin/scenes/:id | read / scene:write | |

@@ -11,6 +11,7 @@ import { useCan } from "@/lib/session";
 import { apiFieldErrors, parseNumber, zodFieldErrors, type FieldErrors } from "@/lib/forms";
 import { ConfirmDelete } from "../content";
 import { EnglishFields, useEnglishText } from "../EnglishFields";
+import { UnitsBulkEditor } from "./UnitsBulkEditor";
 import { Button, ErrorBanner, Modal, QueryBoundary, SelectField, TableShell, TD, TextAreaField, TextField, TH } from "../ui";
 
 type EditTarget = { mode: "create" } | { mode: "edit"; unit: Unit };
@@ -26,6 +27,7 @@ export function UnitsTab({ developmentId, currency }: { developmentId: string; c
   const canWrite = useCan("unit:write");
   const canAvailability = useCan("unit:availability");
   const [target, setTarget] = useState<EditTarget | null>(null);
+  const [bulk, setBulk] = useState(false);
 
   const createButton = canWrite ? (
     <Button variant="primary" onClick={() => setTarget({ mode: "create" })} data-testid="unit-create-open">
@@ -37,7 +39,14 @@ export function UnitsTab({ developmentId, currency }: { developmentId: string; c
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm text-gray-600">Estado comercial, precios y mallas del masterplan de cada unidad.</p>
-        {createButton}
+        <div className="flex flex-wrap gap-2">
+          {canWrite && !bulk && (units.data?.length ?? 0) > 0 ? (
+            <Button onClick={() => setBulk(true)} data-testid="units-bulk-open">
+              Edición masiva
+            </Button>
+          ) : null}
+          {createButton}
+        </div>
       </div>
       <QueryBoundary
         query={units}
@@ -46,7 +55,9 @@ export function UnitsTab({ developmentId, currency }: { developmentId: string; c
         emptyDescription={canWrite ? "Crea la primera unidad para poder publicarla." : undefined}
         emptyAction={createButton}
       >
-        {(items) => (
+        {(items) => bulk ? (
+          <UnitsBulkEditor developmentId={developmentId} units={items} onDone={() => setBulk(false)} />
+        ) : (
           <TableShell caption="Unidades" testId="units-table">
             <thead>
               <tr>

@@ -1,6 +1,6 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import { AvailabilityInput, UnitInput, UnitPatch } from "@synapse/contracts";
+import { AvailabilityInput, UnitBulkPatch, UnitInput, UnitPatch } from "@synapse/contracts";
 import { unitAvailabilityHistory, unitMeshMappings, unitTypes, units, type Db } from "@synapse/db";
 import { canTransition } from "@synapse/domain";
 import { audit, changedKeys, type Executor } from "../../lib/audit";
@@ -43,6 +43,41 @@ export default async function unitRoutes(app: FastifyInstance) {
     const { id } = IdParams.parse(request.params);
     await findDevelopment(app, organizationId, id);
     return loadUnits(app.db, organizationId, eq(units.developmentId, id));
+  });
+
+  app.patch("/developments/:id/units", { preHandler: app.requireAuth("unit:write") }, async (request) => {
+    const actor = session(request);
+    const { id: developmentId } = IdParams.parse(request.params);
+    const { units: rows } = UnitBulkPatch.parse(request.body);
+    await findDevelopment(app, actor.organizationId, developmentId);
+    const ids = rows.map((r) => r.id);
+    const current = await loadUnits(app.db, actor.organizationId, and(eq(units.developmentId, developmentId), inArray(units.id, ids)));
+    if (current.length !== ids.length) throw notFound("Unit");
+    const byId = new Map(current.map((u) => [u.id, u]));
+    const blocked = rows.filter((r) => r.status && !canTransition(byId.get(r.id)!.status, r.status));
+    if (blocked.length > 0) {
+      throw conflict(`Invalid status change for ${blocked.map((r) => byId.get(r.id)!.code).join(", ")}`, "INVALID_TRANSITION");
+    }
+    const statusChanges = rows.filter((r) => r.status && r.status !== byId.get(r.id)!.status);
+    await app.db.transaction(async (tx) => {
+      for (const { id, ...set } of rows) {
+        if (Object.keys(set).length > 0) await tx.update(units).set(set).where(and(eq(units.id, id), eq(units.organizationId, actor.organizationId)));
+      }
+      if (statusChanges.length > 0) {
+        await tx.insert(unitAvailabilityHistory).values(
+          statusChanges.map((r) => ({
+            organizationId: actor.organizationId,
+            unitId: r.id,
+            fromStatus: byId.get(r.id)!.status,
+            toStatus: r.status!,
+            reason: "Updated via bulk edit",
+            changedBy: actor.userId,
+          })),
+        );
+      }
+      await audit(tx, actor, "unit.bulk_update", "development", developmentId, { units: rows.map((r) => byId.get(r.id)!.code) });
+    });
+    return loadUnits(app.db, actor.organizationId, eq(units.developmentId, developmentId));
   });
 
   app.get("/units/:id", { preHandler: app.requireAuth("development:read") }, async (request) => {
