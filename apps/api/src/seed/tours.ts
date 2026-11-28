@@ -74,10 +74,13 @@ export interface TourSeed {
   scenes: SceneSeed[];
 }
 
-/** Tours rendered in Blender (tools/tour-360), under the unversioned storage/demo. Scene slugs are unique per development, hence the unit prefix. */
+/**
+ * Tours rendered in Blender (tools/tour-360), under the unversioned storage/demo, shared by the villas of the same typology
+ * (V6 is the 4D model, V2 the 3D one; the 5D villas have none). Scene slugs are unique per development, hence the unit prefix.
+ */
 const BLENDER_TOURS = [
-  { unitCode: "V6", folder: "tour-villa-6-360" },
-  { unitCode: "V2", folder: "tour-villa-2-360" },
+  ...["V6", "V3", "V4", "V5"].map((unitCode) => ({ unitCode, folder: "tour-villa-6-360" })),
+  ...["V2", "V1"].map((unitCode) => ({ unitCode, folder: "tour-villa-2-360" })),
 ];
 
 export function blenderTour(demoDir: string, unitCode: string, folder: string): TourSeed | null {
@@ -88,7 +91,7 @@ export function blenderTour(demoDir: string, unitCode: string, folder: string): 
   const slug = (sceneSlug: string) => `${unitCode.toLowerCase()}-${sceneSlug}`;
   return {
     unitCode,
-    floorPlan: { ...tour.floorPlan, imagePath: media(tour.floorPlan.image) },
+    floorPlan: { ...tour.floorPlan, name: `Villa ${unitCode.slice(1)} · Planta baja`, imagePath: media(tour.floorPlan.image) },
     scenes: tour.scenes.map((s) => ({
       slug: slug(s.slug),
       name: s.name,
