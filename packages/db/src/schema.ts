@@ -464,6 +464,25 @@ export const amenities = pgTable(
   (t) => [index("amenities_org_idx").on(t.organizationId), index("amenities_dev_order_idx").on(t.developmentId, t.sortOrder)],
 );
 
+export const paymentPlans = pgTable(
+  "payment_plans",
+  {
+    id: id(),
+    organizationId: orgId(),
+    developmentId: uuid("development_id")
+      .notNull()
+      .references(() => developments.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    description: text("description").notNull().default(""),
+    downPaymentPercent: integer("down_payment_percent").notNull(),
+    installments: integer("installments").notNull().default(0),
+    sortOrder: integer("sort_order").notNull().default(0),
+    translations: translations(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("payment_plans_org_idx").on(t.organizationId), index("payment_plans_dev_order_idx").on(t.developmentId, t.sortOrder)],
+);
+
 export const leads = pgTable(
   "leads",
   {

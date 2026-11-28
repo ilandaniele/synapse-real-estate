@@ -9,6 +9,7 @@ import {
   floorPlans,
   galleryItems,
   organizationMemberships,
+  paymentPlans,
   pointsOfInterest,
   publications,
   sceneHotspots,
@@ -34,6 +35,7 @@ const TRANSLATABLE: [string, TranslatableTable, string[]][] = [
   ["points of interest", pointsOfInterest as unknown as TranslatableTable, ["name", "distanceText", "description"]],
   ["construction updates", constructionUpdates as unknown as TranslatableTable, ["title", "description"]],
   ["amenities", amenities as unknown as TranslatableTable, ["name", "description"]],
+  ["payment plans", paymentPlans as unknown as TranslatableTable, ["name", "description"]],
 ];
 
 class DryRun extends Error {}

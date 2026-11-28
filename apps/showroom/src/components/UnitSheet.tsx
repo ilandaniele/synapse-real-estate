@@ -13,6 +13,7 @@ import { trackVisit } from "@/lib/analytics";
 import { useReservationSettings } from "@/lib/reservations";
 import { useShowroomStore } from "@/lib/store";
 import { FavoriteToggle } from "./FavoriteToggle";
+import { PaymentPlans } from "./PaymentPlans";
 import { LeadForm } from "./LeadForm";
 import { ManifestGate } from "./ManifestGate";
 import { BTN_PRIMARY } from "./UnitCard";
@@ -124,6 +125,8 @@ function UnitSheet({ manifest, slug }: { manifest: DevelopmentManifest; slug: st
               {t.sheet.onMasterplan}
             </Link>
           </div>
+
+          {unit.price ? <PaymentPlans plans={manifest.paymentPlans} price={unit.price} currency={unit.currency} /> : null}
 
           {thumbs.length > 0 ? (
             <section className="mt-10" aria-labelledby="sheet-gallery">

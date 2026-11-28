@@ -34,6 +34,7 @@ const GalleryItemTranslations = translationsOf({ title: text(120) });
 const PointOfInterestTranslations = translationsOf({ name: text(120), distanceText: text(80), description: text(1000) });
 const ConstructionUpdateTranslations = translationsOf({ title: text(120), description: text(2000) });
 const AmenityTranslations = translationsOf({ name: text(120), description: text(2000) });
+const PaymentPlanTranslations = translationsOf({ name: text(120), description: text(1000) });
 const UnitTranslations = translationsOf({ name: text(120), description: text(4000), orientation: text(80) });
 const DevelopmentTranslations = translationsOf({ tagline: text(200), description: text(4000) });
 
@@ -136,6 +137,18 @@ export const Amenity = z.object({
 });
 export type Amenity = z.infer<typeof Amenity>;
 
+/** A way to pay for any unit of the development: a down payment and optional monthly installments. */
+export const PaymentPlan = z.object({
+  id: Uuid,
+  name: z.string(),
+  description: z.string(),
+  downPaymentPercent: z.number().int(),
+  installments: z.number().int(),
+  sortOrder: z.number().int(),
+  translations: PaymentPlanTranslations.default({}),
+});
+export type PaymentPlan = z.infer<typeof PaymentPlan>;
+
 export const Unit = z.object({
   id: Uuid,
   developmentId: Uuid,
@@ -197,6 +210,7 @@ export const DevelopmentManifest = z.object({
   pointsOfInterest: z.array(PointOfInterest),
   constructionUpdates: z.array(ConstructionUpdate).default([]),
   amenities: z.array(Amenity).default([]),
+  paymentPlans: z.array(PaymentPlan).default([]),
 });
 export type DevelopmentManifest = z.infer<typeof DevelopmentManifest>;
 
@@ -372,6 +386,18 @@ export const AmenityInput = AmenityFields.extend({ description: z.string().max(2
 export type AmenityInput = z.infer<typeof AmenityInput>;
 export const AmenityPatch = AmenityFields.partial();
 
+const PaymentPlanFields = z.object({
+  name: z.string().trim().min(1).max(120),
+  description: z.string().max(1000),
+  downPaymentPercent: z.number().int().min(0).max(100),
+  installments: z.number().int().min(0).max(360),
+  sortOrder: SortOrder,
+  translations: PaymentPlanTranslations.optional(),
+});
+export const PaymentPlanInput = PaymentPlanFields.extend({ description: z.string().max(1000).default(""), installments: z.number().int().min(0).max(360).default(0), sortOrder: SortOrder.default(0) });
+export type PaymentPlanInput = z.infer<typeof PaymentPlanInput>;
+export const PaymentPlanPatch = PaymentPlanFields.partial();
+
 export const NewPassword = z.string().min(12).max(200);
 export const PasswordChangeInput = z.object({ currentPassword: z.string().min(1).max(200), newPassword: NewPassword });
 export type PasswordChangeInput = z.infer<typeof PasswordChangeInput>;
@@ -472,7 +498,7 @@ export const Publication = z.object({
 });
 export type Publication = z.infer<typeof Publication>;
 
-export const PublicationDiffSection = z.enum(["development", "units", "scenes", "floorPlans", "gallery", "pointsOfInterest", "constructionUpdates", "amenities"]);
+export const PublicationDiffSection = z.enum(["development", "units", "scenes", "floorPlans", "gallery", "pointsOfInterest", "constructionUpdates", "amenities", "paymentPlans"]);
 export type PublicationDiffSection = z.infer<typeof PublicationDiffSection>;
 
 export const FieldChange = z.object({ field: z.string(), before: z.unknown(), after: z.unknown() });

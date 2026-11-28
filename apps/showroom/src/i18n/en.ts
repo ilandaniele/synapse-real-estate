@@ -157,6 +157,10 @@ export const en: Messages = {
     requestInfo: (name) => `Request information about ${name}`,
     requestInfoText: "We will send you availability, floor plans and terms.",
     updatedAt: "Last updated:",
+    paymentPlans: "Payment plans",
+    downPayment: (percent: number, amount: string) => `${percent}% down payment: ${amount}`,
+    installments: (count: number, amount: string) => `${count} installments of ${amount}`,
+    balanceOnHandover: (amount: string) => `Balance on handover: ${amount}`,
   },
   masterplan: {
     loadingViewer: "Loading 3D viewer",

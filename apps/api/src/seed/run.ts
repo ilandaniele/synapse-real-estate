@@ -5,6 +5,7 @@ import { inArray } from "drizzle-orm";
 import { z } from "zod";
 import {
   amenities,
+  paymentPlans,
   constructionUpdates,
   createDb,
   developments,
@@ -131,6 +132,11 @@ const AMENITIES = [
   { name: "Gimnasio", description: "Sala equipada abierta las 24 horas." },
   { name: "Club social", description: "Salón con cocina para reuniones y eventos." },
   { name: "Seguridad 24 h", description: "Acceso controlado y vigilancia permanente." },
+] as const;
+
+const PAYMENT_PLANS = [
+  { name: "Financiación en obra", description: "Anticipo a la firma y cuotas mensuales durante la obra.", downPaymentPercent: 30, installments: 24 },
+  { name: "Anticipo y saldo a la entrega", description: "Anticipo a la firma y el resto al recibir las llaves.", downPaymentPercent: 40, installments: 0 },
 ] as const;
 
 const humanise = (file: string) => {
@@ -295,6 +301,7 @@ async function main() {
       }
       await tx.insert(constructionUpdates).values(CONSTRUCTION.map((c) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...c, translations: inEnglish({ title: c.title, description: c.description }) })));
       await tx.insert(amenities).values(AMENITIES.map((a, i) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...a, sortOrder: i, translations: inEnglish({ name: a.name, description: a.description }) })));
+      await tx.insert(paymentPlans).values(PAYMENT_PLANS.map((p, i) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...p, sortOrder: i, translations: inEnglish({ name: p.name, description: p.description }) })));
       await tx.insert(pointsOfInterest).values(POIS.map((p) => ({ organizationId: orgIdOf.demo, developmentId: dev!.id, ...p, translations: inEnglish({ name: p.name, distanceText: p.distanceText, description: "description" in p ? p.description : null }) })));
 
       // Smaller development for the second organization (tenant isolation demo).

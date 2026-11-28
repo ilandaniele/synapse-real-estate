@@ -155,6 +155,10 @@ export const es = {
     requestInfo: (name: string) => `Solicitar información sobre ${name}`,
     requestInfoText: "Te enviaremos disponibilidad, planos y condiciones.",
     updatedAt: "Última actualización:",
+    paymentPlans: "Formas de pago",
+    downPayment: (percent: number, amount: string) => `Anticipo ${percent} %: ${amount}`,
+    installments: (count: number, amount: string) => `${count} cuotas de ${amount}`,
+    balanceOnHandover: (amount: string) => `Saldo a la entrega: ${amount}`,
   },
   masterplan: {
     loadingViewer: "Cargando visor 3D",

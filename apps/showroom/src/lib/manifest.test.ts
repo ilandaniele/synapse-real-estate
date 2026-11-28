@@ -18,6 +18,7 @@ const manifest = {
   pointsOfInterest: [{ name: "Playa", distanceText: "5 min a pie", description: "Arena", translations: { en: { name: "Beach", description: "Sand" } } }],
   constructionUpdates: [{ title: "Estructura", description: "Hormigón", translations: { en: { title: "Structure" } } }],
   amenities: [{ name: "Gimnasio", description: "24 h", translations: { en: { name: "Gym" } } }],
+  paymentPlans: [{ name: "Financiación en obra", description: "Sin interés", translations: { en: { name: "Pay during construction" } } }],
 } as unknown as DevelopmentManifest;
 
 describe("localizeManifest", () => {
@@ -31,6 +32,7 @@ describe("localizeManifest", () => {
     expect(en.pointsOfInterest[0]).toMatchObject({ name: "Beach", distanceText: "5 min a pie", description: "Sand" });
     expect(en.constructionUpdates[0]).toMatchObject({ title: "Structure", description: "Hormigón" });
     expect(en.amenities[0]).toMatchObject({ name: "Gym", description: "24 h" });
+    expect(en.paymentPlans[0]).toMatchObject({ name: "Pay during construction", description: "Sin interés" });
   });
 
   it("keeps the Spanish base text for the default locale", () => {

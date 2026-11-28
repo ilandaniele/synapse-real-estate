@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray, type SQL } from "drizzle-orm";
-import type { Amenity, Asset, ConstructionUpdate, Development, FloorPlan, GalleryItem, Hotspot, Job, Lead, PointOfInterest, Reservation, Scene, Unit } from "@synapse/contracts";
+import type { Amenity, Asset, PaymentPlan, ConstructionUpdate, Development, FloorPlan, GalleryItem, Hotspot, Job, Lead, PointOfInterest, Reservation, Scene, Unit } from "@synapse/contracts";
 import {
   sceneHotspots,
   scenes,
@@ -180,6 +180,18 @@ export function amenityToContract(config: Config, a: Row<"amenities">): Amenity 
     imageUrl: a.imagePath ? mediaUrl(config, a.imagePath) : null,
     sortOrder: a.sortOrder,
     translations: a.translations,
+  };
+}
+
+export function paymentPlanToContract(p: Row<"paymentPlans">): PaymentPlan {
+  return {
+    id: p.id,
+    name: p.name,
+    description: p.description,
+    downPaymentPercent: p.downPaymentPercent,
+    installments: p.installments,
+    sortOrder: p.sortOrder,
+    translations: p.translations,
   };
 }
 
