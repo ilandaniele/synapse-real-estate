@@ -20,6 +20,16 @@ test.describe("Accesibilidad por teclado", () => {
     await expect(page).toHaveURL(/\/masterplan/);
   });
 
+  test("a 1024 px el encabezado entra en el ancho y el menú se abre con el botón", async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 768 });
+    await page.goto("/");
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+    await page.getByTestId("nav-toggle").click();
+    await page.getByTestId("nav-masterplan").click();
+    await expect(page).toHaveURL(/\/masterplan/);
+  });
+
   test("seleccionar una villa con teclado desde el listado", async ({ page }) => {
     await page.goto("/masterplan");
     await waitForMasterplan(page);

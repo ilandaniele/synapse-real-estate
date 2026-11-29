@@ -60,7 +60,7 @@ export function SiteHeader() {
 
         <button
           type="button"
-          className="inline-flex size-11 items-center justify-center rounded-md border border-white/20 md:hidden"
+          className="inline-flex size-11 items-center justify-center rounded-md border border-white/20 xl:hidden"
           aria-expanded={open}
           aria-controls="site-nav"
           aria-label={open ? t.header.closeMenu : t.header.openMenu}
@@ -75,8 +75,8 @@ export function SiteHeader() {
           aria-label={t.header.mainNav}
           className={
             open
-              ? "absolute inset-x-0 top-14 flex flex-col gap-1 border-b border-white/10 bg-[#0b1220] p-3 shadow-xl md:static md:flex-row md:border-0 md:bg-transparent md:p-0 md:shadow-none"
-              : "hidden md:flex md:items-center md:gap-1"
+              ? "absolute inset-x-0 top-14 flex flex-col gap-1 border-b border-white/10 bg-[#0b1220] p-3 shadow-xl xl:static xl:flex-row xl:border-0 xl:bg-transparent xl:p-0 xl:shadow-none"
+              : "hidden xl:flex xl:items-center xl:gap-1"
           }
         >
           {NAV.map((item) => {
