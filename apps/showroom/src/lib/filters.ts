@@ -10,6 +10,7 @@ export function toUnitFilter(f: FilterState): UnitFilter {
   if (isValidDecimalAmount(f.maxPrice.trim())) filter.maxPrice = f.maxPrice.trim();
   if (f.floor) filter.floor = f.floor;
   if (f.unitType) filter.unitType = f.unitType;
+  if (f.propertyType) filter.propertyType = f.propertyType;
   return filter;
 }
 

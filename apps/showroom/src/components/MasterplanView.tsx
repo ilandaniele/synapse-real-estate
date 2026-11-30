@@ -132,7 +132,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
         } absolute z-10 flex-col gap-3 overflow-hidden rounded-xl border border-white/15 bg-[#0b1220]/90 p-4 text-white shadow-2xl backdrop-blur max-md:inset-x-3 max-md:bottom-16 max-md:max-h-[70%] md:bottom-4 md:left-4 md:top-4 md:w-80`}
       >
         <h1 className="text-lg font-semibold">{development.name}</h1>
-        <UnitFilters currency={development.currency} dark />
+        <UnitFilters currency={development.currency} units={units} dark />
         <p aria-live="polite" className="text-xs text-white/70" data-testid="unit-count">
           {t.common.unitCount(filtered.length, units.length)}
         </p>

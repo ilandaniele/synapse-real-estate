@@ -27,7 +27,7 @@ function UnitsGrid({ manifest }: { manifest: DevelopmentManifest }) {
   return (
     <div className="grid gap-8 lg:grid-cols-[18rem_1fr]">
       <div className="self-start rounded-xl bg-white p-4 shadow-sm">
-        <UnitFilters currency={manifest.development.currency} />
+        <UnitFilters currency={manifest.development.currency} units={units} />
         <p aria-live="polite" className="mt-3 text-sm text-slate-600" data-testid="unit-count">
           {t.common.unitCount(filtered.length, units.length)}
         </p>

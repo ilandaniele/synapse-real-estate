@@ -103,7 +103,8 @@ export const es = {
   },
   whatsapp: {
     label: "Escribir por WhatsApp",
-    message: (name: string) => `Hola, quiero información sobre ${name}.`,
+    message: (name: string, unit?: string) =>
+      unit ? `Hola, quiero información sobre ${unit} en ${name}.` : `Hola, quiero información sobre ${name}.`,
   },
   gallery: {
     title: "Galería",
@@ -167,6 +168,8 @@ export const es = {
     anyBedrooms: "Cualquiera",
     maxPrice: (currency: string) => `Precio máximo (${currency})`,
     noLimit: "Sin límite",
+    propertyType: "Tipo de propiedad",
+    allPropertyTypes: "Todos",
   },
   unitCard: {
     summary: (name: string) => `Resumen de ${name}`,

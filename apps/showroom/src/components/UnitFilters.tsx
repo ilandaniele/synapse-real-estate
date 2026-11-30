@@ -1,18 +1,28 @@
 "use client";
 
 import { Search } from "lucide-react";
-import { PUBLIC_STATUSES, STATUS_LABELS } from "@synapse/domain";
+import { useMemo } from "react";
+import { PROPERTY_TYPE_LABELS, PROPERTY_TYPES, PUBLIC_STATUSES, STATUS_LABELS, type PropertyType } from "@synapse/domain";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useShowroomStore } from "@/lib/store";
 
 const FIELD =
   "min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-500";
 
-/** Search + status / bedrooms / max price. Values live in the persisted store. */
-export function UnitFilters({ currency = "EUR", dark = false }: { currency?: string; dark?: boolean }) {
+/** Search + status / bedrooms / max price, and property type when there is more than one. Values live in the persisted store. */
+export function UnitFilters({
+  currency = "EUR",
+  units,
+  dark = false,
+}: {
+  currency?: string;
+  units: readonly { propertyType: PropertyType }[];
+  dark?: boolean;
+}) {
   const filters = useShowroomStore((s) => s.filters);
   const setFilter = useShowroomStore((s) => s.setFilter);
   const { locale, t } = useI18n();
+  const propertyTypes = useMemo(() => PROPERTY_TYPES.filter((type) => units.some((u) => u.propertyType === type)), [units]);
   const labelCls = `mb-1 block text-xs font-medium ${dark ? "text-white/70" : "text-slate-600"}`;
 
   return (
@@ -73,6 +83,27 @@ export function UnitFilters({ currency = "EUR", dark = false }: { currency?: str
           ))}
         </select>
       </div>
+      {propertyTypes.length > 1 ? (
+        <div className="col-span-2">
+          <label htmlFor="f-type" className={labelCls}>
+            {t.filters.propertyType}
+          </label>
+          <select
+            id="f-type"
+            data-testid="filter-property-type"
+            className={FIELD}
+            value={filters.propertyType}
+            onChange={(e) => setFilter("propertyType", e.target.value as typeof filters.propertyType)}
+          >
+            <option value="">{t.filters.allPropertyTypes}</option>
+            {propertyTypes.map((type) => (
+              <option key={type} value={type}>
+                {PROPERTY_TYPE_LABELS[locale][type]}
+              </option>
+            ))}
+          </select>
+        </div>
+      ) : null}
       <div className="col-span-2">
         <label htmlFor="f-price" className={labelCls}>
           {t.filters.maxPrice(currency)}

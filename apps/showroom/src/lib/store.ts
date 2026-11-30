@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { UnitStatus } from "@synapse/domain";
+import type { PropertyType, UnitStatus } from "@synapse/domain";
 
 export interface FilterState {
   query: string;
@@ -13,9 +13,10 @@ export interface FilterState {
   maxPrice: string;
   floor: { buildingId: string; level: number } | null;
   unitType: string;
+  propertyType: "" | PropertyType;
 }
 
-export const EMPTY_FILTERS: FilterState = { query: "", status: "", minBedrooms: "", maxPrice: "", floor: null, unitType: "" };
+export const EMPTY_FILTERS: FilterState = { query: "", status: "", minBedrooms: "", maxPrice: "", floor: null, unitType: "", propertyType: "" };
 
 interface ShowroomState {
   selectedUnitCode: string | null;
@@ -40,6 +41,10 @@ export const useShowroomStore = create<ShowroomState>()(
       version: 1,
       storage: createJSONStorage(() => sessionStorage),
       partialize: (s) => ({ selectedUnitCode: s.selectedUnitCode, filters: s.filters }),
+      merge: (persisted, current) => {
+        const saved = persisted as Partial<ShowroomState> | undefined;
+        return { ...current, ...saved, filters: { ...EMPTY_FILTERS, ...saved?.filters } };
+      },
     },
   ),
 );
