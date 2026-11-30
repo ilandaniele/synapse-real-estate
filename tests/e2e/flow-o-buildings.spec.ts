@@ -25,9 +25,15 @@ test.describe("Flujo O — edificios y disponibilidad por piso", () => {
     await form.getByTestId("building-save").click();
     await expect(form.getByTestId("building-field-floors")).toHaveAttribute("aria-invalid", "true");
     await form.getByTestId("building-field-floors").fill("3");
-    await form.getByTestId("building-field-marker-x").fill("0");
-    await form.getByTestId("building-field-marker-y").fill("0");
-    await form.getByTestId("building-field-marker-z").fill("0");
+    await form.getByTestId("building-field-marker-pick").click();
+    const picker = form.getByTestId("model-picker");
+    await expect(picker).toHaveAttribute("data-status", "ready");
+    await picker.locator("canvas").click();
+    for (const axis of ["x", "y", "z"]) {
+      await expect(form.getByTestId(`building-field-marker-${axis}`)).toHaveValue(/^-?\d+(\.\d+)?$/);
+    }
+    await form.getByTestId("building-field-marker-pick").click();
+    await expect(picker).toHaveCount(0);
     await form.getByTestId("building-save").click();
     await expect(page.getByTestId("building-row")).toHaveCount(1);
 

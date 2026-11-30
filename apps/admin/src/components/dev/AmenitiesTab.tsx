@@ -128,7 +128,7 @@ function AmenityDialog({ developmentId, target, onClose }: { developmentId: stri
         <TextField label="Nombre" value={name} error={errors.name} testId="amenity-field-name" onChange={(e) => setName(e.target.value)} />
         <TextField label="Orden" inputMode="numeric" value={sortOrder} error={errors.sortOrder} hint="Los menores se muestran primero" testId="amenity-field-order" onChange={(e) => setSortOrder(e.target.value)} />
         <TextAreaField label="Descripción" className="md:col-span-2" value={description} error={errors.description} testId="amenity-field-description" onChange={(e) => setDescription(e.target.value)} />
-        <MarkerField legend="Etiqueta en el masterplan (opcional)" values={marker.values} setValues={marker.setValues} errors={errors} testId="amenity-field-marker" />
+        <MarkerField legend="Etiqueta en el masterplan (opcional)" values={marker.values} setValues={marker.setValues} errors={errors} testId="amenity-field-marker" developmentId={developmentId} />
         <EnglishFields fields={ENGLISH_FIELDS} {...english} errors={errors} testId="amenity-field-en" />
         <div className="md:col-span-2">
           <ImageField label="Render (opcional)" currentUrl={amenity?.imageUrl ?? undefined} error={errors.image} testId="amenity-field-image" {...image.fieldProps} />

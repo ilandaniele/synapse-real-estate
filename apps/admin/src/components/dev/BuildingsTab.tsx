@@ -117,7 +117,7 @@ function BuildingDialog({ developmentId, target, onClose }: { developmentId: str
         <TextField label="Código" value={code} error={errors.code} testId="building-field-code" onChange={(e) => setCode(e.target.value)} />
         <TextField label="Nombre" value={name} error={errors.name} testId="building-field-name" onChange={(e) => setName(e.target.value)} />
         <TextField label="Pisos" inputMode="numeric" value={floors} error={errors.floors} hint="Planta baja incluida" testId="building-field-floors" onChange={(e) => setFloors(e.target.value)} />
-        <MarkerField legend="Torre en el masterplan (opcional)" values={marker.values} setValues={marker.setValues} errors={errors} testId="building-field-marker" />
+        <MarkerField legend="Torre en el masterplan (opcional)" values={marker.values} setValues={marker.setValues} errors={errors} testId="building-field-marker" developmentId={developmentId} />
         <div className="flex flex-col gap-2 md:col-span-3">
           <ErrorBanner error={save.error} testId="building-form-error" />
           <div>

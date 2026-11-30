@@ -23,6 +23,9 @@ importers:
 
   apps/admin:
     dependencies:
+      '@synapse/3d-engine':
+        specifier: workspace:*
+        version: link:../../packages/3d-engine
       '@synapse/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts

@@ -15,6 +15,7 @@
     "@synapse/contracts": "workspace:*",
     "@synapse/ui": "workspace:*",
     "@synapse/tour-engine": "workspace:*",
+    "@synapse/3d-engine": "workspace:*",
     "next": "16.4.6",
     "react": "19.3.1",
     "react-dom": "19.3.1",
