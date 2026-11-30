@@ -1,4 +1,4 @@
-import { and, asc, eq, gte } from "drizzle-orm";
+import { and, asc, eq, gte, inArray } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { BuildingInput, BuildingPatch } from "@synapse/contracts";
 import { buildings, units, type Db } from "@synapse/db";
@@ -25,6 +25,30 @@ export async function assertUnitPlacement(db: Db, organizationId: string, develo
   if (building && building.developmentId !== developmentId) throw notFound("Building");
   const error = floorLevelError(floorLevel, building);
   if (error) throw badRequest(error);
+}
+
+/** Checks every floor change of a bulk edit against the building each unit already belongs to, in one query. */
+export async function assertBulkFloors(
+  db: Db,
+  organizationId: string,
+  rows: readonly { id: string; floorLevel?: number }[],
+  unitsById: ReadonlyMap<string, { code: string; buildingId: string | null }>,
+) {
+  const moves = rows.filter((r) => r.floorLevel !== undefined);
+  if (moves.length === 0) return;
+  const buildingIds = [...new Set(moves.flatMap((r) => unitsById.get(r.id)!.buildingId ?? []))];
+  const found = buildingIds.length
+    ? await db
+        .select({ id: buildings.id, floors: buildings.floors })
+        .from(buildings)
+        .where(and(inArray(buildings.id, buildingIds), eq(buildings.organizationId, organizationId)))
+    : [];
+  const floorsById = new Map(found.map((b) => [b.id, b]));
+  for (const row of moves) {
+    const unit = unitsById.get(row.id)!;
+    const error = floorLevelError(row.floorLevel!, unit.buildingId ? (floorsById.get(unit.buildingId) ?? null) : null);
+    if (error) throw badRequest(`${unit.code}: ${error}`);
+  }
 }
 
 const DUPLICATE_CODE = "Building code is already in use in this development";

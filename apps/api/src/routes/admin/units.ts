@@ -8,7 +8,7 @@ import { session } from "../../lib/auth";
 import { conflict, isUniqueViolation, notFound } from "../../lib/errors";
 import { loadUnits } from "../../lib/mappers";
 import { IdParams, slugify } from "../../lib/params";
-import { assertUnitPlacement } from "./buildings";
+import { assertBulkFloors, assertUnitPlacement } from "./buildings";
 import { findDevelopment } from "./developments";
 
 async function loadUnit(db: Db, organizationId: string, id: string) {
@@ -58,6 +58,7 @@ export default async function unitRoutes(app: FastifyInstance) {
     if (blocked.length > 0) {
       throw conflict(`Invalid status change for ${blocked.map((r) => byId.get(r.id)!.code).join(", ")}`, "INVALID_TRANSITION");
     }
+    await assertBulkFloors(app.db, actor.organizationId, rows, byId);
     const statusChanges = rows.filter((r) => r.status && r.status !== byId.get(r.id)!.status);
     await app.db.transaction(async (tx) => {
       for (const { id, ...set } of rows) {

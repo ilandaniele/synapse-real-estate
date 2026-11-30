@@ -3,15 +3,15 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { UnitBulkPatch, type Unit, type UnitBulkRow } from "@synapse/contracts";
-import { canTransition, STATUS_META, UNIT_STATUSES, type UnitStatus } from "@synapse/domain";
+import { canTransition, floorLabel, STATUS_META, UNIT_STATUSES, type UnitStatus } from "@synapse/domain";
 import { api } from "@/lib/api";
-import { keys } from "@/lib/queries";
+import { keys, useBuildings } from "@/lib/queries";
 import { zodFieldErrors, type FieldErrors } from "@/lib/forms";
 import { Button, ErrorBanner, TableShell, TD, TH } from "../ui";
 
-type Draft = { status: UnitStatus; price: string; priceVisible: boolean };
+type Draft = { status: UnitStatus; price: string; priceVisible: boolean; floorLevel: number | null };
 
-const draftOf = (unit: Unit): Draft => ({ status: unit.status, price: unit.price ?? "", priceVisible: unit.priceVisible });
+const draftOf = (unit: Unit): Draft => ({ status: unit.status, price: unit.price ?? "", priceVisible: unit.priceVisible, floorLevel: unit.floorLevel });
 
 function changedRows(units: readonly Unit[], drafts: Record<string, Draft>): UnitBulkRow[] {
   return units.flatMap((unit) => {
@@ -21,13 +21,15 @@ function changedRows(units: readonly Unit[], drafts: Record<string, Draft>): Uni
     if (draft.status !== unit.status) row.status = draft.status;
     if (draft.price.trim() !== (unit.price ?? "")) row.price = draft.price.trim();
     if (draft.priceVisible !== unit.priceVisible) row.priceVisible = draft.priceVisible;
+    if (draft.floorLevel !== null && draft.floorLevel !== unit.floorLevel) row.floorLevel = draft.floorLevel;
     return Object.keys(row).length > 1 ? [row] : [];
   });
 }
 
-/** Spreadsheet-like editing of status, price and price visibility; saves every changed row in one request. */
+/** Spreadsheet-like editing of status, price, price visibility and floor; saves every changed row in one request. */
 export function UnitsBulkEditor({ developmentId, units, onDone }: { developmentId: string; units: readonly Unit[]; onDone: () => void }) {
   const queryClient = useQueryClient();
+  const floorsByBuilding = new Map((useBuildings(developmentId).data ?? []).map((b) => [b.id, b.floors]));
   const [drafts, setDrafts] = useState<Record<string, Draft>>(() => Object.fromEntries(units.map((u) => [u.id, draftOf(u)])));
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const rows = changedRows(units, drafts);
@@ -64,6 +66,7 @@ export function UnitsBulkEditor({ developmentId, units, onDone }: { developmentI
             <th className={TH}>Estado</th>
             <th className={TH}>Precio</th>
             <th className={TH}>Precio visible</th>
+            <th className={TH}>Piso</th>
           </tr>
         </thead>
         <tbody>
@@ -110,6 +113,25 @@ export function UnitsBulkEditor({ developmentId, units, onDone }: { developmentI
                     data-testid={`bulk-visible-${unit.code}`}
                     onChange={(e) => update(unit.id, { priceVisible: e.target.checked })}
                   />
+                </td>
+                <td className={TD}>
+                  {unit.buildingId && draft.floorLevel !== null ? (
+                    <select
+                      aria-label={`Piso de ${unit.code}`}
+                      className="rounded border border-gray-300 px-2 py-1"
+                      value={draft.floorLevel}
+                      data-testid={`bulk-floor-${unit.code}`}
+                      onChange={(e) => update(unit.id, { floorLevel: Number(e.target.value) })}
+                    >
+                      {Array.from({ length: floorsByBuilding.get(unit.buildingId) ?? draft.floorLevel + 1 }, (_, level) => (
+                        <option key={level} value={level}>
+                          {floorLabel(level, "es")}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span className="text-gray-500">—</span>
+                  )}
                 </td>
               </tr>
             );

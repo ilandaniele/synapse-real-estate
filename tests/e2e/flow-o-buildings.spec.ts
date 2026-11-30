@@ -38,6 +38,19 @@ test.describe("Flujo O — edificios y disponibilidad por piso", () => {
     await unitForm.getByTestId("unit-field-floorLevel").selectOption({ label: "Piso 2" });
     await unitForm.getByTestId("unit-save").click();
     await expect(page.getByTestId("unit-dialog")).toHaveCount(0);
+
+    for (const label of ["Piso 1", "Piso 2"]) {
+      await page.getByTestId("units-bulk-open").click();
+      await expect(page.getByTestId("bulk-floor-V7")).toHaveCount(0);
+      await page.getByTestId("bulk-floor-V3").selectOption({ label });
+      await expect(page.getByTestId("units-bulk-save")).toHaveText("Guardar 1 cambio");
+      await page.getByTestId("units-bulk-save").click();
+      await expect(page.getByTestId("units-bulk-editor")).toHaveCount(0);
+      await page.getByTestId("unit-edit-V3").click();
+      await expect(page.getByTestId("unit-form").getByTestId("unit-field-floorLevel")).toHaveValue(label === "Piso 1" ? "1" : "2");
+      await page.keyboard.press("Escape");
+      await expect(page.getByTestId("unit-dialog")).toHaveCount(0);
+    }
     await publish(page);
 
     await page.goto("/unidades");

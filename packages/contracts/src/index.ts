@@ -338,7 +338,13 @@ export const UnitInput = Unit.omit({ id: true, developmentId: true, updatedAt: t
 export type UnitInput = z.infer<typeof UnitInput>;
 export const UnitPatch = UnitInput.partial();
 export const AvailabilityInput = z.object({ status: UnitStatus, reason: z.string().max(300).optional() });
-export const UnitBulkRow = z.object({ id: Uuid, status: UnitStatus.optional(), price: Decimal.optional(), priceVisible: z.boolean().optional() });
+export const UnitBulkRow = z.object({
+  id: Uuid,
+  status: UnitStatus.optional(),
+  price: Decimal.optional(),
+  priceVisible: z.boolean().optional(),
+  floorLevel: z.number().int().min(0).max(199).optional(),
+});
 export type UnitBulkRow = z.infer<typeof UnitBulkRow>;
 export const UnitBulkPatch = z.object({
   units: z
