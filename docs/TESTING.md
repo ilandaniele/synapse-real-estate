@@ -119,7 +119,9 @@ Specs (`tests/e2e`):
 | `i18n` | Switch to English: `lang`, menu, heading, unit count, status filter and page title change, the choice survives a reload, and switching back restores Spanish; with no cookie an `en-US` browser gets English; in English the tour rooms, hotspot and unit description show the seeded translations while the untranslated unit name stays in Spanish |
 | `a11y-touch-visual` | Tab through the main menu with visible focus; at 1024 px the header fits the width and the menu opens from its button; select a villa with the keyboard; accessibility-tree snapshots (what a screen reader is given) of the main menu, Villa 3's card and the contact form with its errors; mobile menu, tap a villa, swipe the panorama and tap a hotspot; a two-finger pinch zooms the masterplan in (the gap between the V1 and V7 labels grows); 15 visual baselines (5 pages × 3 projects, 3D canvas masked) |
 
-**Last full run (2026-11-30, clean rerun after the drawn camera route and organization subdomains): 81 passed, 0 failed, 2 skipped (3.1 min); `pnpm typecheck`, `pnpm test` (API 261 passed, 6 skipped; 3d-engine 34; showroom 32) and `pnpm build` exit 0.**
+**Last full run (2026-11-30, after the balcony view from a tower floor): 81 passed, 0 failed, 2 skipped (3.0 min); `pnpm typecheck`, `pnpm test` (API 261 passed, 6 skipped; 3d-engine 36; showroom 32) and `pnpm build` exit 0.**
+
+Previous run (2026-11-30, clean rerun after the drawn camera route and organization subdomains): 81 passed, 0 failed, 2 skipped (3.1 min); `pnpm typecheck`, `pnpm test` (API 261 passed, 6 skipped; 3d-engine 34; showroom 32) and `pnpm build` exit 0.
 
 Previous run (same day, same code): 80 passed, 1 failed, 2 skipped (3.4 min). The failure was the Playwright worker process crashing (Windows exit code 0xC0000409) during `flow-d`; `flow-d`, `flow-e` and `flow-o` then passed on their own after a fresh seed (4 passed). `pnpm typecheck`, `pnpm test` (API 261 passed, 6 skipped; 3d-engine 34; showroom 32) and `pnpm build` exit 0. `flow-o` now clicks the first «Nuevo edificio» button, because the empty state shows a second one.
 
