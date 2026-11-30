@@ -11,6 +11,7 @@ import type { Db } from "@synapse/db";
 import { LocalStorage, type ObjectStorage } from "@synapse/storage";
 import { defaultMediaBaseUrl, loadConfig, type Config } from "./config";
 import { decorateAuth } from "./lib/auth";
+import { isAllowedOrigin } from "./lib/origins";
 import { decorateBuyerAuth } from "./lib/buyer-auth";
 import { errorHandler, forbidden, notFoundHandler } from "./lib/errors";
 import { logMailer, smtpMailer, type Mailer } from "./lib/mailer";
@@ -152,11 +153,11 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   app.addHook("onRequest", async (request) => {
     const origin = request.headers.origin;
     if (SAFE_METHODS.has(request.method) || !origin) return;
-    if (!config.corsOrigins.includes(origin)) throw forbidden("Origin not allowed");
+    if (!isAllowedOrigin(origin, config.corsOrigins)) throw forbidden("Origin not allowed");
   });
 
   await app.register(cors, {
-    origin: config.corsOrigins,
+    origin: (origin, done) => done(null, !origin || isAllowedOrigin(origin, config.corsOrigins)),
     credentials: true,
     methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   });

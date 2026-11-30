@@ -1,10 +1,11 @@
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/+$/, "");
 export const DEVELOPMENT_SLUG = "lomas-del-faro";
 export const ORGANIZATION_SLUG = process.env.NEXT_PUBLIC_ORGANIZATION_SLUG || "synapse-demo";
+export const SHOWROOM_BASE_DOMAIN = process.env.NEXT_PUBLIC_SHOWROOM_BASE_DOMAIN ?? "";
 const manifestPath = (slug: string) => `/api/v1/public/developments/${slug}/manifest`;
 export const manifestUrl = (slug: string) => `${API_URL}${manifestPath(slug)}`;
 export const SERVER_MANIFEST_URL = `${(process.env.API_INTERNAL_URL || API_URL).replace(/\/+$/, "")}${manifestPath(DEVELOPMENT_SLUG)}`;
-export const PORTFOLIO_URL = `${API_URL}/api/v1/public/organizations/${ORGANIZATION_SLUG}`;
+export const portfolioUrl = (organizationSlug: string) => `${API_URL}/api/v1/public/organizations/${organizationSlug}`;
 export const LEADS_URL = `${API_URL}/api/v1/public/leads`;
 export const RESERVATIONS_URL = `${API_URL}/api/v1/public/reservations`;
 export const VISITS_URL = `${API_URL}/api/v1/public/visits`;

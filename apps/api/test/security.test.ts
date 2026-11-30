@@ -61,6 +61,29 @@ describe("cross-site request defence", () => {
   });
 });
 
+describe("organization subdomains", () => {
+  it("allows a showroom subdomain under a wildcard origin and still rejects look-alikes", async () => {
+    const sub = await createTestContext({ config: { corsOrigins: ["https://*.showroom.example.com"] } });
+    try {
+      const allowed = await sub.app.inject({
+        method: "OPTIONS",
+        url: "/api/v1/public/leads",
+        headers: { origin: "https://acme.showroom.example.com", "access-control-request-method": "POST" },
+      });
+      expect(allowed.headers["access-control-allow-origin"]).toBe("https://acme.showroom.example.com");
+      const lookAlike = await sub.app.inject({
+        method: "POST",
+        url: "/api/v1/public/leads",
+        headers: { origin: "https://acme.showroom.example.com.evil.io" },
+        payload: {},
+      });
+      expect(lookAlike.statusCode).toBe(403);
+    } finally {
+      await sub.close();
+    }
+  });
+});
+
 describe("production hardening", () => {
   it("does not serve the API docs in production", async () => {
     const prod = await createTestContext({ config: { isProd: true } });

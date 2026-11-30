@@ -34,13 +34,13 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 | Más estados comerciales | IG urbania3d | **Hecho:** Preventa, Próximamente, Bloqueada y No disponible, con colores, transiciones validadas, filtro y leyenda del masterplan | «Consultar» ya lo cubre «Consultar precio» (`priceVisible`). |
 | Avance de obra | C | **Hecho:** `construction_updates` (fecha, % entero, título, descripción, foto opcional, inglés) con CRUD en la pestaña «Avance de obra» del admin; página pública `/obra` con barra del último % y línea de tiempo | Galería de varias fotos por hito, si se pide. |
 | Carga masiva de precios y vendidas | C | **Hecho:** «Edición masiva» en la pestaña Unidades: tabla con estado, precio, precio visible y piso (solo unidades en un edificio, validado contra sus pisos) por unidad; guarda todos los cambios en un pedido (`PATCH /admin/developments/:id/units`, todo o nada) | Importación desde planilla, si se pide. |
-| Amenities | C, IG winbuild/andre | **Hecho:** tabla `amenities` (nombre, descripción, render opcional, orden, inglés) con CRUD en la pestaña «Amenities» del admin; se publican en «Áreas» | Etiqueta flotante en 3D cuando haya modelo de torre. |
+| Amenities | C, IG winbuild/andre | **Hecho:** tabla `amenities` (nombre, descripción, render opcional, orden, inglés) con CRUD en la pestaña «Amenities» del admin; se publican en «Áreas» | — |
 
 ## 2. Landing y contacto
 
 | Ítem | Origen | Hoy | Falta |
 |---|---|---|---|
-| Logo de la inmobiliaria o desarrolladora a pantalla completa → listado de proyectos → unidades | C | **Hecho:** `/proyectos` lista los desarrollos publicados de la organización (nombre, lema, color de marca y logo subido como imagen, editables solo por el propietario en «Mi cuenta»; el logo se muestra grande en la portada y se puede quitar) con disponibilidad; abrir uno lo deja activo en todo el showroom | Subdominio por organización. |
+| Logo de la inmobiliaria o desarrolladora a pantalla completa → listado de proyectos → unidades | C | **Hecho:** `/proyectos` lista los desarrollos publicados de la organización (nombre, lema, color de marca y logo subido como imagen, editables solo por el propietario en «Mi cuenta»; el logo se muestra grande en la portada y se puede quitar) con disponibilidad; abrir uno lo deja activo en todo el showroom. **Hecho:** subdominio por organización (`<slug>.<dominio base>` con `NEXT_PUBLIC_SHOWROOM_BASE_DOMAIN` y comodín en `CORS_ORIGINS`) | DNS comodín y certificado en el hosting; en el subdominio la portada de la organización está en `/proyectos` (la home sigue abriendo el proyecto de demo hasta elegir uno). |
 | Botón WhatsApp | C | **Hecho:** `whatsappNumber` (E.164) por desarrollo, editable en el admin; botón flotante con mensaje prellenado que nombra la unidad que se está mirando (ficha, tour, reserva o selección en el masterplan) | — |
 | «Cotizá tu propiedad» | C | **Hecho:** página `/cotizar`, lead `kind=VALUATION` con dirección, tipo, m² y dormitorios; filtro y detalle en el admin, columna en el CSV | — |
 | UI más dinámica | C, IG web.love.ed | **Hecho** | Home con scroll-snap por sección, plano SVG de parcelas que se dibuja al hacer scroll (con estados), parallax suave del hero y textos que aparecen al entrar; CSS scroll-driven, desactivado con reduced-motion. |
@@ -72,7 +72,7 @@ Cada fila dice qué existe hoy, qué falta y de dónde sale el pedido.
 | Ítem | Origen | Hoy | Falta |
 |---|---|---|---|
 | Subir plano PDF o SketchUp → modelo automático → ajustes | C | IFC → GLB y render 360 desde `PANO_*` | PDF vectorial → muros → GLB con `PANO_<ambiente>` (prototipo en `tools/plan-to-blender`). Requiere revisión manual. SketchUp: exportar a IFC/DAE desde SketchUp. |
-| Recorrido por línea de cámara (morfeolabs) | IG morfeolabs | Prototipo: ruta que esquiva muros, a 1,5 m, con parada en cada ambiente; stills y video guía en Blender | Dibujar o editar la ruta desde el admin. |
+| Recorrido por línea de cámara (morfeolabs) | IG morfeolabs | Prototipo: ruta que esquiva muros, a 1,5 m, con parada en cada ambiente; stills y video guía en Blender. **Hecho:** ruta dibujable con clics sobre el plano en el admin, guardada por plano y exportable a `build_model.py --route` | Varias paradas por ruta dibujada, si se pide. |
 | Video IA (Seedance) | IG morfeolabs | — | Opcional, pago y con revisión humana. No reemplaza el tour interactivo. |
 
 ## Planos recibidos

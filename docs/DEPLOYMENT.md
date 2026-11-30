@@ -318,6 +318,9 @@ Resultado del 2026-11-15 (Windows 11, Docker Desktop, x86_64):
   (las URLs de media se fijan al publicar: republicar si cambia).
 - `CORS_ORIGINS` con los orígenes exactos del showroom y admin; `TRUST_PROXY=true` detrás de un proxy para
   que el rate limit use la IP real.
+- Subdominio por organización (opcional): `NEXT_PUBLIC_SHOWROOM_BASE_DOMAIN=showroom.example.com` en el build
+  del showroom, DNS comodín `*.showroom.example.com` y `https://*.showroom.example.com` en `CORS_ORIGINS`
+  (acepta un solo nivel de subdominio). `acme.showroom.example.com` muestra la portada de la organización `acme`.
 - Postgres gestionado con backups; `/media` detrás de CDN; HTTPS obligatorio (cookie `Secure`).
 - Showroom y admin: `next build && next start`, con `NEXT_PUBLIC_API_URL` en tiempo de build.
 
