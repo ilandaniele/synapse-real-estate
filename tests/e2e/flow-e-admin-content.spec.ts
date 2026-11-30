@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { ADMIN, adminLogin, PNG_1X1 } from "./helpers";
 
@@ -49,6 +50,30 @@ test.describe("Flujo E — contenidos, miembros y cuenta en el admin", () => {
     await page.getByTestId("tab-plano").click();
     await expect(page.getByTestId("floorplan-row").first()).toBeVisible();
     await expect(page.getByTestId("plan-editor")).toBeVisible();
+
+    const canvas = page.getByTestId("route-canvas");
+    for (const [x, y] of [[0.2, 0.3], [0.5, 0.5], [0.8, 0.4]] as const) {
+      const box = (await canvas.boundingBox())!;
+      await canvas.click({ position: { x: box.width * x, y: box.height * y } });
+    }
+    await expect(page.getByTestId("route-point")).toHaveCount(3);
+    await page.getByTestId("route-undo").click();
+    await expect(page.getByTestId("route-point")).toHaveCount(2);
+    await page.getByTestId("route-save").click();
+    await expect(page.getByTestId("route-save")).toBeDisabled();
+    await page.reload();
+    await page.getByTestId("tab-plano").click();
+    await expect(page.getByTestId("route-point")).toHaveCount(2);
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("route-download").click()]);
+    expect(download.suggestedFilename()).toMatch(/^ruta-camara-.+\.json$/);
+    const exported = JSON.parse(await readFile((await download.path())!, "utf-8"));
+    expect(exported.points).toHaveLength(2);
+    expect(exported.points[0].x).toBeCloseTo(0.2, 1);
+
+    await page.getByTestId("route-clear").click();
+    await page.getByTestId("route-save").click();
+    await expect(page.getByTestId("route-count")).toHaveText("0 puntos");
+    await expect(page.getByTestId("route-save")).toBeDisabled();
   });
 
   test("propietario crea un miembro que cambia su contraseña y no ve Miembros", async ({ page }) => {

@@ -1,0 +1,1 @@
+ALTER TABLE "floor_plans" ADD COLUMN "camera_route" jsonb DEFAULT '[]'::jsonb NOT NULL;

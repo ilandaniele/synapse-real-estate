@@ -17,7 +17,7 @@ test.describe("Flujo O — edificios y disponibilidad por piso", () => {
   test("el admin ubica una unidad en un piso, el showroom filtra por piso y la ficha lo muestra", async ({ page, browser }) => {
     await adminLogin(page);
     await openDevelopmentTab(page, "edificios");
-    await page.getByTestId("building-create-open").click();
+    await page.getByTestId("building-create-open").first().click();
     const form = page.getByTestId("building-form");
     await form.getByTestId("building-field-code").fill("TE2E");
     await form.getByTestId("building-field-name").fill("Torre E2E");

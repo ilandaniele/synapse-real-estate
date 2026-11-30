@@ -1,4 +1,7 @@
+import math
 from collections import deque
+
+from geometry import bbox
 
 STEPS = [(-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)]
 
@@ -40,3 +43,11 @@ def shortest_path(blocked, start, goal):
                 parent[nxt] = cell
                 queue.append(nxt)
     return None
+
+
+def drawn_route(points, walls, rooms):
+    """A route drawn in the admin on the plan image (0..1, y down), stretched over the walls' extent in meters."""
+    x0, y0, x1, y1 = bbox(walls)
+    meters = [(round(x0 + p["x"] * (x1 - x0), 3), round(y1 - p["y"] * (y1 - y0), 3)) for p in points]
+    start = min(rooms, key=lambda room: math.dist(room["position"], meters[0]))
+    return {"stops": [start["id"]], "segments": [meters]}

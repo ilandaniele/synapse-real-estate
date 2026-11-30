@@ -22,7 +22,7 @@ Todo el resultado requiere revisión manual antes de publicarse.
 3. **Levantar** el modelo en Blender 4.5:
 
    ```sh
-   blender -b --factory-startup -P build_model.py -- ../../storage/plans/<obra>/plan.json ../../storage/plans/<obra> [--stills] [--video]
+   blender -b --factory-startup -P build_model.py -- ../../storage/plans/<obra>/plan.json ../../storage/plans/<obra> [--stills] [--video] [--route ruta-camara.json]
    ```
 
    - `model.blend`: la curva `RUTA_CAMARA` y la cámara animada se ajustan a mano acá.
@@ -42,6 +42,7 @@ Todo el resultado requiere revisión manual antes de publicarse.
 - **Vanos.** Los huecos de hasta 1 m entre muros alineados se tratan como puertas y reciben un dintel a 2,05 m. Los huecos más anchos quedan abiertos, como vidrio.
 - **Ambientes.** Se ubican por el número de ambiente del plano y se desplazan al punto más despejado dentro de 1 m.
 - **Ruta de cámara.** Sale de una búsqueda en anchura (BFS) sobre una grilla de 5 cm, con muros engrosados 25 cm y puertas abiertas.
+- **Ruta dibujada.** En el admin, pestaña «Plano», se puede marcar la ruta con clics y bajarla con «Descargar para Blender». Con `--route` reemplaza la ruta automática de la primera planta. Los puntos se estiran sobre el contorno de los muros, así que la imagen del plano debe estar recortada al edificio; la parada inicial es el ambiente más cercano al primer punto.
 
 ## Límites conocidos
 

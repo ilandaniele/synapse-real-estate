@@ -9,6 +9,7 @@ import { api } from "@/lib/api";
 import { keys, useFloorPlans, useScenes } from "@/lib/queries";
 import { useCan } from "@/lib/session";
 import { Button, Card, ErrorBanner, QueryBoundary, SelectField } from "../ui";
+import { CameraRouteEditor } from "./CameraRouteEditor";
 import { FloorPlansList } from "./FloorPlansList";
 
 const SAVE_DELAY_MS = 500;
@@ -76,57 +77,60 @@ function PlanEditor({ developmentId, plans, scenes }: { developmentId: string; p
   if (!plan) return null;
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[18rem_1fr]">
-      <Card title="Escenas">
-        {plans.length > 1 ? (
-          <SelectField label="Plano" value={plan.id} testId="plan-select" onChange={(e) => setPlanId(e.target.value)} className="mb-3">
-            {plans.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
+    <>
+      <div className="grid gap-4 lg:grid-cols-[18rem_1fr]">
+        <Card title="Escenas">
+          {plans.length > 1 ? (
+            <SelectField label="Plano" value={plan.id} testId="plan-select" onChange={(e) => setPlanId(e.target.value)} className="mb-3">
+              {plans.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </SelectField>
+          ) : (
+            <p className="mb-3 text-sm font-medium">{plan.name}</p>
+          )}
+          <p className="mb-2 text-xs text-gray-600">
+            {canWrite ? "Elige una escena y haz clic en el plano para ubicarla, o arrastra su marcador." : "Solo lectura: tu rol no puede mover escenas."}
+          </p>
+          <ul className="flex flex-col gap-1" data-testid="plan-scene-list">
+            {planScenes.map((scene) => (
+              <li key={scene.id}>
+                <button
+                  type="button"
+                  aria-pressed={current?.id === scene.id}
+                  data-testid={`plan-scene-${scene.slug}`}
+                  onClick={() => setCurrentId(scene.id)}
+                  className={`flex w-full min-h-10 items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-left text-sm ${current?.id === scene.id ? "border-blue-600 bg-blue-50" : "border-gray-200 bg-white hover:bg-gray-50"}`}
+                >
+                  <span>{scene.name}</span>
+                  <span className="text-xs text-gray-600">{scene.floorPlanPoint ? "ubicada" : "sin ubicar"}</span>
+                </button>
+                {canWrite && scene.floorPlanPoint ? (
+                  <Button variant="ghost" className="min-h-8 text-xs" onClick={() => setPoint(scene.id, null)} data-testid={`plan-clear-${scene.slug}`}>
+                    Quitar del plano
+                  </Button>
+                ) : null}
+              </li>
             ))}
-          </SelectField>
-        ) : (
-          <p className="mb-3 text-sm font-medium">{plan.name}</p>
-        )}
-        <p className="mb-2 text-xs text-gray-600">
-          {canWrite ? "Elige una escena y haz clic en el plano para ubicarla, o arrastra su marcador." : "Solo lectura: tu rol no puede mover escenas."}
-        </p>
-        <ul className="flex flex-col gap-1" data-testid="plan-scene-list">
-          {planScenes.map((scene) => (
-            <li key={scene.id}>
-              <button
-                type="button"
-                aria-pressed={current?.id === scene.id}
-                data-testid={`plan-scene-${scene.slug}`}
-                onClick={() => setCurrentId(scene.id)}
-                className={`flex w-full min-h-10 items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-left text-sm ${current?.id === scene.id ? "border-blue-600 bg-blue-50" : "border-gray-200 bg-white hover:bg-gray-50"}`}
-              >
-                <span>{scene.name}</span>
-                <span className="text-xs text-gray-600">{scene.floorPlanPoint ? "ubicada" : "sin ubicar"}</span>
-              </button>
-              {canWrite && scene.floorPlanPoint ? (
-                <Button variant="ghost" className="min-h-8 text-xs" onClick={() => setPoint(scene.id, null)} data-testid={`plan-clear-${scene.slug}`}>
-                  Quitar del plano
-                </Button>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      </Card>
-      <Card title="Plano" actions={savedAt ? <span role="status" data-testid="plan-saved" className="text-xs text-green-800">Guardado {savedAt}</span> : undefined}>
-        <ErrorBanner error={save.error} testId="plan-error" />
-        <div className="mx-auto max-w-[900px]" data-testid="plan-editor">
-          <FloorPlanMap
-            plan={plan}
-            scenes={planScenes}
-            currentSceneId={current?.id ?? ""}
-            onSelect={setCurrentId}
-            editable={canWrite}
-            onPointMove={(sceneId, point) => setPoint(sceneId, point)}
-          />
-        </div>
-      </Card>
-    </div>
+          </ul>
+        </Card>
+        <Card title="Plano" actions={savedAt ? <span role="status" data-testid="plan-saved" className="text-xs text-green-800">Guardado {savedAt}</span> : undefined}>
+          <ErrorBanner error={save.error} testId="plan-error" />
+          <div className="mx-auto max-w-[900px]" data-testid="plan-editor">
+            <FloorPlanMap
+              plan={plan}
+              scenes={planScenes}
+              currentSceneId={current?.id ?? ""}
+              onSelect={setCurrentId}
+              editable={canWrite}
+              onPointMove={(sceneId, point) => setPoint(sceneId, point)}
+            />
+          </div>
+        </Card>
+      </div>
+      <CameraRouteEditor key={plan.id} developmentId={developmentId} plan={plan} canWrite={canWrite} />
+    </>
   );
 }

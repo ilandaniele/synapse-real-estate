@@ -252,6 +252,7 @@ export const floorPlans = pgTable(
     imagePath: text("image_path").notNull(),
     width: doublePrecision("width").notNull(),
     height: doublePrecision("height").notNull(),
+    cameraRoute: jsonb("camera_route").$type<{ x: number; y: number }[]>().notNull().default([]),
     translations: translations(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

@@ -24,6 +24,7 @@ export const PanoPosition = z.object({
   pitch: z.number().min(-Math.PI / 2).max(Math.PI / 2),
 });
 export const NormalizedPoint = z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) });
+export const CameraRoute = z.array(NormalizedPoint).max(100);
 
 /** Translated text per non-base locale; a blank or missing field falls back to the base-language text. */
 const translationsOf = <F extends z.ZodRawShape>(fields: F) =>
@@ -90,6 +91,7 @@ export const FloorPlan = z.object({
   imageUrl: z.string(),
   width: z.number().positive(),
   height: z.number().positive(),
+  cameraRoute: CameraRoute.default([]),
   translations: FloorPlanTranslations.default({}),
 });
 export type FloorPlan = z.infer<typeof FloorPlan>;
@@ -398,6 +400,7 @@ const FloorPlanFields = ImageSource.extend({
   name: z.string().min(1).max(120),
   width: z.number().positive().max(100_000),
   height: z.number().positive().max(100_000),
+  cameraRoute: CameraRoute.optional(),
   translations: FloorPlanTranslations.optional(),
 });
 export const FloorPlanInput = FloorPlanFields.extend({ unitId: Uuid.nullable().default(null) });

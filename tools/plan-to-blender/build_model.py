@@ -1,6 +1,6 @@
 """Raises the extracted plan into a Blender scene: walls, lintels, slabs, 360 markers and a camera route.
 
-    blender -b -P build_model.py -- <plan.json> <out_dir> [--stills] [--video]
+    blender -b -P build_model.py -- <plan.json> <out_dir> [--route ruta-camara.json] [--stills] [--video]
 
 Writes model.blend (to adjust the route by hand), model.glb (PANO_* markers for the render worker),
 and optionally the stop stills (first/last frames for a guide-video model) and a low-res guide video.
@@ -16,6 +16,7 @@ import bpy
 
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 from geometry import convex_hull  # noqa: E402
+from route import drawn_route  # noqa: E402
 
 SLAB_M = 0.15
 FLOOR_FINISH_M = 0.02
@@ -224,6 +225,11 @@ def main():
         add_markers(level)
     add_roof(plan["levels"][-1], hull, materials)
     add_daylight(scene)
+    if "--route" in argv:
+        with open(argv[argv.index("--route") + 1], encoding="utf-8") as f:
+            drawn = json.load(f)["points"]
+        first = plan["levels"][0]
+        first["cameraRoute"] = drawn_route(drawn, first["walls"], first["rooms"])
     routed = next((level for level in plan["levels"] if level.get("cameraRoute")), None)
     stops = add_route_camera(scene, routed, routed["cameraRoute"]) if routed else []
     os.makedirs(out_dir, exist_ok=True)

@@ -1,7 +1,7 @@
 import pytest
 
 from geometry import convex_hull, keep_near_building, loops_to_meters, pixel_size_m, polygon_area, simplify_polyline
-from route import nearest_free, shortest_path
+from route import drawn_route, nearest_free, shortest_path
 
 
 def square(x, y, size):
@@ -26,6 +26,13 @@ def test_keep_near_building_drops_specks_and_far_annotations():
 
 def test_loops_to_meters_flips_y_around_the_anchor():
     assert loops_to_meters([[(110, 90)]], anchor=(100, 100), px_m=0.5) == [[(5.0, 5.0)]]
+
+
+def test_drawn_route_spans_the_walls_and_starts_in_the_nearest_room():
+    walls = [square(0, 0, 10)]
+    rooms = [{"id": "1", "position": (2, 8)}, {"id": "2", "position": (8, 2)}]
+    route = drawn_route([{"x": 0.1, "y": 0.1}, {"x": 1, "y": 1}], walls, rooms)
+    assert route == {"stops": ["1"], "segments": [[(1.0, 9.0), (10.0, 0.0)]]}
 
 
 def test_convex_hull_drops_inner_points():

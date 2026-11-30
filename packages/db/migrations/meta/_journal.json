@@ -162,6 +162,13 @@
       "when": 1796005031500,
       "tag": "0022_organization_logo",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796046839422,
+      "tag": "0023_floor_plan_camera_route",
+      "breakpoints": true
     }
   ]
 }

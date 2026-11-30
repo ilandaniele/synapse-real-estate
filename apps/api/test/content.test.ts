@@ -98,6 +98,19 @@ describe("floor plans CRUD", () => {
     expect((await send("DELETE", `${ADMIN}/floor-plans/${plan.id}`, editor)).statusCode).toBe(204);
   });
 
+  it("saves a camera route drawn on the plan and rejects points outside it", async () => {
+    const created = FloorPlan.parse((await send("POST", `${ADMIN}/developments/${ctx.fx.devA}/floor-plans`, editor, floorPlanBody)).json());
+    expect(created.cameraRoute).toEqual([]);
+    const cameraRoute = [{ x: 0.1, y: 0.2 }, { x: 0.5, y: 0.5 }, { x: 0.9, y: 0.4 }];
+    const url = `${ADMIN}/floor-plans/${created.id}`;
+    expect(FloorPlan.parse((await send("PATCH", url, editor, { cameraRoute })).json()).cameraRoute).toEqual(cameraRoute);
+    expect((await send("PATCH", url, editor, { cameraRoute: [{ x: 1.2, y: 0.5 }] })).statusCode).toBe(400);
+    expect((await send("PATCH", url, editor, { cameraRoute: Array.from({ length: 101 }, () => ({ x: 0.5, y: 0.5 })) })).statusCode).toBe(400);
+    expect((await send("PATCH", url, viewer, { cameraRoute: [] })).statusCode).toBe(403);
+    expect((await send("PATCH", url, ownerB, { cameraRoute: [] })).statusCode).toBe(404);
+    expect((await send("DELETE", url, editor)).statusCode).toBe(204);
+  });
+
   it("rejects non-positive dimensions", async () => {
     const res = await send("POST", `${ADMIN}/developments/${ctx.fx.devA}/floor-plans`, editor, { ...floorPlanBody, width: 0 });
     expect(res.statusCode).toBe(400);
