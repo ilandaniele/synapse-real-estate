@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 
 export const API = "http://localhost:4000";
 export const ADMIN = "http://localhost:3001";
+export const PNG_1X1 = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 export const E2E_PASSWORD = "e2e-password-123";
 
 /** Waits until the 360 viewer settles (ready, or a documented fallback when WebGL is unavailable). */

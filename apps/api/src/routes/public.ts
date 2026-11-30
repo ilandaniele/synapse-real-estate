@@ -8,6 +8,7 @@ import { hashIp } from "../lib/auth";
 import { badRequest, notFound } from "../lib/errors";
 import { enqueueWebhookEvent } from "../lib/webhooks";
 import { SlugParams } from "../lib/params";
+import { organizationToContract } from "../lib/mappers";
 import { organizationColumns } from "./admin/organization";
 
 export interface PublicRouteOptions {
@@ -52,7 +53,7 @@ export default async function publicRoutes(app: FastifyInstance, opts: PublicRou
 
     reply.header("Cache-Control", "public, max-age=30, stale-while-revalidate=300");
     return OrganizationPortfolio.parse({
-      organization: rows[0]!.organization,
+      organization: organizationToContract(app.config, rows[0]!.organization),
       developments: rows.filter((row) => row.development !== null).map(({ organization: _, ...rest }) => rest),
     });
   });

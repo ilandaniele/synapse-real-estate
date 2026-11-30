@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, adminLogin } from "./helpers";
+import { ADMIN, adminLogin, PNG_1X1 } from "./helpers";
 
-const PNG_1X1 = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
 
 async function openDevelopmentTab(page: Page, tab: string) {
   await page.goto(`${ADMIN}/developments`);

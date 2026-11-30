@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray, type SQL } from "drizzle-orm";
-import type { Amenity, Asset, Building, PaymentPlan, ConstructionUpdate, Development, FloorPlan, GalleryItem, Hotspot, Job, Lead, PointOfInterest, Reservation, Scene, Unit } from "@synapse/contracts";
+import type { Amenity, Asset, Organization, Building, PaymentPlan, ConstructionUpdate, Development, FloorPlan, GalleryItem, Hotspot, Job, Lead, PointOfInterest, Reservation, Scene, Unit } from "@synapse/contracts";
 import {
   sceneHotspots,
   scenes,
@@ -17,6 +17,13 @@ import { mediaUrl } from "./storage";
 type Row<T extends keyof typeof schema> = (typeof schema)[T] extends { $inferSelect: infer R } ? R : never;
 
 export const iso = (d: Date) => d.toISOString();
+
+export function organizationToContract(
+  config: Config,
+  { logoPath, ...org }: Pick<Row<"organizations">, "name" | "slug" | "tagline" | "brandColor" | "logoPath">,
+): Organization {
+  return { ...org, logoUrl: mediaUrl(config, logoPath) };
+}
 
 export function developmentToContract(config: Config, d: Row<"developments">): Development {
   return {

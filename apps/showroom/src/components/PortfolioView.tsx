@@ -72,6 +72,11 @@ export function PortfolioView() {
     <div style={{ "--brand": organization.brandColor } as CSSProperties} data-testid="portfolio">
       <section className="bg-[var(--brand)] px-4 py-16 text-white lg:px-8 lg:py-24" data-testid="portfolio-brand">
         <div className="mx-auto max-w-[1600px]">
+          {organization.logoUrl ? (
+            <div className="mb-8 w-fit rounded-2xl bg-white p-4 shadow-lg lg:p-6">
+              <img src={organization.logoUrl} alt={organization.name} data-testid="portfolio-logo" className="h-20 w-auto max-w-[min(80vw,28rem)] object-contain lg:h-32" />
+            </div>
+          ) : null}
           <p className="text-sm tracking-[0.2em] text-white/70 uppercase">{t.portfolio.title}</p>
           <h1 className="mt-3 text-4xl font-semibold text-balance lg:text-6xl" data-testid="portfolio-name">
             {organization.name}

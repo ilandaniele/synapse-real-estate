@@ -155,6 +155,13 @@
       "when": 1796002149259,
       "tag": "0021_building_marker_position",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1796005031500,
+      "tag": "0022_organization_logo",
+      "breakpoints": true
     }
   ]
 }

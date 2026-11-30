@@ -1,6 +1,12 @@
+import { existsSync } from "node:fs";
+import { createRequire } from "node:module";
+import path from "node:path";
+import type SharpFn from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Organization, OrganizationPortfolio } from "@synapse/contracts";
-import { ADMIN, createTestContext, EMAILS, type TestContext } from "./helpers";
+import { ADMIN, createTestContext, EMAILS, uploadFile, type TestContext } from "./helpers";
+
+const sharp = createRequire(path.resolve(import.meta.dirname, "../../../workers/asset-processing/package.json"))("sharp") as typeof SharpFn;
 
 let ctx: TestContext;
 let owner: string;
@@ -42,6 +48,35 @@ describe("organization branding (admin)", () => {
     expect(res.json()).toMatchObject({ slug: "org-a", tagline: "Casas frente al mar", brandColor: "#1d4ed8" });
     const other = await ctx.app.inject({ method: "GET", url: ORG_URL, headers: { cookie: ownerB } });
     expect(other.json()).toMatchObject({ slug: "org-b", tagline: "", brandColor: "#0b1220" });
+  });
+});
+
+describe("organization logo", () => {
+  it("publishes an uploaded logo, shows it on the portfolio and removes it with null", async () => {
+    const png = await sharp({ create: { width: 64, height: 32, channels: 3, background: "#1d4ed8" } }).png().toBuffer();
+    const { assetId } = await uploadFile(ctx, owner, "logo.png", png);
+    const res = await patch(owner, { logoAssetId: assetId });
+    expect(res.statusCode).toBe(200);
+    const published = `published/${ctx.fx.orgA}/${assetId}.png`;
+    expect(Organization.parse(res.json()).logoUrl).toMatch(new RegExp(`/media/${published}$`));
+    expect(existsSync(path.join(ctx.storageDir, published))).toBe(true);
+
+    expect((await patch(owner, { tagline: "Casas frente al mar" })).json().logoUrl).toMatch(/\.png$/);
+    expect(OrganizationPortfolio.parse((await portfolio("org-a")).json()).organization.logoUrl).toMatch(/\.png$/);
+
+    const cleared = await patch(owner, { logoAssetId: null });
+    expect(cleared.statusCode).toBe(200);
+    expect(cleared.json().logoUrl).toBeNull();
+  });
+
+  it("rejects non-image assets, unknown ids and another organization's asset (400)", async () => {
+    const pdf = await uploadFile(ctx, owner, "memoria.pdf", Buffer.from("%PDF-1.4 test"));
+    if (pdf.assetId) expect((await patch(owner, { logoAssetId: pdf.assetId })).statusCode).toBe(400);
+    expect((await patch(owner, { logoAssetId: "00000000-0000-4000-8000-000000000000" })).statusCode).toBe(400);
+    expect((await patch(owner, { logoAssetId: "no-es-uuid" })).statusCode).toBe(400);
+    const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: "#000" } }).png().toBuffer();
+    const foreign = await uploadFile(ctx, ownerB, "logo-b.png", png);
+    expect((await patch(owner, { logoAssetId: foreign.assetId })).statusCode).toBe(400);
   });
 });
 

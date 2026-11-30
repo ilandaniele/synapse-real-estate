@@ -242,10 +242,10 @@ export const OrganizationBranding = z.object({
   brandColor: BrandColor,
 });
 export type OrganizationBranding = z.infer<typeof OrganizationBranding>;
-export const OrganizationBrandingPatch = OrganizationBranding.partial();
+export const OrganizationBrandingPatch = OrganizationBranding.partial().extend({ logoAssetId: Uuid.nullable().optional() });
 export type OrganizationBrandingPatch = z.infer<typeof OrganizationBrandingPatch>;
 
-export const Organization = OrganizationBranding.extend({ slug: Slug });
+export const Organization = OrganizationBranding.extend({ slug: Slug, logoUrl: z.string().nullable().default(null) });
 export type Organization = z.infer<typeof Organization>;
 
 /** A published development as listed on its organization's portfolio. */
