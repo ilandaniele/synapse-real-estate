@@ -30,6 +30,15 @@ test.describe("Flujo V — comparar materiales de una estancia", () => {
     await expect(page.getByTestId("tour-variant-original")).toHaveAttribute("aria-pressed", "true");
   });
 
+  test("quien navega en inglés ve el material traducido", async ({ browser }) => {
+    const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, locale: "en-US" });
+    const page = await context.newPage();
+    await page.goto("/tour/villa-6?scene=living");
+    await waitForPanorama(page, "living");
+    await expect(page.getByTestId("tour-variants").getByRole("button", { name: "Porcelain tile" })).toBeVisible();
+    await context.close();
+  });
+
   test("las variantes no aparecen como estancias propias del recorrido", async ({ page }) => {
     await page.goto("/tour/villa-6?scene=living");
     await waitForPanorama(page, "living");

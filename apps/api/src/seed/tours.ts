@@ -250,7 +250,7 @@ export async function insertTour(tx: Executor, owner: { organizationId: string; 
       unitId,
       slug: v.slug,
       name: s.name,
-      translations: inEnglish({ name: s.name }),
+      translations: inEnglish({ name: s.name, variantLabel: v.label }),
       sortOrder: index,
       ...mediaColumns(v),
       initialYaw: s.initialView.yaw,

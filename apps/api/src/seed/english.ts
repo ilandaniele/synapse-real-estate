@@ -5,6 +5,9 @@ const ENGLISH: Record<string, string> = {
   "Desarrollo residencial de ocho villas independientes con piscina privada, parcelas amplias y acceso a la playa en cinco minutos. Datos y renders ficticios para demostración.":
     "Residential development of eight detached villas with private pools, large plots and the beach five minutes away. Fictional data and renders for demonstration.",
   Sur: "South",
+  Porcelanato: "Porcelain tile",
+  Contemporáneo: "Contemporary",
+  Mediterráneo: "Mediterranean",
   Sureste: "Southeast",
   Suroeste: "Southwest",
   "Villa de tres dormitorios en el sector norte, con jardín privado y porche cubierto.": "Three-bedroom villa in the north sector, with a private garden and a covered porch.",

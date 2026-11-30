@@ -29,6 +29,11 @@ describe("content translations", () => {
     expect(scene.statusCode).toBe(200);
     expect(Scene.parse(scene.json()).translations).toEqual({ en: { name: "Living room" } });
 
+    const variant = await send("PATCH", `${ADMIN}/scenes/${ctx.fx.sceneA1}`, { translations: { en: { name: "Living room", variantLabel: "Porcelain tile" } } });
+    expect(Scene.parse(variant.json()).translations).toEqual({ en: { name: "Living room", variantLabel: "Porcelain tile" } });
+    const tooLong = await send("PATCH", `${ADMIN}/scenes/${ctx.fx.sceneA1}`, { translations: { en: { variantLabel: "x".repeat(41) } } });
+    expect(tooLong.statusCode).toBe(400);
+
     const hotspot = await send("POST", `${ADMIN}/scenes/${ctx.fx.sceneA1}/hotspots`, {
       type: "INFO",
       label: "Chimenea",

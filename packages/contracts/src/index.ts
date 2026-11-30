@@ -31,7 +31,7 @@ const translationsOf = <F extends z.ZodRawShape>(fields: F) =>
 const text = (max: number) => z.string().trim().max(max);
 
 const HotspotTranslations = translationsOf({ label: text(80), description: text(500) });
-const SceneTranslations = translationsOf({ name: text(80) });
+const SceneTranslations = translationsOf({ name: text(80), variantLabel: text(40) });
 const FloorPlanTranslations = translationsOf({ name: text(120) });
 const GalleryItemTranslations = translationsOf({ title: text(120) });
 const PointOfInterestTranslations = translationsOf({ name: text(120), distanceText: text(80), description: text(1000) });

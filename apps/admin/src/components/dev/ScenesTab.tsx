@@ -213,7 +213,7 @@ function SceneDialog({ developmentId, target, units, scenes, sceneCount, onClose
             setSlug(e.target.value);
           }}
         />
-        <EnglishFields fields={[{ name: "name", label: "Nombre" }]} {...english} errors={errors} testId="scene-field-en" />
+        <EnglishFields fields={variantOf ? [{ name: "name", label: "Nombre" }, { name: "variantLabel", label: "Material de la variante" }] : [{ name: "name", label: "Nombre" }]} {...english} errors={errors} testId="scene-field-en" />
         <SelectField label="Unidad" value={unitId} error={errors.unitId} testId="scene-field-unit" onChange={(e) => setUnitId(e.target.value)}>
           <option value="">Sin unidad (común)</option>
           {units.map((u) => (
