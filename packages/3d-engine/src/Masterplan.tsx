@@ -45,7 +45,7 @@ export interface MasterplanProps {
   onFloorSelect?: (floor: MasterplanFloor | null) => void;
   /** Villa shown without roof: walls clipped above the ground floor and its interior revealed. */
   cutawayUnitId?: string | null;
-  /** Villa whose balcony the camera stands on, looking away from the development. */
+  /** Unit whose balcony the camera stands on (a villa, or its floor of a tower), looking away from the development. */
   balconyUnitId?: string | null;
 }
 

@@ -84,6 +84,13 @@ test.describe("Flujo O — edificios y disponibilidad por piso", () => {
     await expect(floor).toHaveAttribute("aria-pressed", "false");
     await expect(page.getByTestId("unit-count")).not.toContainText(/^1 /);
 
+    await page.getByTestId("unit-row-V3").click();
+    const card = page.getByTestId("unit-card");
+    await expect(card.getByTestId("unit-card-cutaway")).toHaveCount(0);
+    await card.getByTestId("unit-card-balcony").click();
+    await expect(card.getByTestId("unit-card-balcony")).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("masterplan-canvas")).toHaveAttribute("data-balcony-unit", /.+/);
+
     await page.goto("/unidades/villa-3");
     await expect(page.getByTestId("unit-sheet")).toContainText("Torre E2E");
     await expect(page.getByTestId("unit-sheet")).toContainText("Piso 2");

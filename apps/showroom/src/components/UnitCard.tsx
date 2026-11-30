@@ -17,6 +17,7 @@ export const BTN_SECONDARY =
 export type UnitView = "cutaway" | "balcony";
 
 const VIEW_ICONS: Record<UnitView, LucideIcon> = { cutaway: Layers, balcony: Eye };
+const ALL_VIEWS = Object.keys(VIEW_ICONS) as UnitView[];
 
 interface UnitCardProps {
   unit: Unit;
@@ -25,10 +26,11 @@ interface UnitCardProps {
   /** Active 3D view of the unit; the view toggles are hidden without a handler. */
   view?: UnitView | null;
   onToggleView?: (view: UnitView) => void;
+  views?: readonly UnitView[];
 }
 
 /** Floating unit summary shown over the masterplan; in the roofless view it lists every floor area. */
-export function UnitCard({ unit, hasTour, onClose, view = null, onToggleView }: UnitCardProps) {
+export function UnitCard({ unit, hasTour, onClose, view = null, onToggleView, views = ALL_VIEWS }: UnitCardProps) {
   const { locale, t } = useI18n();
   const cutaway = view === "cutaway";
   return (
@@ -88,7 +90,7 @@ export function UnitCard({ unit, hasTour, onClose, view = null, onToggleView }: 
           </Link>
         ) : null}
         {onToggleView
-          ? (Object.keys(VIEW_ICONS) as UnitView[]).map((kind) => {
+          ? views.map((kind) => {
               const Icon = VIEW_ICONS[kind];
               const pressed = view === kind;
               return (

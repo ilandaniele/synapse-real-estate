@@ -24,6 +24,7 @@ import {
 import { applyUnitVisual, prepareModel, setCutaway, setInteriorGlow } from "./scene-prep";
 import { AmenityLabel, type MasterplanAmenity } from "./AmenityLabel";
 import { BuildingTower, type MasterplanBuilding, type MasterplanFloor } from "./BuildingTower";
+import { towerFloorView } from "./tower";
 import { UnitLabel } from "./UnitLabel";
 
 export interface MasterplanModelProps {
@@ -170,12 +171,18 @@ export function MasterplanModel({
   const selectedUnit = selectedUnitId ? units.find((u) => u.id === selectedUnitId) : undefined;
 
   const eye = useMemo(() => {
-    const node = balconyUnitId ? prepared.units.get(balconyUnitId) : undefined;
-    if (!node) return null;
-    const [vx, , vz] = boxCenter(node.box);
+    if (!balconyUnitId) return null;
     const [cx, , cz] = boxCenter(villasBox ?? bounds);
-    return balconyView(node.building, node.ground, [vx - cx, 0, vz - cz]);
-  }, [prepared, balconyUnitId, villasBox, bounds]);
+    const node = prepared.units.get(balconyUnitId);
+    if (node) {
+      const [vx, , vz] = boxCenter(node.box);
+      return balconyView(node.building, node.ground, [vx - cx, 0, vz - cz]);
+    }
+    const unit = unitsRef.current.find((u) => u.id === balconyUnitId);
+    const tower = unit ? buildings.find((b) => b.id === unit.buildingId)?.markerPosition : null;
+    if (!unit || !tower || unit.floorLevel === null) return null;
+    return towerFloorView(tower, unit.floorLevel, [tower[0] - cx, 0, tower[2] - cz]);
+  }, [prepared, balconyUnitId, villasBox, bounds, buildings]);
 
   const outline = useMemo(() => {
     if (!selectedNode) return null;

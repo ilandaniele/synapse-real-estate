@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useMemo, useState } from "react";
 import { ListFilter, X } from "lucide-react";
-import type { DevelopmentManifest } from "@synapse/contracts";
+import type { DevelopmentManifest, Unit } from "@synapse/contracts";
 import { DEFAULT_HOUR, INTL_LOCALE, PUBLIC_STATUSES, STATUS_LABELS, STATUS_META } from "@synapse/domain";
 import { EmptyState, Price, Spinner } from "@synapse/ui";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -29,6 +29,9 @@ function ViewerLoading() {
     </div>
   );
 }
+
+const VILLA_VIEWS: UnitView[] = ["cutaway", "balcony"];
+const TOWER_VIEWS: UnitView[] = ["balcony"];
 
 export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) {
   const { development, units: rawUnits, scenes, amenities, buildings } = manifest;
@@ -56,6 +59,10 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
   const selected = useMemo(() => units.find((u) => u.code === selectedCode) ?? null, [units, selectedCode]);
   const view = selected !== null && unitView?.code === selected.code ? unitView.kind : null;
   const viewUnitId = (kind: UnitView) => (view === kind ? selected!.id : null);
+  const unitViews = (unit: Unit): UnitView[] => {
+    if (unit.buildingId === null) return VILLA_VIEWS;
+    return buildings.some((b) => b.id === unit.buildingId && b.markerPosition) ? TOWER_VIEWS : [];
+  };
 
   const onSelect = useCallback(
     (id: string | null) => {
@@ -207,7 +214,8 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
             hasTour={unitHasTour(scenes, selected.id)}
             onClose={() => selectUnit(null)}
             view={view}
-            onToggleView={selected.buildingId === null ? (kind) => setUnitView(view === kind ? null : { code: selected.code, kind }) : undefined}
+            onToggleView={unitViews(selected).length > 0 ? (kind) => setUnitView(view === kind ? null : { code: selected.code, kind }) : undefined}
+            views={unitViews(selected)}
           />
         </div>
       ) : amenity ? (
