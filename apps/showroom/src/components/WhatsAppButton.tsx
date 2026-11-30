@@ -1,18 +1,22 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useManifest } from "@/lib/query";
-import { whatsappLink } from "@/lib/whatsapp";
+import { useShowroomStore } from "@/lib/store";
+import { currentUnitName, whatsappLink } from "@/lib/whatsapp";
 
 /** Floating chat button, shown only when the development has a WhatsApp number. */
 export function WhatsAppButton() {
   const { data } = useManifest();
   const { t } = useI18n();
+  const pathname = usePathname();
+  const selectedUnitCode = useShowroomStore((s) => s.selectedUnitCode);
   const number = data?.development.whatsappNumber;
   if (!data || !number) return null;
   return (
     <a
-      href={whatsappLink(number, t.whatsapp.message(data.development.name))}
+      href={whatsappLink(number, t.whatsapp.message(data.development.name, currentUnitName(data.units, pathname, selectedUnitCode)))}
       target="_blank"
       rel="noopener noreferrer"
       data-testid="whatsapp-button"
