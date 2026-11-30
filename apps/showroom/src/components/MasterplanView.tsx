@@ -31,11 +31,12 @@ function ViewerLoading() {
 }
 
 export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) {
-  const { development, units: rawUnits, scenes, amenities } = manifest;
+  const { development, units: rawUnits, scenes, amenities, buildings } = manifest;
   const units = useMemo(() => sortUnits(rawUnits), [rawUnits]);
   const legend = useMemo(() => PUBLIC_STATUSES.filter((s) => units.some((u) => u.status === s)), [units]);
   const filters = useShowroomStore((s) => s.filters);
   const resetFilters = useShowroomStore((s) => s.resetFilters);
+  const setFilter = useShowroomStore((s) => s.setFilter);
   const selectedCode = useShowroomStore((s) => s.selectedUnitCode);
   const selectUnit = useShowroomStore((s) => s.selectUnit);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -88,6 +89,9 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
         locale={locale}
         hour={hour}
         amenities={amenities}
+        buildings={buildings}
+        selectedFloor={filters.floor}
+        onFloorSelect={(floor) => setFilter("floor", floor)}
         selectedAmenityId={amenityId}
         cutawayUnitId={viewUnitId("cutaway")}
         balconyUnitId={viewUnitId("balcony")}

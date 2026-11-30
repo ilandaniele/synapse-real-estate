@@ -201,7 +201,7 @@ export function paymentPlanToContract(p: Row<"paymentPlans">): PaymentPlan {
 }
 
 export function buildingToContract(b: Row<"buildings">): Building {
-  return { id: b.id, developmentId: b.developmentId, code: b.code, name: b.name, floors: b.floors };
+  return { id: b.id, developmentId: b.developmentId, code: b.code, name: b.name, floors: b.floors, markerPosition: b.markerPosition ?? null };
 }
 
 export function assetToContract(a: Row<"assets">): Asset {

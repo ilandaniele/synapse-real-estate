@@ -23,6 +23,7 @@ import {
 } from "./helpers";
 import { applyUnitVisual, prepareModel, setCutaway, setInteriorGlow } from "./scene-prep";
 import { AmenityLabel, type MasterplanAmenity } from "./AmenityLabel";
+import { BuildingTower, type MasterplanBuilding, type MasterplanFloor } from "./BuildingTower";
 import { UnitLabel } from "./UnitLabel";
 
 export interface MasterplanModelProps {
@@ -41,6 +42,9 @@ export interface MasterplanModelProps {
   amenities: MasterplanAmenity[];
   selectedAmenityId: string | null;
   onAmenitySelect: (amenityId: string) => void;
+  buildings: MasterplanBuilding[];
+  selectedFloor: MasterplanFloor | null;
+  onFloorSelect: (floor: MasterplanFloor | null) => void;
   cutawayUnitId: string | null;
   balconyUnitId: string | null;
 }
@@ -62,6 +66,9 @@ export function MasterplanModel({
   amenities,
   selectedAmenityId,
   onAmenitySelect,
+  buildings,
+  selectedFloor,
+  onFloorSelect,
   cutawayUnitId,
   balconyUnitId,
 }: MasterplanModelProps) {
@@ -247,6 +254,20 @@ export function MasterplanModel({
             ) : null,
           )
         : null}
+
+      {buildings.map(({ markerPosition, ...building }) =>
+        markerPosition ? (
+          <BuildingTower
+            key={building.id}
+            building={{ ...building, markerPosition }}
+            units={units}
+            selectedLevel={selectedFloor?.buildingId === building.id ? selectedFloor.level : null}
+            onFloorSelect={onFloorSelect}
+            showLabels={showLabels}
+            locale={locale}
+          />
+        ) : null,
+      )}
 
       <CameraRig overall={bounds} villas={villasBox} focus={selectedNode ? selectedNode.box : null} preset={cameraPreset} eye={eye} />
     </>

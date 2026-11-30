@@ -8,6 +8,7 @@ import { DEFAULT_HOUR, DEFAULT_LOCALE, type Locale } from "@synapse/domain";
 import { daylightAt } from "./daylight";
 import type { CameraPreset } from "./helpers";
 import type { MasterplanAmenity } from "./AmenityLabel";
+import type { MasterplanBuilding, MasterplanFloor } from "./BuildingTower";
 import { MasterplanErrorBoundary } from "./MasterplanErrorBoundary";
 import { MasterplanModel } from "./MasterplanModel";
 import { MasterplanStyles } from "./MasterplanStyles";
@@ -38,6 +39,10 @@ export interface MasterplanProps {
   amenities?: MasterplanAmenity[];
   selectedAmenityId?: string | null;
   onAmenitySelect?: (amenityId: string) => void;
+  /** Buildings with a `markerPosition` rise as towers whose floors are coloured by availability. */
+  buildings?: MasterplanBuilding[];
+  selectedFloor?: MasterplanFloor | null;
+  onFloorSelect?: (floor: MasterplanFloor | null) => void;
   /** Villa shown without roof: walls clipped above the ground floor and its interior revealed. */
   cutawayUnitId?: string | null;
   /** Villa whose balcony the camera stands on, looking away from the development. */
@@ -46,6 +51,8 @@ export interface MasterplanProps {
 
 const NO_AMENITIES: MasterplanAmenity[] = [];
 const ignoreAmenity = () => {};
+const NO_BUILDINGS: MasterplanBuilding[] = [];
+const ignoreFloor = () => {};
 
 type GlSupport = "unknown" | "yes" | "no";
 
@@ -80,6 +87,9 @@ export function Masterplan({
   amenities = NO_AMENITIES,
   selectedAmenityId = null,
   onAmenitySelect = ignoreAmenity,
+  buildings = NO_BUILDINGS,
+  selectedFloor = null,
+  onFloorSelect = ignoreFloor,
   cutawayUnitId = null,
   balconyUnitId = null,
 }: MasterplanProps) {
@@ -161,6 +171,9 @@ export function Masterplan({
                 amenities={amenities}
                 selectedAmenityId={selectedAmenityId}
                 onAmenitySelect={onAmenitySelect}
+                buildings={buildings}
+                selectedFloor={selectedFloor}
+                onFloorSelect={onFloorSelect}
                 cutawayUnitId={cutawayUnitId}
                 balconyUnitId={balconyUnitId}
               />

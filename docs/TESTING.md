@@ -119,7 +119,9 @@ Specs (`tests/e2e`):
 | `i18n` | Switch to English: `lang`, menu, heading, unit count, status filter and page title change, the choice survives a reload, and switching back restores Spanish; with no cookie an `en-US` browser gets English; in English the tour rooms, hotspot and unit description show the seeded translations while the untranslated unit name stays in Spanish |
 | `a11y-touch-visual` | Tab through the main menu with visible focus; at 1024 px the header fits the width and the menu opens from its button; select a villa with the keyboard; accessibility-tree snapshots (what a screen reader is given) of the main menu, Villa 3's card and the contact form with its errors; mobile menu, tap a villa, swipe the panorama and tap a hotspot; a two-finger pinch zooms the masterplan in (the gap between the V1 and V7 labels grows); 15 visual baselines (5 pages × 3 projects, 3D canvas masked) |
 
-**Last full run (2026-11-29, after the property type filter, the unit-aware WhatsApp message and the Villa 7 balcony panorama): 80 passed, 0 failed, 2 skipped (3.1 min); `pnpm typecheck`, `pnpm test` (API 253 passed, 6 skipped; showroom 30) and `pnpm build` exit 0.**
+**Last full run (2026-11-29, after the 3D building tower with floors by availability in the masterplan): 80 passed, 0 failed, 2 skipped (3.2 min); `pnpm typecheck`, `pnpm test` (API 254 passed, 6 skipped; 3d-engine 32; showroom 30) and `pnpm build` exit 0. `flow-o` now places the tower from the admin and toggles the floor filter in `/masterplan`.**
+
+Previous run (2026-11-29, after the property type filter, the unit-aware WhatsApp message and the Villa 7 balcony panorama): 80 passed, 0 failed, 2 skipped (3.1 min); `pnpm typecheck`, `pnpm test` (API 253 passed, 6 skipped; showroom 30) and `pnpm build` exit 0.
 
 Previous run (2026-11-29, after collapsing the header menu below 1280 px): 80 passed, 0 failed, 2 skipped (2.9 min); `pnpm typecheck`, `pnpm test` (API 253 passed, 6 skipped; showroom 27) and `pnpm build` exit 0.
 

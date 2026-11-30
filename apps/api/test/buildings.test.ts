@@ -34,6 +34,20 @@ describe("buildings CRUD", () => {
     expect((await send("DELETE", `${ADMIN}/buildings/${building.id}`, editor)).statusCode).toBe(404);
   });
 
+  it("stores, keeps on unrelated patches and clears the tower position in the masterplan", async () => {
+    const building = await createBuilding();
+    expect(building.markerPosition).toBeNull();
+    const placed = await send("PATCH", `${ADMIN}/buildings/${building.id}`, editor, { markerPosition: [12.5, 0, -30] });
+    expect(Building.parse(placed.json()).markerPosition).toEqual([12.5, 0, -30]);
+    const renamed = await send("PATCH", `${ADMIN}/buildings/${building.id}`, editor, { name: "Torre Sur" });
+    expect(Building.parse(renamed.json()).markerPosition).toEqual([12.5, 0, -30]);
+    const cleared = await send("PATCH", `${ADMIN}/buildings/${building.id}`, editor, { markerPosition: null });
+    expect(Building.parse(cleared.json()).markerPosition).toBeNull();
+    for (const invalid of [[1, 2], [1, 2, "3"], [0, 0, 10001]]) {
+      expect((await send("PATCH", `${ADMIN}/buildings/${building.id}`, editor, { markerPosition: invalid })).statusCode, JSON.stringify(invalid)).toBe(400);
+    }
+  });
+
   it("validates fields and rejects a duplicate code (409)", async () => {
     for (const invalid of [{ code: " " }, { name: "" }, { floors: 0 }, { floors: 201 }, { floors: 2.5 }]) {
       expect((await send("POST", list(), editor, { code: "X", name: "X", floors: 3, ...invalid })).statusCode, JSON.stringify(invalid)).toBe(400);

@@ -8,6 +8,7 @@ import { keys, useBuildings } from "@/lib/queries";
 import { useCan } from "@/lib/session";
 import { apiFieldErrors, parseNumber, zodFieldErrors, type FieldErrors } from "@/lib/forms";
 import { ConfirmDelete } from "../content";
+import { MarkerField, useMarkerInput } from "../MarkerField";
 import { Button, ErrorBanner, Modal, QueryBoundary, TableShell, TD, TextField, TH } from "../ui";
 
 type EditTarget = { mode: "create" } | { mode: "edit"; building: Building };
@@ -78,6 +79,7 @@ function BuildingDialog({ developmentId, target, onClose }: { developmentId: str
   const [code, setCode] = useState(building?.code ?? "");
   const [name, setName] = useState(building?.name ?? "");
   const [floors, setFloors] = useState(String(building?.floors ?? 1));
+  const marker = useMarkerInput(building?.markerPosition);
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
 
   const refresh = () => {
@@ -98,7 +100,7 @@ function BuildingDialog({ developmentId, target, onClose }: { developmentId: str
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
-    const parsed = BuildingInput.safeParse({ code: code.trim(), name: name.trim(), floors: parseNumber(floors) });
+    const parsed = BuildingInput.safeParse({ code: code.trim(), name: name.trim(), floors: parseNumber(floors), markerPosition: marker.parsed });
     if (!parsed.success) {
       setClientErrors(zodFieldErrors(parsed.error));
       return;
@@ -115,6 +117,7 @@ function BuildingDialog({ developmentId, target, onClose }: { developmentId: str
         <TextField label="Código" value={code} error={errors.code} testId="building-field-code" onChange={(e) => setCode(e.target.value)} />
         <TextField label="Nombre" value={name} error={errors.name} testId="building-field-name" onChange={(e) => setName(e.target.value)} />
         <TextField label="Pisos" inputMode="numeric" value={floors} error={errors.floors} hint="Planta baja incluida" testId="building-field-floors" onChange={(e) => setFloors(e.target.value)} />
+        <MarkerField legend="Torre en el masterplan (opcional)" values={marker.values} setValues={marker.setValues} errors={errors} testId="building-field-marker" />
         <div className="flex flex-col gap-2 md:col-span-3">
           <ErrorBanner error={save.error} testId="building-form-error" />
           <div>

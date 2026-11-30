@@ -148,6 +148,13 @@
       "when": 1795900175674,
       "tag": "0020_scene_variant",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1796002149259,
+      "tag": "0021_building_marker_position",
+      "breakpoints": true
     }
   ]
 }

@@ -162,6 +162,7 @@ export const Building = z.object({
   code: z.string(),
   name: z.string(),
   floors: z.number().int(),
+  markerPosition: ModelPoint.nullable().default(null),
 });
 export type Building = z.infer<typeof Building>;
 
@@ -464,9 +465,10 @@ export const BuildingInput = z.object({
   code: z.string().trim().min(1).max(40),
   name: z.string().trim().min(1).max(120),
   floors: z.number().int().min(1).max(200),
+  markerPosition: ModelPointInput.nullable().default(null),
 });
 export type BuildingInput = z.infer<typeof BuildingInput>;
-export const BuildingPatch = BuildingInput.partial();
+export const BuildingPatch = BuildingInput.extend({ markerPosition: ModelPointInput.nullable() }).partial();
 
 export const NewPassword = z.string().min(12).max(200);
 export const PasswordChangeInput = z.object({ currentPassword: z.string().min(1).max(200), newPassword: NewPassword });

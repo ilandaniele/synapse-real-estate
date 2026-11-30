@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ADMIN, adminLogin } from "./helpers";
+import { ADMIN, adminLogin, waitForMasterplan } from "./helpers";
 
 async function openDevelopmentTab(page: Page, tab: string) {
   await page.goto(`${ADMIN}/developments`);
@@ -25,6 +25,9 @@ test.describe("Flujo O — edificios y disponibilidad por piso", () => {
     await form.getByTestId("building-save").click();
     await expect(form.getByTestId("building-field-floors")).toHaveAttribute("aria-invalid", "true");
     await form.getByTestId("building-field-floors").fill("3");
+    await form.getByTestId("building-field-marker-x").fill("0");
+    await form.getByTestId("building-field-marker-y").fill("0");
+    await form.getByTestId("building-field-marker-z").fill("0");
     await form.getByTestId("building-save").click();
     await expect(page.getByTestId("building-row")).toHaveCount(1);
 
@@ -50,6 +53,18 @@ test.describe("Flujo O — edificios y disponibilidad por piso", () => {
     await chips.first().click();
     await expect(page.getByTestId("units-grid").locator("li")).not.toHaveCount(1);
 
+    await page.goto("/masterplan");
+    await waitForMasterplan(page);
+    const floor = page.getByTestId("masterplan-floor-TE2E-2");
+    await expect(floor).toContainText("1/1");
+    await expect(page.getByTestId("masterplan-floor-TE2E-0")).toBeDisabled();
+    await floor.click();
+    await expect(floor).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("unit-count")).toContainText(/^1 /);
+    await floor.click();
+    await expect(floor).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByTestId("unit-count")).not.toContainText(/^1 /);
+
     await page.goto("/unidades/villa-3");
     await expect(page.getByTestId("unit-sheet")).toContainText("Torre E2E");
     await expect(page.getByTestId("unit-sheet")).toContainText("Piso 2");
@@ -65,6 +80,9 @@ test.describe("Flujo O — edificios y disponibilidad por piso", () => {
     await visitor.goto("/unidades");
     await expect(visitor.getByTestId("units-grid")).toBeVisible();
     await expect(visitor.getByTestId("building-floors")).toHaveCount(0);
+    await visitor.goto("/masterplan");
+    await waitForMasterplan(visitor);
+    await expect(visitor.getByTestId("masterplan-floor-TE2E-2")).toHaveCount(0);
     await visitor.close();
   });
 });

@@ -154,6 +154,7 @@ export const buildings = pgTable(
     code: text("code").notNull(),
     name: text("name").notNull(),
     floors: integer("floors").notNull().default(1),
+    markerPosition: jsonb("marker_position").$type<[number, number, number] | null>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
