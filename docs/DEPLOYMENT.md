@@ -249,6 +249,17 @@ encuadra solo las villas, y las etiquetas de los hotspots del tour se corren hac
 Verificado en producción con Playwright en Pixel 7: las 7 etiquetas del masterplan y la del punto de información
 entran en el ancho.
 
+Redespliegue del 2026-11-30 de todo el stack (commit `e9527fa`): backup previo `20261130T205345Z` y la imagen
+anterior etiquetada `synapse-app:prev-20261130` (volver atrás: `docker tag synapse-app:prev-20261130 synapse-app:latest`
+y `up -d --no-build api asset-worker showroom admin`). Imagen construida en 56 s y copiada en 418 s;
+`up -d --no-build api asset-worker showroom admin`. Al arrancar el API corrieron las migraciones hasta `0023`
+(24 en `drizzle.__drizzle_migrations`; `buildings`, `amenities` y `construction_updates` existen). El
+`masterplan.glb` con interiores (para «Vista sin techo») se copió con `docker cp`; el anterior quedó como
+`masterplan.20261123.glb`. Verificado con Playwright en 1920 px: en Villa 6 «Vista sin techo» y «Vista desde el
+balcón» funcionan; `/proyectos`, `/obra`, `/unidades`, `/areas`, `/ubicacion` y `/login` del admin responden 200.
+Los tours de Blender Cycles no están en producción: no se cargaron nunca, porque viven en datos del seed y en
+producción no se re-siembra.
+
 ### Instalación en la VM
 ```bash
 sudo apt-get update && sudo apt-get install -y docker.io docker-compose-v2 git
