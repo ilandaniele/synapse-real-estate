@@ -214,9 +214,14 @@ function placeholderVilla6Tour(panoramas: ReadonlyMap<string, PanoramaHint>): To
   };
 }
 
+/** The Blender tours exported under `demoDir`, one per villa of each rendered typology. */
+export function blenderTours(demoDir: string): TourSeed[] {
+  return BLENDER_TOURS.flatMap(({ unitCode, folder, app, styles }) => blenderTour(demoDir, unitCode, folder, app, styles) ?? []);
+}
+
 /** Blender tours when exported; the generated placeholder keeps Villa 6 touring on a clean checkout (CI, e2e). */
 export function demoTours(demoDir: string, panoramas: ReadonlyMap<string, PanoramaHint>, withBlender: boolean): TourSeed[] {
-  const blender = withBlender ? BLENDER_TOURS.flatMap(({ unitCode, folder, app, styles }) => blenderTour(demoDir, unitCode, folder, app, styles) ?? []) : [];
+  const blender = withBlender ? blenderTours(demoDir) : [];
   return blender.some((t) => t.unitCode === "V6") ? blender : [placeholderVilla6Tour(panoramas), ...blender];
 }
 

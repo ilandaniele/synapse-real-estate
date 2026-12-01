@@ -1,7 +1,7 @@
-import { and, eq, inArray, max } from "drizzle-orm";
+import { and, desc, eq, inArray, max } from "drizzle-orm";
 import { ZodError } from "zod";
 import { DevelopmentManifest, type Publication } from "@synapse/contracts";
-import { publications, users, type Db } from "@synapse/db";
+import { organizationMemberships, publications, users, type Db } from "@synapse/db";
 import { audit } from "./audit";
 import type { SessionClaims } from "./auth";
 import { conflict, HttpError, isUniqueViolation, notFound } from "./errors";
@@ -10,6 +10,41 @@ import { iso } from "./mappers";
 export async function nextVersion(db: Db, developmentId: string): Promise<number> {
   const [latest] = await db.select({ version: max(publications.version) }).from(publications).where(eq(publications.developmentId, developmentId));
   return (latest?.version ?? 0) + 1;
+}
+
+/** A development's latest publication with its publisher's membership, the actor scripts publish as. */
+export async function latestPublication(db: Db, developmentId: string) {
+  const [latest] = await db
+    .select({ snapshot: publications.snapshot, userId: organizationMemberships.userId, role: organizationMemberships.role })
+    .from(publications)
+    .innerJoin(
+      organizationMemberships,
+      and(eq(organizationMemberships.userId, publications.publishedBy), eq(organizationMemberships.organizationId, publications.organizationId)),
+    )
+    .where(eq(publications.developmentId, developmentId))
+    .orderBy(desc(publications.version))
+    .limit(1);
+  return latest && { ...latest, snapshot: DevelopmentManifest.parse(latest.snapshot) };
+}
+
+/**
+ * A manifest's content without its version stamp and the given keys. Object keys are sorted (jsonb does not keep
+ * their order), items with an id are sorted by it, and null values and empty objects are dropped.
+ */
+export function manifestContent(manifest: DevelopmentManifest, ignoredKeys: string[]): string {
+  const { version: _version, publishedAt: _publishedAt, ...content } = manifest;
+  return JSON.stringify(content, (key, value) => {
+    if (ignoredKeys.includes(key) || value === null) return undefined;
+    if (Array.isArray(value)) return [...value].sort(byId);
+    if (typeof value !== "object") return value;
+    const entries = Object.entries(value);
+    return entries.length > 0 ? Object.fromEntries(entries.sort(([a], [b]) => a.localeCompare(b))) : undefined;
+  });
+}
+
+function byId(a: unknown, b: unknown): number {
+  const id = (item: unknown) => (typeof item === "object" && item !== null && "id" in item ? String(item.id) : "");
+  return id(a).localeCompare(id(b));
 }
 
 /** Runs a manifest builder, turning contract violations into a 422 the admin can act on. */

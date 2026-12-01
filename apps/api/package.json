@@ -9,6 +9,7 @@
     "start": "tsx --env-file-if-exists=../../.env src/server.ts",
     "seed": "tsx --env-file-if-exists=../../.env src/seed/run.ts",
     "seed:english": "tsx --env-file-if-exists=../../.env src/seed/english-backfill.ts",
+    "seed:blender-tours": "tsx --env-file-if-exists=../../.env src/seed/blender-tours-load.ts",
     "db:copy-from-pglite": "tsx --env-file-if-exists=../../.env src/seed/copy-from-pglite.ts",
     "test": "vitest run"
   },

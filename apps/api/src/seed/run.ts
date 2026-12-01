@@ -15,7 +15,6 @@ import {
   organizations,
   pointsOfInterest,
   publications,
-  REPO_ROOT,
   unitAvailabilityHistory,
   unitMeshMappings,
   unitTypes,
@@ -27,6 +26,7 @@ import type { Role, UnitStatus } from "@synapse/domain";
 import { loadConfig } from "../config";
 import { buildManifest } from "../lib/manifest";
 import { inEnglish } from "./english";
+import { DEMO_DIR } from "./demo-dir";
 import { seedPassword } from "./guard";
 import { demoTours, insertTour, PanoramaHint } from "./tours";
 
@@ -36,7 +36,6 @@ import { demoTours, insertTour, PanoramaHint } from "./tours";
  * Production runs need an explicit opt-in and a strong password (see ./guard).
  */
 
-const DEMO_DIR = process.env.SEED_DEMO_DIR ? path.resolve(process.env.SEED_DEMO_DIR) : path.join(REPO_ROOT, "storage", "demo");
 const MANIFEST_FILE = path.join(DEMO_DIR, "manifest.json");
 
 const ORG_SLUGS = ["synapse-demo", "otra-inmobiliaria"];

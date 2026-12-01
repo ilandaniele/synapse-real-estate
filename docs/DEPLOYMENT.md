@@ -294,6 +294,19 @@ docker compose -f docker-compose.prod.yml up -d
 Comprobar: `https://<SHOWROOM_HOST>/` y `https://<ADMIN_HOST>/login` (usuario `owner@synapse.local` con el
 `SEED_PASSWORD` elegido).
 
+### Tours 360 de Blender en una base existente
+`pnpm --filter @synapse/api seed:blender-tours [slug] [--dry-run]` carga los tours exportados en
+`<SEED_DEMO_DIR>/tour-villa-*-360` en las unidades que aún no tienen escenas; no toca las que ya tienen
+tour. Publica una versión nueva solo si el borrador no tiene cambios sin publicar (compara contra la
+última publicación, ignorando orden y campos nuevos con valor por defecto). Corre con el API en marcha
+(Postgres), sin seed. Antes, copiar las carpetas de tiles al volumen `storage` en `demo/` con dueño
+`node:node`.
+
+Hecho el 2026-12-01 en producción: 17 170 archivos (tiles, previews, planos) en
+`/app/storage/demo/tour-villa-{2,6,7}-360`; V1–V5, V7 y V8 recibieron su tour (25–75 escenas) y se
+publicó la v5. V6 conserva su tour placeholder. Verificado con Playwright contra
+`/tour/villa-{3,1,7}`: 200, cambio de habitación, 0 errores de página y 0 respuestas ≥ 400.
+
 ### Prueba local del stack
 Chrome trata `http://*.localhost` como contexto seguro, así que la cookie `Secure` funciona sin HTTPS. En
 `.env.production`: `SHOWROOM_HOST=http://showroom.localhost`, `ADMIN_HOST=http://admin.localhost` y

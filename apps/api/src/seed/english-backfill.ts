@@ -1,6 +1,5 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
-import type { DevelopmentManifest } from "@synapse/contracts";
 import {
   amenities,
   constructionUpdates,
@@ -8,10 +7,8 @@ import {
   developments,
   floorPlans,
   galleryItems,
-  organizationMemberships,
   paymentPlans,
   pointsOfInterest,
-  publications,
   sceneHotspots,
   scenes,
   units,
@@ -19,7 +16,7 @@ import {
 } from "@synapse/db";
 import { loadConfig, type Config } from "../config";
 import { buildManifest } from "../lib/manifest";
-import { nextVersion, storePublication } from "../lib/publications";
+import { latestPublication, manifestContent, nextVersion, storePublication } from "../lib/publications";
 import { inEnglish } from "./english";
 
 type TranslatableTable = PgTable & { id: PgColumn; translations: PgColumn } & Record<string, PgColumn>;
@@ -60,40 +57,17 @@ async function fillTranslations(db: Db): Promise<number> {
   return filled;
 }
 
-/**
- * A manifest's content without its version stamp and the given keys. Object keys are sorted (jsonb does not keep
- * their order), and null or empty values are dropped, as older snapshots lack fields added since.
- */
-function contentWithout(manifest: DevelopmentManifest, keys: string[]): string {
-  const { version: _version, publishedAt: _publishedAt, ...content } = manifest;
-  return JSON.stringify(content, (key, value) => {
-    if (keys.includes(key) || value === null) return undefined;
-    if (typeof value !== "object" || Array.isArray(value)) return value;
-    const entries = Object.entries(value);
-    return entries.length > 0 ? Object.fromEntries(entries.sort(([a], [b]) => a.localeCompare(b))) : undefined;
-  });
-}
-
 /** Publishes a development again when, compared with its latest version, only translations changed. */
 async function republish(db: Db, config: Config, development: typeof developments.$inferSelect): Promise<void> {
-  const [latest] = await db
-    .select({ snapshot: publications.snapshot, userId: organizationMemberships.userId, role: organizationMemberships.role })
-    .from(publications)
-    .innerJoin(
-      organizationMemberships,
-      and(eq(organizationMemberships.userId, publications.publishedBy), eq(organizationMemberships.organizationId, publications.organizationId)),
-    )
-    .where(eq(publications.developmentId, development.id))
-    .orderBy(desc(publications.version))
-    .limit(1);
+  const latest = await latestPublication(db, development.id);
   if (!latest) return console.log(`  ${development.slug}: never published, skipped`);
 
-  const published = latest.snapshot as unknown as DevelopmentManifest;
+  const published = latest.snapshot;
   const draft = await buildManifest(db, config, development, await nextVersion(db, development.id), new Date());
-  if (contentWithout(draft, ["translations", "updatedAt"]) !== contentWithout(published, ["translations", "updatedAt"])) {
+  if (manifestContent(draft, ["translations", "updatedAt"]) !== manifestContent(published, ["translations", "updatedAt"])) {
     return console.log(`  ${development.slug}: has unpublished edits besides translations, skipped (publish it from the admin)`);
   }
-  if (contentWithout(draft, ["updatedAt"]) === contentWithout(published, ["updatedAt"])) {
+  if (manifestContent(draft, ["updatedAt"]) === manifestContent(published, ["updatedAt"])) {
     return console.log(`  ${development.slug}: nothing new to publish`);
   }
   const actor = { userId: latest.userId, organizationId: development.organizationId, role: latest.role };
