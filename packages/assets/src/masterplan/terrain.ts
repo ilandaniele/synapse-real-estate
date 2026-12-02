@@ -6,12 +6,12 @@ export const TERRAIN_SIZE = 200;
 const GRID = 100;
 const BASE_Y = -14;
 
-const ROWS = [
-  { z: -38, level: 3.4, facing: 1 },
-  { z: 32, level: -3.2, facing: -1 },
-];
-const COLS = [-66, -22, 22, 66];
 export const PLOT_W = 36;
+const WIDE_PLOT_W = 50;
+const ROWS = [
+  { z: -38, level: 3.4, facing: 1, cols: [-66, -22, 22, 66], widths: [PLOT_W, PLOT_W, PLOT_W, PLOT_W] },
+  { z: 32, level: -3.2, facing: -1, cols: [-66, -22, 20, 70], widths: [PLOT_W, PLOT_W, WIDE_PLOT_W, WIDE_PLOT_W] },
+];
 export const PLOT_D = 30;
 export const ROAD_HALF = 3.2;
 export const ROAD_LEVEL = 0.2;
@@ -22,6 +22,8 @@ export interface PlotLayout {
   code: string;
   cx: number;
   cz: number;
+  /** Plot width along x; the depth is PLOT_D. */
+  width: number;
   level: number;
   /** +1 when the street is on the plot's +Z side, -1 when it is on -Z. */
   facing: 1 | -1;
@@ -29,10 +31,11 @@ export interface PlotLayout {
 
 /** Villa_01..04 on the upper terrace, Villa_05..08 on the lower one. */
 export const PLOTS: PlotLayout[] = ROWS.flatMap((row, r) =>
-  COLS.map((cx, c) => {
-    const index = r * COLS.length + c + 1;
+  row.cols.map((cx, c) => {
+    const index = r * row.cols.length + c + 1;
     const n = String(index).padStart(2, "0");
-    return { index, node: `Villa_${n}`, code: `V${index}`, cx, cz: row.z, level: row.level, facing: row.facing as 1 | -1 };
+    const width = row.widths[c] ?? PLOT_W;
+    return { index, node: `Villa_${n}`, code: `V${index}`, cx, cz: row.z, width, level: row.level, facing: row.facing as 1 | -1 };
   }),
 );
 
@@ -47,7 +50,7 @@ export function boxDistance(x: number, z: number, cx: number, cz: number, hx: nu
 }
 
 export function plotDistance(x: number, z: number): number {
-  return Math.min(...PLOTS.map((p) => boxDistance(x, z, p.cx, p.cz, PLOT_W / 2, PLOT_D / 2)));
+  return Math.min(...PLOTS.map((p) => boxDistance(x, z, p.cx, p.cz, p.width / 2, PLOT_D / 2)));
 }
 
 export function roadDistance(x: number, z: number): number {
@@ -62,7 +65,7 @@ export function terrainHeight(x: number, z: number): number {
   h += (fbm2(x * 0.03 + 4, z * 0.03 + 9, 4, 7) - 0.5) * 3.2;
   h += 0.0016 * Math.max(0, Math.abs(x) - 85) ** 2 + 0.002 * Math.max(0, -z - 60) ** 2;
   for (const p of PLOTS) {
-    const d = boxDistance(x, z, p.cx, p.cz, PLOT_W / 2, PLOT_D / 2);
+    const d = boxDistance(x, z, p.cx, p.cz, p.width / 2, PLOT_D / 2);
     const w = 1 - smoothstep(0, 8, d);
     h += (p.level - h) * w;
   }

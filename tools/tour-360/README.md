@@ -38,3 +38,10 @@ Plano realista para «Ir a un punto»: después de exportar, renderizar la plant
 blender --background storage/demo/tour-villa-6-360/villa6.blend --python-exit-code 1 --python tools/tour-360/render_planta.py
 pnpm exec tsx tools/tour-360/exportar_app.mts storage/demo/tour-villa-6-360
 ```
+
+Modelo 3D para el masterplan y el modo «Caminar» (ADR-027): hornea la textura en Cycles y escribe `app/villa.glb`; después `pnpm assets:generate` lo comprime y rearma el masterplan, y el seed lo enlaza al plano de la unidad.
+
+```sh
+blender --background storage/demo/tour-villa-6-360/villa6.blend --python-exit-code 1 --python tools/tour-360/exportar_glb.py
+pnpm assets:generate
+```

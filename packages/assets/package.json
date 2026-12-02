@@ -9,9 +9,11 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@synapse/cubemap": "workspace:*",
-    "sharp": "^0.35.5",
     "@gltf-transform/core": "^4.5.1",
-    "@gltf-transform/functions": "^4.5.1"
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@synapse/cubemap": "workspace:*",
+    "meshoptimizer": "1.1.1",
+    "sharp": "^0.35.5"
   }
 }

@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { buildCubeTiles } from "@synapse/cubemap";
 import { buildFloorplanSvg } from "./floorplan";
 import { buildMasterplanGlb } from "./glb";
+import { compressVillaModels } from "./masterplan/blender-villas";
 import { buildManifest, PANO_HEIGHT, PANO_WIDTH } from "./manifest";
 import { renderJobs, type RenderJob } from "./render-pool";
 import { GALLERY, HERO, MATERIAL_VARIANTS, PANORAMAS, type SceneKey } from "./scenes/index";
@@ -91,7 +92,8 @@ async function main(): Promise<void> {
     lap(`rendered ${job.id} ${job.width}x${job.height}`);
   });
 
-  const model = await buildMasterplanGlb();
+  await compressVillaModels(outDir);
+  const model = await buildMasterplanGlb(outDir);
   await save("models/masterplan.glb", Buffer.from(model.glb));
   lap(`masterplan.glb ${(model.glb.byteLength / 1024).toFixed(0)} KB`);
 

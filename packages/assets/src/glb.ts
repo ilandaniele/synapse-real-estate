@@ -1,10 +1,14 @@
-import { Document, NodeIO, type Material, type Node, type Primitive } from "@gltf-transform/core";
-import type { MeshData } from "./geometry";
+import { Document, type Material, type Node, type Primitive } from "@gltf-transform/core";
+import { quadMesh, type MeshData } from "./geometry";
 import { roadParts, streetLights, vegetation } from "./masterplan/landscape";
 import { createPalette, type MaterialName, type Palette } from "./masterplan/materials";
 import { mergeParts, type Parts } from "./masterplan/parts";
 import { PLOTS, ROAD_LEVEL, roadCenterZ, terrainMesh, terrainSkirtMesh } from "./masterplan/terrain";
+import { compactVillas, loadBlenderVillas, villaIO, UNIT_TOURS, VILLA_PARTS, type BlenderVilla } from "./masterplan/blender-villas";
 import { villaParts } from "./masterplan/villas";
+
+const LOT_MARGIN = 1;
+const VILLA_LIFT = 0.06;
 
 /**
  * Masterplan model: a scale-model hillside with a curved street, vegetation and 8 villas in three
@@ -28,7 +32,8 @@ export interface MasterplanModel {
   units: Array<{ code: string; node: string; labelPosition: [number, number, number] }>;
 }
 
-export async function buildMasterplanGlb(): Promise<MasterplanModel> {
+/** demoDir holds the Blender tour exports; villas without one fall back to the procedural typologies. */
+export async function buildMasterplanGlb(demoDir?: string): Promise<MasterplanModel> {
   const doc = new Document();
   doc.createBuffer("masterplan");
   doc.getRoot().getAsset().generator = "Synapse demo generator";
@@ -50,15 +55,13 @@ export async function buildMasterplanGlb(): Promise<MasterplanModel> {
   );
   scene.addChild(partsNode("Road", mergeParts(roadParts(), streetLights())));
 
+  const blender = demoDir ? await loadBlenderVillas(doc, demoDir) : new Map<string, BlenderVilla>();
   const units: MasterplanModel["units"] = [];
   for (const p of PLOTS) {
-    const villa = villaParts(p.index, p.facing);
     const group = doc.createNode(p.node).setTranslation([p.cx, p.level, p.cz]).setExtras({ unitCode: p.code });
-    group.addChild(partsNode(`${p.node}_Body`, villa.body));
-    group.addChild(partsNode(`${p.node}_Roof`, villa.roof));
-    group.addChild(partsNode(`${p.node}_Pool`, villa.pool));
-    group.addChild(partsNode(`${p.node}_Garden`, villa.garden));
-    group.addChild(partsNode(`${p.node}_Interior`, villa.interior));
+    const model = blender.get(UNIT_TOURS[p.code] ?? "");
+    const villa = model ? blenderVillaNodes(doc, p.node, model) : proceduralVillaNodes(p.node, villaParts(p.index, p.facing), partsNode);
+    for (const child of villa.nodes) group.addChild(child);
     // Each plot owns its material so the frontend can tint it by commercial status.
     const plotMaterial = doc.createMaterial(`${p.node}_Plot_Mat`).setBaseColorFactor([0.86, 0.83, 0.75, 1]).setRoughnessFactor(0.9).setMetallicFactor(0);
     group.addChild(meshNode(`${p.node}_Plot`, [[villa.plot, plotMaterial]]));
@@ -68,13 +71,35 @@ export async function buildMasterplanGlb(): Promise<MasterplanModel> {
 
   scene.addChild(partsNode("Trees", vegetation()));
   scene.addChild(viewpoints(doc));
+  if (blender.size > 0) await compactVillas(doc);
 
-  const glb = await new NodeIO().writeBinary(doc);
+  const glb = await (await villaIO()).writeBinary(doc);
   const nodes = doc
     .getRoot()
     .listNodes()
     .map((n) => n.getName());
   return { glb, nodes, units };
+}
+
+interface VillaNodes {
+  nodes: Node[];
+  plot: MeshData;
+  height: number;
+}
+
+function proceduralVillaNodes(name: string, villa: ReturnType<typeof villaParts>, partsNode: (name: string, parts: Parts) => Node): VillaNodes {
+  const parts: Array<[string, Parts]> = [["Body", villa.body], ["Roof", villa.roof], ["Pool", villa.pool], ["Garden", villa.garden], ["Interior", villa.interior]];
+  return { nodes: parts.map(([part, mesh]) => partsNode(`${name}_${part}`, mesh)), plot: villa.plot, height: villa.height };
+}
+
+/** The baked Blender villa on its lot, lifted over a status plate one margin wider than the lot. */
+function blenderVillaNodes(doc: Document, name: string, villa: BlenderVilla): VillaNodes {
+  const nodes = VILLA_PARTS.flatMap((part) => {
+    const mesh = villa.meshes[part];
+    return mesh ? [doc.createNode(`${name}_${part}`).setMesh(mesh).setTranslation([0, VILLA_LIFT, 0])] : [];
+  });
+  const [hx, hz] = villa.half;
+  return { nodes, plot: quadMesh(-hx - LOT_MARGIN, hx + LOT_MARGIN, -hz - LOT_MARGIN, hz + LOT_MARGIN, VILLA_LIFT / 2), height: villa.height };
 }
 
 function withMaterials(parts: Parts, palette: Palette): Array<[MeshData, Material]> {
