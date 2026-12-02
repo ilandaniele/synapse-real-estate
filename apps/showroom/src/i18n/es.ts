@@ -218,6 +218,8 @@ export const es = {
     materials: "Comparar materiales",
     original: "Original",
     goToPoint: "Ir a un punto",
+    walk: "Caminar en 3D",
+    back360: "Volver al 360",
     planHint: "Elige una estancia en el plano para saltar directamente a ella.",
     viewUnits: "Ver unidades",
     noTour: (name: string) => `${name} aún no tiene tour 360`,

@@ -80,7 +80,7 @@ interface SceneSeed extends PanoramaMedia {
 
 export interface TourSeed {
   unitCode: string;
-  floorPlan: { name: string; imagePath: string; width: number; height: number };
+  floorPlan: { name: string; imagePath: string; modelPath?: string | null; width: number; height: number };
   scenes: SceneSeed[];
 }
 
@@ -105,6 +105,8 @@ const BLENDER_TOURS = [
   ...["V7", "V8"].map((unitCode) => ({ unitCode, folder: "tour-villa-7-360", app: "app", styles: [] })),
 ];
 
+const WALK_MODEL = "villa.glb";
+
 function readTour(demoDir: string, folder: string, app: string) {
   const file = path.join(demoDir, folder, app, "tour.json");
   return existsSync(file) ? BlenderTourFile.parse(JSON.parse(readFileSync(file, "utf8"))) : null;
@@ -127,7 +129,12 @@ export function blenderTour(demoDir: string, unitCode: string, folder: string, a
   });
   return {
     unitCode,
-    floorPlan: { ...tour.floorPlan, name: `Villa ${unitCode.slice(1)} · Planta baja`, imagePath: media(tour.floorPlan.image) },
+    floorPlan: {
+      ...tour.floorPlan,
+      name: `Villa ${unitCode.slice(1)} · Planta baja`,
+      imagePath: media(tour.floorPlan.image),
+      modelPath: existsSync(path.join(demoDir, folder, app, WALK_MODEL)) ? media(`${app}/${WALK_MODEL}`) : null,
+    },
     scenes: tour.scenes.map((s) => ({
       slug: slug(s.slug),
       name: s.name,
@@ -274,5 +281,5 @@ export async function insertTour(tx: Executor, owner: { organizationId: string; 
     }),
   );
   if (hotspotRows.length > 0) await tx.insert(sceneHotspots).values(hotspotRows);
-  await tx.insert(floorPlans).values({ ...owner, unitId, name: tour.floorPlan.name, translations: inEnglish({ name: tour.floorPlan.name }), imagePath: tour.floorPlan.imagePath, width: tour.floorPlan.width, height: tour.floorPlan.height });
+  await tx.insert(floorPlans).values({ ...owner, unitId, name: tour.floorPlan.name, translations: inEnglish({ name: tour.floorPlan.name }), imagePath: tour.floorPlan.imagePath, modelPath: tour.floorPlan.modelPath ?? null, width: tour.floorPlan.width, height: tour.floorPlan.height });
 }

@@ -24,3 +24,28 @@ export const MASTERPLAN_STRINGS: Record<Locale, MasterplanStrings> = {
     unitList: "Masterplan units",
   },
 };
+
+export interface WalkStrings {
+  loading: (percent: number) => string;
+  loadError: string;
+  retry: string;
+  hint: string;
+  joystick: string;
+}
+
+export const WALK_STRINGS: Record<Locale, WalkStrings> = {
+  es: {
+    loading: (percent) => `Cargando la villa ${percent}%`,
+    loadError: "No se pudo cargar el modelo 3D",
+    retry: "Reintentar",
+    hint: "Arrastrá para mirar · WASD, flechas o joystick para caminar",
+    joystick: "Joystick para caminar",
+  },
+  en: {
+    loading: (percent) => `Loading the villa ${percent}%`,
+    loadError: "The 3D model could not be loaded",
+    retry: "Try again",
+    hint: "Drag to look around · WASD, arrows or joystick to walk",
+    joystick: "Walking joystick",
+  },
+};

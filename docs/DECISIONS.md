@@ -243,3 +243,22 @@ Formato corto: contexto, decisión, consecuencias. Estado: Aceptada salvo indica
   por la carga inicial; cualquier otro email recibe 401. La contraseña sigue funcionando. La CSP del admin admite
   `https://accounts.google.com/gsi/` en script, estilo, conexión y frame. Revocar el acceso es quitar al miembro,
   como antes.
+
+## ADR-027 Villas de Blender en el masterplan y recorrido libre
+- **Contexto**: las villas procedurales del masterplan no se parecían a las del tour 360, y el tour solo permitía
+  saltar entre panoramas, sin caminar.
+- **Decisión**: `tools/tour-360/exportar_glb.py` exporta cada villa de Blender (6, 2 y 7) a
+  `app/villa.glb` con la textura horneada en Cycles (color difuso por oclusión ambiental) en dos atlas de
+  4096 px (exterior e interior), recortada al lote. Las plantas no se hornean: sus 766k caras dejaban el atlas
+  negro, así que conservan sus texturas originales sin mapas de rugosidad (el exportador los escribía sin
+  imagen y gltf-transform fallaba). El vidrio delante de los cuadros se elimina porque horneaba negra la lámina. Antes de unir mallas unifica las capas UV en
+  `UVMap`, porque `join` descarta las UV con otro nombre y el horneado salía negro. `pnpm assets:generate`
+  comprime cada GLB con meshopt y arma el masterplan con esas mallas compartidas entre las parcelas de la misma
+  villa (V1–V2 villa 2, V3–V6 villa 6, V7–V8 villa 7), sin la vegetación densa, con atlas de 2048 px en webp;
+  si falta un GLB, la parcela usa la villa procedural. El plano de la unidad suma `model_path` (migración 0024):
+  el seed lo completa cuando existe `villa.glb`, y el tour muestra «Caminar» para recorrer el modelo en primera
+  persona con WASD, arrastre y joystick táctil.
+- **Consecuencias**: el horneado es local y lento (unos 4 min por villa) y queda fuera del critical path: los
+  GLB viven en `storage/demo`, que no se versiona, y CI sigue con las villas procedurales. Los cuadros con
+  coordenadas generadas y el seto con coordenadas de objeto se deforman un poco tras unir mallas. El despliegue
+  necesita la migración 0024, los GLB subidos y los tours de Blender recargados.

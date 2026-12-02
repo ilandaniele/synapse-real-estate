@@ -160,7 +160,7 @@ export async function loadScenes(db: Db, config: Config, organizationId: string,
 }
 
 export function floorPlanToContract(config: Config, f: Row<"floorPlans">): FloorPlan {
-  return { id: f.id, unitId: f.unitId, name: f.name, imageUrl: mediaUrl(config, f.imagePath), width: f.width, height: f.height, cameraRoute: f.cameraRoute, translations: f.translations };
+  return { id: f.id, unitId: f.unitId, name: f.name, imageUrl: mediaUrl(config, f.imagePath), modelUrl: f.modelPath ? mediaUrl(config, f.modelPath) : null, width: f.width, height: f.height, cameraRoute: f.cameraRoute, translations: f.translations };
 }
 
 export function galleryToContract(config: Config, g: Row<"galleryItems">): GalleryItem {

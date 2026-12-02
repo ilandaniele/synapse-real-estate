@@ -1,9 +1,10 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Expand, Map as MapIcon, Shrink } from "lucide-react";
+import { ArrowLeft, Expand, Footprints, Map as MapIcon, Orbit, Shrink } from "lucide-react";
 import type { DevelopmentManifest, Scene } from "@synapse/contracts";
 import { EmptyState } from "@synapse/ui";
 import { FloorPlanMap, PanoramaViewer, SceneStrip, useTour, type PanoramaViewerHandle, type PanoView } from "@synapse/tour-engine";
@@ -13,6 +14,8 @@ import { sceneVariants, scenesForUnit, withVariant } from "@/lib/manifest";
 import { useShowroomStore } from "@/lib/store";
 import { ManifestGate } from "./ManifestGate";
 import { Modal } from "./Modal";
+
+const VillaWalk = dynamic(() => import("@synapse/3d-engine").then((m) => m.VillaWalk), { ssr: false });
 
 const GLASS_BTN =
   "pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-[#0b1220]/70 px-4 text-sm font-medium text-white backdrop-blur transition-colors hover:bg-[#0b1220]/90";
@@ -67,6 +70,7 @@ function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneSlug, pl
     setMaterial(null);
   }
   const [planOpen, setPlanOpen] = useState(false);
+  const [walking, setWalking] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   /** iOS Safari has no element fullscreen: fall back to a viewport-filling layout. */
   const [pseudoFullscreen, setPseudoFullscreen] = useState(false);
@@ -150,15 +154,19 @@ function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneSlug, pl
       data-fullscreen={isFs ? "true" : "false"}
       className={`bg-black ${pseudoFullscreen ? "fixed inset-0 z-50" : "relative h-[calc(100dvh-3.5rem)] w-full"} overflow-hidden`}
     >
-      <PanoramaViewer
-        ref={viewerRef}
-        className="absolute inset-0 h-full w-full"
-        scene={shown ? withVariant(current, shown) : current}
-        initialView={choice?.view}
-        hotspots={current.hotspots}
-        onNavigate={goTo}
-        locale={locale}
-      />
+      {walking && plan?.modelUrl ? (
+        <VillaWalk modelUrl={plan.modelUrl} locale={locale} />
+      ) : (
+        <PanoramaViewer
+          ref={viewerRef}
+          className="absolute inset-0 h-full w-full"
+          scene={shown ? withVariant(current, shown) : current}
+          initialView={choice?.view}
+          hotspots={current.hotspots}
+          onNavigate={goTo}
+          locale={locale}
+        />
+      )}
 
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 sm:p-4">
         <div className="flex items-start justify-between gap-2">
@@ -172,10 +180,22 @@ function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneSlug, pl
                 {current.name}
               </span>
             </div>
-            {options.length > 0 ? <MaterialToggle options={options} activeId={shown?.id ?? null} onPick={pickMaterial} /> : null}
+            {options.length > 0 && !walking ? <MaterialToggle options={options} activeId={shown?.id ?? null} onPick={pickMaterial} /> : null}
           </div>
           <div className="flex gap-2">
-            {plan ? (
+            {plan?.modelUrl ? (
+              <button
+                type="button"
+                onClick={() => setWalking((on) => !on)}
+                aria-pressed={walking}
+                data-testid="tour-walk-toggle"
+                className={GLASS_BTN}
+              >
+                {walking ? <Orbit aria-hidden="true" size={16} /> : <Footprints aria-hidden="true" size={16} />}
+                {walking ? t.tour.back360 : t.tour.walk}
+              </button>
+            ) : null}
+            {plan && !walking ? (
               <button
                 type="button"
                 onClick={() => setPlanOpen(true)}
@@ -200,7 +220,7 @@ function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneSlug, pl
           </div>
         </div>
 
-        <div className="mb-[7.5rem] flex flex-col gap-2 md:mb-0">
+        <div className={`mb-[7.5rem] flex flex-col gap-2 md:mb-0 ${walking ? "hidden" : ""}`}>
           <nav
             aria-label={t.tour.rooms}
             data-testid="tour-rooms"
@@ -226,7 +246,7 @@ function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneSlug, pl
         </div>
       </div>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2 sm:bottom-3">
+      <div className={`pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2 sm:bottom-3 ${walking ? "hidden" : ""}`}>
         <SceneStrip
           className="pointer-events-auto max-w-full rounded-xl bg-[#0b1220]/70 backdrop-blur"
           scenes={scenes}

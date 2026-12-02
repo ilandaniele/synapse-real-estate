@@ -250,6 +250,7 @@ export const floorPlans = pgTable(
     unitId: uuid("unit_id").references(() => units.id, { onDelete: "set null" }),
     name: text("name").notNull(),
     imagePath: text("image_path").notNull(),
+    modelPath: text("model_path"),
     width: doublePrecision("width").notNull(),
     height: doublePrecision("height").notNull(),
     cameraRoute: jsonb("camera_route").$type<{ x: number; y: number }[]>().notNull().default([]),

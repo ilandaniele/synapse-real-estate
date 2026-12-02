@@ -92,6 +92,8 @@ export const FloorPlan = z.object({
   width: z.number().positive(),
   height: z.number().positive(),
   cameraRoute: CameraRoute.default([]),
+  /** Walkable GLB of the unit, when one was exported from its Blender model. */
+  modelUrl: z.string().nullable().default(null),
   translations: FloorPlanTranslations.default({}),
 });
 export type FloorPlan = z.infer<typeof FloorPlan>;

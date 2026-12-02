@@ -48,6 +48,9 @@ from a real run.
   simulated checkout; an approved payment reserves the unit and records the change, a declined one can be
   retried, and the admin «Reservas» page lists them. No real payment provider is wired (ADR-022).
   Render without a configured backend fails explicitly.
+- Blender villas on the masterplan and a free walk in the tour: each plot shows the baked Blender villa its 360
+  tour was rendered from, and «Caminar» walks the unit's GLB in first person with WASD, drag and a touch
+  joystick (ADR-027).
 - Engine bugs found during integration and fixed in the engines:
   - double hotspot removal;
   - "Stage not in sync" on fast scene switches;

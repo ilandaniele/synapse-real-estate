@@ -220,6 +220,8 @@ export const en: Messages = {
     materials: "Compare materials",
     original: "Original",
     goToPoint: "Go to a point",
+    walk: "Walk in 3D",
+    back360: "Back to 360",
     planHint: "Pick a room on the floor plan to jump straight to it.",
     viewUnits: "See units",
     noTour: (name) => `${name} has no 360° tour yet`,

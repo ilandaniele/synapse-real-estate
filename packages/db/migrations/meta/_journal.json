@@ -169,6 +169,13 @@
       "when": 1796046839422,
       "tag": "0023_floor_plan_camera_route",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796244578779,
+      "tag": "0024_floor_plan_model",
+      "breakpoints": true
     }
   ]
 }

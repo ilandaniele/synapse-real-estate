@@ -5,7 +5,7 @@ import type { MasterplanStrings } from "./strings";
 
 export interface MasterplanErrorBoundaryProps {
   onRetry: () => void;
-  strings: MasterplanStrings;
+  strings: Pick<MasterplanStrings, "loadError" | "retry">;
   children: ReactNode;
 }
 
