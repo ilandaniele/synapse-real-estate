@@ -39,6 +39,15 @@ describe("loadBlenderTours", () => {
     expect(await load()).toEqual({ loaded: [], skipped: ["V3", "V2", "V1"], publishedVersion: null });
   });
 
+  it("replaces the tour of the given units and publishes it", async () => {
+    const sceneCount = () => ctx.db.$count(scenes, eq(scenes.unitId, ctx.fx.unitA3));
+    const before = await sceneCount();
+
+    expect(await loadBlenderTours(ctx.db, loadConfig(), demoDir, "dev-a", ["V3"])).toEqual({ loaded: ["V3"], skipped: ["V2", "V1"], publishedVersion: 3 });
+    expect(await sceneCount()).toBe(before);
+    expect(await ctx.db.$count(floorPlans, eq(floorPlans.unitId, ctx.fx.unitA3))).toBe(1);
+  });
+
   it("loads but does not publish over unpublished admin edits", async () => {
     await ctx.db.update(units).set({ price: "1" }).where(eq(units.id, ctx.fx.unitA3));
     await ctx.db.delete(scenes).where(eq(scenes.unitId, ctx.fx.unitA2));

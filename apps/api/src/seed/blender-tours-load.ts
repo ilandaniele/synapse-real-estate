@@ -1,5 +1,5 @@
 import { count, eq } from "drizzle-orm";
-import { createDb, developments, scenes, units, type Db } from "@synapse/db";
+import { createDb, developments, floorPlans, scenes, units, type Db } from "@synapse/db";
 import { loadConfig, type Config } from "../config";
 import { buildManifest } from "../lib/manifest";
 import { latestPublication, manifestContent, nextVersion, storePublication } from "../lib/publications";
@@ -8,8 +8,8 @@ import { blenderTours, insertTour } from "./tours";
 
 /**
  * Loads the Blender tours exported under the demo dir into a live database without reseeding: only units with no
- * scene yet get one, and the development is published again unless it has unpublished edits of an admin.
- * `pnpm seed:blender-tours [development-slug] [--dry-run]`.
+ * scene yet get one, or the units in `replace`, whose tour is deleted first. The development is published again
+ * unless it had unpublished edits of an admin. `pnpm seed:blender-tours [development-slug] [--replace=V6,V7] [--dry-run]`.
  */
 
 export interface LoadResult {
@@ -35,7 +35,18 @@ async function publish(db: Db, config: Config, development: Development): Promis
   return manifest.version;
 }
 
-export async function loadBlenderTours(db: Db, config: Config, demoDir: string, developmentSlug: string): Promise<LoadResult> {
+async function deleteTour(db: Db, unitId: string) {
+  await db.delete(scenes).where(eq(scenes.unitId, unitId));
+  await db.delete(floorPlans).where(eq(floorPlans.unitId, unitId));
+}
+
+export async function loadBlenderTours(
+  db: Db,
+  config: Config,
+  demoDir: string,
+  developmentSlug: string,
+  replace: readonly string[] = [],
+): Promise<LoadResult> {
   const [development] = await db.select().from(developments).where(eq(developments.slug, developmentSlug));
   if (!development) throw new Error(`No development with slug ${developmentSlug}`);
   const tours = blenderTours(demoDir);
@@ -54,7 +65,8 @@ export async function loadBlenderTours(db: Db, config: Config, demoDir: string, 
   for (const tour of tours) {
     const unit = unitByCode.get(tour.unitCode);
     if (!unit) continue;
-    if (unit.scenes > 0) {
+    if (replace.includes(tour.unitCode)) await deleteTour(db, unit.id);
+    else if (unit.scenes > 0) {
       result.skipped.push(tour.unitCode);
       continue;
     }
@@ -70,11 +82,12 @@ class DryRun extends Error {}
 async function main() {
   const dryRun = process.argv.includes("--dry-run");
   const developmentSlug = process.argv.slice(2).find((arg) => !arg.startsWith("--")) ?? "lomas-del-faro";
+  const replace = process.argv.find((arg) => arg.startsWith("--replace="))?.slice("--replace=".length).split(",") ?? [];
   const config = loadConfig();
   const handle = await createDb(config.databaseUrl);
   try {
     await handle.db.transaction(async (tx) => {
-      const result = await loadBlenderTours(tx as unknown as Db, config, DEMO_DIR, developmentSlug);
+      const result = await loadBlenderTours(tx as unknown as Db, config, DEMO_DIR, developmentSlug, replace);
       console.log(`Loaded tours: ${result.loaded.join(", ") || "none"}`);
       console.log(`Units that already had a tour: ${result.skipped.join(", ") || "none"}`);
       if (result.publishedVersion) console.log(`Published v${result.publishedVersion}`);
