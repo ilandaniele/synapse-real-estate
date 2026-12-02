@@ -15,6 +15,6 @@ export function exportedTour(demoDir: string, folder: string, villa: string, app
     hotspots: [{ label: target, targetSlug: target, yaw: 1, pitch: 0 }],
   });
   mkdirSync(path.join(demoDir, folder, app), { recursive: true });
-  const tour = { floorPlan: { name: `${villa} · Planta baja`, image: `${app}/plano.svg`, width: 800, height: 600 }, scenes: [scene("living", "cocina"), scene("cocina", "living")] };
+  const tour = { floorPlan: { name: `${villa} · Planta baja`, image: `${app}/plano.svg`, encuadre: { x0: -0.6, z0: -0.6, ancho: 20, alto: 15 }, width: 800, height: 600 }, scenes: [scene("living", "cocina"), scene("cocina", "living")] };
   writeFileSync(path.join(demoDir, folder, app, "tour.json"), JSON.stringify(tour));
 }

@@ -1,10 +1,12 @@
 /**
  * Exporta el tour de una villa al formato que siembra la app (apps/api/src/seed/tours.ts):
  * app/tour.json con escenas y hotspots, app/plano.svg, miniaturas y previews de la variante calido-dia.
+ * Si existe app/plano.jpg (render_planta.py, que usa floorPlan.encuadre) el plano apunta a esa imagen.
  * Con otra variante escribe en app-<variante>/.
  *
  *   pnpm exec tsx tools/tour-360/exportar_app.mts storage/demo/tour-villa-6-360 [variante]   (desde la raíz del repo)
  */
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -125,6 +127,7 @@ for (const nodo of nodos) {
 }
 const svg = planoSvg(nodos, marco);
 await writeFile(path.join(aqui, SALIDA, "plano.svg"), svg);
-const floorPlan = { name: `${tour.nombre} · Planta baja`, image: `${SALIDA}/plano.svg`, width: Math.round(marco.ancho * PX_POR_METRO), height: Math.round(marco.alto * PX_POR_METRO) };
+const imagen = existsSync(path.join(aqui, SALIDA, "plano.jpg")) ? "plano.jpg" : "plano.svg";
+const floorPlan = { name: `${tour.nombre} · Planta baja`, image: `${SALIDA}/${imagen}`, encuadre: marco, width: Math.round(marco.ancho * PX_POR_METRO), height: Math.round(marco.alto * PX_POR_METRO) };
 await writeFile(path.join(aqui, SALIDA, "tour.json"), JSON.stringify({ floorPlan, scenes: escenas }, null, 2));
 console.log(`${tour.nombre} (${VARIANTE}): ${escenas.length} escenas, ${escenas.reduce((n, e) => n + e.hotspots.length, 0)} hotspots`);

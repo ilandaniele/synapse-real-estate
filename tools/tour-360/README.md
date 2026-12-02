@@ -31,3 +31,10 @@ pnpm exec tsx tools/tour-360/exportar_app.mts storage/demo/tour-villa-6-360
 pnpm exec tsx tools/tour-360/exportar_app.mts storage/demo/tour-villa-2-360
 pnpm db:seed
 ```
+
+Plano realista para «Ir a un punto»: después de exportar, renderizar la planta cenital con Cycles (sin techo, mismo encuadre que el SVG) y volver a exportar; `exportar_app` usa `app/plano.jpg` si existe. Para una base ya sembrada, `pnpm --dir apps/api seed:blender-tours --replace=V1,V2,...`.
+
+```sh
+blender --background storage/demo/tour-villa-6-360/villa6.blend --python-exit-code 1 --python tools/tour-360/render_planta.py
+pnpm exec tsx tools/tour-360/exportar_app.mts storage/demo/tour-villa-6-360
+```
