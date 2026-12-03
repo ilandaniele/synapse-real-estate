@@ -309,6 +309,15 @@ publicó la v5. Luego `--replace=V6` cambió el tour placeholder de V6 (6 escena
 VM. Verificado con Playwright contra `/tour/villa-{3,1,7,6}`: 200, cambio de habitación, 0 errores de
 página y 0 respuestas ≥ 400.
 
+Hecho el 2026-12-02 en producción (masterplan de Blender y caminata 3D): respaldo `20261202T235348Z`,
+imagen anterior etiquetada `synapse-app:prev-20261202`, build de 63 s y copia a la VM de 275 s;
+la migración 0024 agregó `floor_plans.model_path`. Se copiaron `villa.glb` a
+`demo/tour-villa-{2,6,7}-360/app/` y el nuevo `demo/models/masterplan.glb` (el anterior quedó como
+`masterplan.20261130.glb`), con dueño `node:node`. `--replace=V1,V2,V3,V4,V5,V6,V7,V8` recargó los 8
+tours con su modelo y publicó la v8. Verificado en Chrome: `/masterplan` con las villas de Blender,
+«Caminar en 3D» en `/tour/villa-6` y `/tour/villa-1`, sin errores de consola. Rollback:
+`docker tag synapse-app:prev-20261202 synapse-app:latest` y `up -d --no-build api asset-worker showroom admin`.
+
 ### Prueba local del stack
 Chrome trata `http://*.localhost` como contexto seguro, así que la cookie `Secure` funciona sin HTTPS. En
 `.env.production`: `SHOWROOM_HOST=http://showroom.localhost`, `ADMIN_HOST=http://admin.localhost` y
