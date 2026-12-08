@@ -43,6 +43,7 @@ ESPESOR = TOUR["espesor"]
 MEDIO = ESPESOR / 2
 CESPED = TOUR["nivelCesped"]
 LOSA = 0.25
+LEJOS = 600
 NIVELES = TOUR.get("niveles", [{"h": 0.0}])
 
 SOL_AZIMUT = math.radians(55)  # desde el norte hacia el este: media mañana en Argentina
@@ -271,6 +272,32 @@ def lamina(k):
     return img
 
 
+def material_vereda():
+    """Losetas de hormigón de 60 cm: revoque gris con juntas finas más oscuras."""
+    mat = pbr("vereda", "white_plaster_02", 3.0, tinte=(0.66, 0.64, 0.61), gris=True, relieve=0.6)
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    base = nodes["Principled BSDF"].inputs["Base Color"]
+    hormigon = base.links[0].from_socket
+    losetas = nodes.new("ShaderNodeTexBrick")
+    losetas.offset = 0
+    losetas.inputs["Scale"].default_value = 1
+    losetas.inputs["Brick Width"].default_value = 0.6
+    losetas.inputs["Row Height"].default_value = 0.6
+    losetas.inputs["Mortar Size"].default_value = 0.008
+    losetas.inputs["Bias"].default_value = 0
+    losetas.inputs["Color1"].default_value = (1, 1, 1, 1)
+    losetas.inputs["Color2"].default_value = (0.93, 0.92, 0.9, 1)
+    losetas.inputs["Mortar"].default_value = (0.5, 0.5, 0.5, 1)
+    links.new(nodes["Texture Coordinate"].outputs["UV"], losetas.inputs["Vector"])
+    juntas = nodes.new("ShaderNodeMix")
+    juntas.data_type = "RGBA"
+    juntas.blend_type = "MULTIPLY"
+    juntas.inputs["Factor"].default_value = 1
+    links.new(hormigon, juntas.inputs["A"])
+    links.new(losetas.outputs["Color"], juntas.inputs["B"])
+    links.new(juntas.outputs["Result"], base)
+
+
 def material_lamina(k):
     """La lámina se proyecta sobre el frente del cuadro (ancho = X, alto = Z del objeto), sin depender de sus UV."""
     mat, nodes, links, bsdf = nuevo_material(f"lamina{k}")
@@ -301,7 +328,7 @@ def crear_materiales():
     pbr("cesped", "leafy_grass", 2.5, tinte=(0.55, 0.95, 0.4))
     pbr("hormigon", "white_plaster_02", 3.0, tinte=(0.6, 0.59, 0.57), gris=True, relieve=0.8)
     pbr("asfalto", "white_plaster_02", 4.0, tinte=(0.09, 0.09, 0.095), gris=True, rugosidad=1.2)
-    pbr("vereda", "floor_tiles_06", 1.2, tinte=(0.62, 0.6, 0.57), gris=True)
+    material_vereda()
     liso("cielorraso", (0.9, 0.9, 0.9), 0.9)
     liso("pintura", (0.88, 0.87, 0.84), 0.5)
     liso("metal_oscuro", (0.03, 0.03, 0.035), 0.4, metal=1)
@@ -729,7 +756,7 @@ def construir_exterior():
     if "piscina" in TOUR:
         construir_piscina(*TOUR["piscina"])
     else:
-        caja("cesped", -80, 80, -80, 80, CESPED - 0.3, CESPED, "cesped")
+        caja("cesped", -LEJOS, LEJOS, -LEJOS, LEJOS, CESPED - 0.3, CESPED, "cesped")
     lote = dict(zip(("o", "e", "n", "s"), TOUR["lote"]))
     if TOUR.get("medianeras", True):
         alto_medianera = 2.3
@@ -742,8 +769,7 @@ def construir_exterior():
 
 def construir_piscina(x0, x1, z0, z1):
     fondo = -1.4
-    lejos = 60
-    for n, rect in (("o", (-lejos, x0, -lejos, lejos)), ("e", (x1, lejos, -lejos, lejos)), ("n", (x0, x1, -lejos, z0)), ("s", (x0, x1, z1, lejos))):
+    for n, rect in (("o", (-LEJOS, x0, -LEJOS, LEJOS)), ("e", (x1, LEJOS, -LEJOS, LEJOS)), ("n", (x0, x1, -LEJOS, z0)), ("s", (x0, x1, z1, LEJOS))):
         caja(f"cesped_{n}", *rect, CESPED - 0.3, CESPED, "cesped")
     caja("pileta_fondo", x0 - 0.2, x1 + 0.2, z0 - 0.2, z1 + 0.2, fondo - 0.2, fondo, "venecita")
     for n, rect in (("o", (x0 - 0.2, x0, z0, z1)), ("e", (x1, x1 + 0.2, z0, z1)), ("n", (x0 - 0.2, x1 + 0.2, z0 - 0.2, z0)), ("s", (x0 - 0.2, x1 + 0.2, z1, z1 + 0.2))):
@@ -848,6 +874,25 @@ def agregar_nubes(nodes, links, color_cielo):
     return mezcla.outputs["Result"]
 
 
+def sin_suelo_negro(nodes, links):
+    """El cielo Nishita es negro bajo el horizonte: debajo repite la bruma del horizonte."""
+    direccion = nodes.new("ShaderNodeTexCoord")
+    ejes = nodes.new("ShaderNodeSeparateXYZ")
+    links.new(direccion.outputs["Generated"], ejes.inputs["Vector"])
+    altura = nodes.new("ShaderNodeMath")
+    altura.operation = "MAXIMUM"
+    altura.inputs[1].default_value = 0.02
+    links.new(ejes.outputs["Z"], altura.inputs[0])
+    vector = nodes.new("ShaderNodeCombineXYZ")
+    links.new(ejes.outputs["X"], vector.inputs["X"])
+    links.new(ejes.outputs["Y"], vector.inputs["Y"])
+    links.new(altura.outputs["Value"], vector.inputs["Z"])
+    unitario = nodes.new("ShaderNodeVectorMath")
+    unitario.operation = "NORMALIZE"
+    links.new(vector.outputs["Vector"], unitario.inputs[0])
+    return unitario.outputs["Vector"]
+
+
 def iluminar(escena):
     """Cielo procedural despejado y lámpara de sol en la misma dirección: media mañana."""
     mundo = bpy.data.worlds.new("cielo")
@@ -858,6 +903,7 @@ def iluminar(escena):
     cielo.sun_disc = False
     cielo.sun_elevation = SOL_ELEVACION
     cielo.sun_rotation = SOL_AZIMUT
+    links.new(sin_suelo_negro(nodes, links), cielo.inputs["Vector"])
     links.new(agregar_nubes(nodes, links, cielo.outputs["Color"]), nodes["Background"].inputs["Color"])
     nodes["Background"].inputs["Strength"].default_value = CIELO_FUERZA
     escena.world = mundo
@@ -879,6 +925,7 @@ def marcar_camaras(escena):
     datos.type = "PANO"
     datos.panorama_type = "EQUIRECTANGULAR"
     datos.clip_start = 0.02
+    datos.clip_end = 2 * LEJOS
     camara = bpy.data.objects.new("pano", datos)
     camara.rotation_euler = (math.radians(90), 0, 0)  # el centro del panorama mira al norte (+Y)
     escena.collection.objects.link(camara)

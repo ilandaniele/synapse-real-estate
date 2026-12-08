@@ -40,7 +40,7 @@ def en_planta_baja(l):
 def locales():
     departamento = [
         local("living", "Living", [PASILLO, DEPTO, 0, 5.0], [5.2, 3.4], [5.4, 0], exposicion=1.3),
-        local("cocina", "Cocina comedor", [PASILLO, DEPTO, 5.0, FONDO], [6.9, 6.2], [4.5, 9.2], exposicion=1.2),
+        local("cocina", "Cocina comedor", [PASILLO, DEPTO, 5.0, FONDO], [3.9, 5.7], [7.0, 9.0], exposicion=1.2),
         local("pasillo", "Pasillo", [BANO, PASILLO, 3.8, 5.9], [2.7, 5.4], [2.7, 3.8], exposicion=1.4),
         local("dormitorio", "Dormitorio principal", [0, PASILLO, 0, 3.8], [2.0, 2.8], [1.0, 0.3]),
         local("dormitorio2", "Dormitorio 2", [0, PASILLO, 5.9, FONDO], [2.6, 6.9], [0.8, 8.6]),
@@ -48,7 +48,7 @@ def locales():
         local("balcon", "Balcón", [3.6, 7.1, -1.6, -M], [5.4, -0.8], [5.4, -12.0], piso="deck", luces=False, exposicion=0.0),
     ]
     calle = [exterior("frente", "Frente", [NUCLEO, LINEA - 5.5], [NUCLEO, 0, 9.0], altura=1.5),
-             exterior("aereo", "Vista aérea", [-8.0, -12.0], [NUCLEO, FONDO / 2, 9.0], altura=24)]
+             exterior("aereo", "Vista aérea", [-3.0, -5.0], [NUCLEO, FONDO / 2, 9.0], altura=26)]
     return [del_departamento(l) for l in departamento] + [en_planta_baja(l) for l in calle]
 
 

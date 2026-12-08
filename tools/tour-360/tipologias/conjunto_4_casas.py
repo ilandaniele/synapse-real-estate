@@ -36,7 +36,7 @@ def locales():
         exterior("jardin", "Jardín", [-4.0, 2.4], [3.0, 2.4], rect=[LOTE[0], 0, -1.5, FILA - 1.5]),
         exterior("senda", "Senda común", [SENDA[0] - 0.4, 5.2], [ANCHO, 5.2]),
         exterior("acceso", "Acceso y estacionamiento", [14.0, 28.6], [14.0, 0.0]),
-        exterior("aereo", "Vista aérea", [-16.0, -18.0], [14.0, 10.5, 0.0], altura=22),
+        exterior("aereo", "Vista aérea", [-7.0, -8.0], [14.0, 10.5, 0.0], altura=17),
     ]
 
 

@@ -41,6 +41,8 @@ def cortar_por_encima(escena, corte=ALTURA_DE_CORTE):
     for obj in escena.objects:
         if obj.type == "MESH":
             obj.hide_render = min((obj.matrix_world @ Vector(c)).z for c in obj.bound_box) > corte
+        elif obj.instance_type == "COLLECTION":
+            obj.hide_render = obj.matrix_world.translation.z > corte
 
 
 def camara_cenital(escena, encuadre, px_por_metro, corrimiento=0.0):

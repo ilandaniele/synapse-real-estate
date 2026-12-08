@@ -34,7 +34,7 @@ def muros():
 def locales():
     return [
         local("living", "Living comedor", [0, ANCHO, 0, 5.2], [4.3, 4.4], [0.5, 2.2], exposicion=1.4),
-        local("cocina", "Cocina", [0, 4.3, 5.2, FONDO], [3.8, 5.8], [1.4, 8.4], piso="caliza", exposicion=1.1),
+        local("cocina", "Cocina", [0, 4.3, 5.2, FONDO], [0.75, 5.75], [3.8, 8.0], piso="caliza", exposicion=1.1),
         local("hall", "Hall de entrada", [8.1, ANCHO, 5.2, FONDO], [9.4, 6.2], [8.4, 1.5], m2=12.3, exposicion=1.3),
         local("pasillo", "Pasillo · planta alta", [4.3, ANCHO, 3.9, 5.2], [5.9, 4.55], [10.8, 4.4], nivel=1, exposicion=1.3),
         local("dormitorio", "Dormitorio principal", [0, 4.3, 0, 5.2], [3.3, 4.4], [0.5, 2.2], nivel=1, exposicion=1.2),
@@ -44,7 +44,7 @@ def locales():
         exterior("galeria", "Galería", [8.6, -1.7], [2.5, -0.5], rect=[-0.2, 11.2, -3.0, 0]),
         exterior("jardin", "Jardín", [5.5, -9.0], [5.5, 2.0], rect=[-4, 15, -13, -3.0]),
         exterior("frente", "Frente", [12.6, 11.6], [6.0, 6.5]),
-        exterior("aereo", "Vista aérea", [-8.0, -12.0], [5.5, 4.2, 2.0], altura=13),
+        exterior("aereo", "Vista aérea", [-4.0, -6.0], [5.5, 4.2, 2.0], altura=10),
     ]
 
 

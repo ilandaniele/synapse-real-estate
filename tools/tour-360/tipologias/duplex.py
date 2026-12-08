@@ -41,7 +41,7 @@ def locales():
         local("bano", "Baño", [0, 2.4, 5.0, FONDO], [1.6, 6.7], [0.5, 9.2], piso="caliza", nivel=1),
         exterior("jardin", "Jardín", [3.7, -7.0], [3.7, 2.0], rect=[LOTE[0], ANCHO, LOTE[2], 0]),
         exterior("frente", "Frente", [ANCHO, 15.4], [ANCHO, 5.0]),
-        exterior("aereo", "Vista aérea", [-7.0, -10.0], [ANCHO, 5.0, 2.0], altura=12),
+        exterior("aereo", "Vista aérea", [-3.0, -5.0], [ANCHO, 5.0, 2.0], altura=10),
     ]
 
 

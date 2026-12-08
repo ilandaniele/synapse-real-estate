@@ -45,7 +45,7 @@ def locales():
         local("balcon", "Balcón", [0, ANCHO, -1.6, -M], [4.0, -0.8], [4.0, -12.0], piso="deck", luces=False, exposicion=0.0),
     ]
     calle = [exterior("frente", "Frente", [5.8, LINEA - 3.3], [ANCHO / 2, 0, 4.0], altura=1.5),
-             exterior("aereo", "Vista aérea", [-6.0, -14.0], [ANCHO / 2, EJE, 4.0], altura=20)]
+             exterior("aereo", "Vista aérea", [-3.0, -7.0], [ANCHO / 2, EJE, 4.0], altura=15)]
     return [del_departamento(l) for l in departamento] + [en_planta_baja(l) for l in calle]
 
 
@@ -82,9 +82,9 @@ def departamento():
     zf = FONDO - M
     isla = [["caja", "isla", 4.4, 6.6, 4.55, 5.1, 0, 0.87, "roble", {"bisel": 0.003}],
             ["caja", "isla_tapa", 4.35, 6.65, 4.5, 5.15, 0.87, 0.9, "mesada", {"bisel": 0.003}],
-            ["mueble", "wooden_bowl_01", 5.9, 4.82, {"h": 0.9}], ["mueble", "modern_ceiling_lamp_01", 5.0, 4.82, {"h": ALTO - 1.17}],
-            ["mueble", "modern_ceiling_lamp_01", 6.0, 4.82, {"h": ALTO - 1.17}]]
-    living_cocina = (living(sofa, 1.9, sillones=1, largo_alfombra=2.4) + comedor(6.9, 7.9, 1.4, 3.2)
+            ["mueble", "wooden_bowl_01", 5.9, 4.82, {"h": 0.9}], ["mueble", "modern_ceiling_lamp_01", 5.0, 4.82, {"h": ALTO - 0.7, "escala": 0.6}],
+            ["mueble", "modern_ceiling_lamp_01", 6.0, 4.82, {"h": ALTO - 0.7, "escala": 0.6}]]
+    living_cocina = (living(sofa, 1.9, sillones=1, largo_alfombra=2.4) + comedor(6.9, 7.9, 1.4, 3.2, lamparas=False)
                      + [comedor_e.cuadro(-2.3, h=1.6), cortina_x("cortina_living", M + 0.1, 3.9, 8.2), planta(8.3, 0.45)]
                      + espejar_z(cocina(RECIBIDOR + 0.9, ANCHO - M, zf, (5.6, 6.2), 7.0, ventana=None), zf) + isla)
     dormitorio = (cama(Marco(M, 0, "e"), 1.75, ancho=1.4) + placard(Marco(0, DORM - M, "n"), 0.1, 2.2)
