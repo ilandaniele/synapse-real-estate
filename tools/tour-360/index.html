@@ -172,7 +172,9 @@ const elemento = (id) => document.getElementById(id);
 const VILLAS = { 6: "tour-villa-6-360/", 2: "tour-villa-2-360/" };
 const pedida = new URLSearchParams(location.search).get("villa");
 const VILLA = Object.hasOwn(VILLAS, pedida) ? pedida : "6";
-const CASA = VILLAS[VILLA];
+const pedidoTour = new URLSearchParams(location.search).get("tour") ?? "";
+const TIPOLOGIA = /^[a-z0-9-]+$/.test(pedidoTour) ? pedidoTour : null;
+const CASA = TIPOLOGIA ? `tour-${TIPOLOGIA}-360/` : VILLAS[VILLA];
 
 function presentarVilla(nombre) {
   elemento("villa").textContent = nombre;
@@ -182,7 +184,7 @@ function presentarVilla(nombre) {
 function listarVillas() {
   for (const id of Object.keys(VILLAS).sort((a, b) => b - a)) {
     const enlace = Object.assign(document.createElement("a"), { href: `?villa=${id}`, textContent: `Villa ${id}` });
-    if (id === VILLA) enlace.setAttribute("aria-current", "page");
+    if (id === VILLA && !TIPOLOGIA) enlace.setAttribute("aria-current", "page");
     const item = document.createElement("li");
     item.append(enlace);
     elemento("villas").append(item);
@@ -211,7 +213,7 @@ function nodosDe(tour) {
   return [...locales, ...tour.pasos.map((p) => ({ ...porLocal[p.local], ...p, paso: true }))];
 }
 
-/** Saltos visibles desde un nodo: sin `alto` la conexión es un aro en el piso sobre la cámara de destino. */
+/** Saltos visibles desde un nodo: sin `alto` la conexión es un aro en el piso (de su nivel) sobre la cámara de destino. */
 function saltosDe(nodo, tour, porId) {
   return tour.conexiones
     .filter((c) => (c.a === nodo.id || c.b === nodo.id) && porId[c.a === nodo.id ? c.b : c.a])
@@ -219,7 +221,7 @@ function saltosDe(nodo, tour, porId) {
       const destino = porId[c.a === nodo.id ? c.b : c.a];
       const piso = c.alto === undefined;
       const punto = c.via?.[nodo.id] ?? c.punto ?? destino.camara;
-      return { destino, piso, ...direccion(nodo.camara, punto, nodo.altura, piso ? 0 : c.alto) };
+      return { destino, piso, ...direccion(nodo.camara, punto, nodo.altura, piso ? tour.niveles?.[destino.nivel ?? 0].h ?? 0 : c.alto) };
     });
 }
 
@@ -303,21 +305,26 @@ function crearEscena(visor, nodo, variante, niveles, saltos, alSaltar) {
 
 function dibujarPlano(tour, nodos, irA) {
   const mapa = elemento("mapa");
-  const [lx0, lx1, lz0, lz1] = tour.lote;
-  const xs = [lx0, lx1, ...nodos.map((n) => n.camara[0])];
-  const zs = [lz0, lz1, ...nodos.map((n) => n.camara[1])];
+  const niveles = tour.niveles ?? [{ nombre: "Planta baja", h: 0 }];
+  const corrido = (nivel = 0) => niveles[nivel].planoDx ?? 0;
+  const enPlano = (nodo) => [nodo.camara[0] + corrido(nodo.nivel), nodo.camara[1]];
+  const lotes = niveles.map((_, nivel) => [tour.lote[0] + corrido(nivel), tour.lote[1] + corrido(nivel), tour.lote[2], tour.lote[3]]);
+  const xs = [...lotes.flatMap(([a, b]) => [a, b]), ...nodos.map((n) => enPlano(n)[0])];
+  const zs = [...lotes.flatMap(([, , c, d]) => [c, d]), ...nodos.map((n) => enPlano(n)[1])];
   const [x0, z0] = [Math.min(...xs) - 0.6, Math.min(...zs) - 0.6];
   mapa.setAttribute("viewBox", `${x0} ${z0} ${Math.max(...xs) + 0.6 - x0} ${Math.max(...zs) + 0.6 - z0}`);
-  mapa.append(svg("rect", { class: "lote", x: lx0, y: lz0, width: lx1 - lx0, height: lz1 - lz0 }));
-  for (const [x0, x1, z0, z1] of tour.deck) mapa.append(svg("rect", { class: "deck", x: x0, y: z0, width: x1 - x0, height: z1 - z0 }));
-  const [px0, px1, pz0, pz1] = tour.piscina;
-  mapa.append(svg("rect", { class: "agua", x: px0, y: pz0, width: px1 - px0, height: pz1 - pz0, rx: 0.2 }));
+  for (const [lx0, lx1, lz0, lz1] of lotes) mapa.append(svg("rect", { class: "lote", x: lx0, y: lz0, width: lx1 - lx0, height: lz1 - lz0 }));
+  for (const [x0, x1, z0, z1] of tour.deck ?? []) mapa.append(svg("rect", { class: "deck", x: x0, y: z0, width: x1 - x0, height: z1 - z0 }));
+  if (tour.piscina) {
+    const [px0, px1, pz0, pz1] = tour.piscina;
+    mapa.append(svg("rect", { class: "agua", x: px0, y: pz0, width: px1 - px0, height: pz1 - pz0, rx: 0.2 }));
+  }
   const activar = (marca, id) => {
     marca.addEventListener("click", () => irA(id));
     marca.addEventListener("keydown", (evento) => { if (evento.key === "Enter" || evento.key === " ") { evento.preventDefault(); irA(id); } });
   };
   for (const local of tour.locales.filter((l) => l.rect && nodos.some((n) => n.id === l.id))) {
-    const [x0, x1, z0, z1] = local.rect;
+    const [x0, x1, z0, z1] = [local.rect[0] + corrido(local.nivel), local.rect[1] + corrido(local.nivel), local.rect[2], local.rect[3]];
     const interior = Boolean(local.piso);
     const zona = svg("rect", { class: interior ? "local" : "local exterior", x: x0, y: z0, width: x1 - x0, height: z1 - z0, tabindex: 0, role: "button",
       "aria-label": `Ir a ${local.nombre}`, "data-local": local.id });
@@ -327,13 +334,13 @@ function dibujarPlano(tour, nodos, irA) {
   const cono = svg("path", { class: "cono" });
   mapa.append(cono);
   for (const nodo of nodos) {
-    const atributos = { class: nodo.paso ? "punto paso" : "punto", cx: nodo.camara[0], cy: nodo.camara[1], r: nodo.paso ? 0.36 : 0.28, "data-nodo": nodo.id };
+    const atributos = { class: nodo.paso ? "punto paso" : "punto", cx: enPlano(nodo)[0], cy: enPlano(nodo)[1], r: nodo.paso ? 0.36 : 0.28, "data-nodo": nodo.id };
     const punto = svg("circle", nodo.paso ? { ...atributos, tabindex: 0, role: "button", "aria-label": `Ir a otro punto de ${nodo.nombre}` } : atributos);
     if (nodo.paso) activar(punto, nodo.id);
     mapa.append(punto);
   }
   return (nodo, yaw, fov) => {
-    const [x, z] = nodo.camara;
+    const [x, z] = enPlano(nodo);
     const borde = (angulo) => `${x + 2.2 * Math.sin(angulo)} ${z - 2.2 * Math.cos(angulo)}`;
     cono.setAttribute("d", `M${x} ${z} L${borde(yaw - fov / 2)} A2.2 2.2 0 0 1 ${borde(yaw + fov / 2)} Z`);
   };

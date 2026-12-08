@@ -14,11 +14,12 @@ import { fileURLToPath } from "node:url";
 
 type Punto = [number, number];
 type Rect = [number, number, number, number];
-interface Local { id: string; nombre: string; rect?: Rect; piso?: string; camara: Punto; mira: number[] }
+interface Nivel { nombre: string; h: number; planoDx?: number }
+interface Local { id: string; nombre: string; rect?: Rect; piso?: string; camara: Punto; mira: number[]; nivel?: number; altura?: number }
 interface Paso { id: string; local: string; nombre?: string; camara: Punto; mira: number[]; altura?: number }
 interface Conexion { a: string; b: string; punto?: Punto; alto?: number; via?: Record<string, Punto> }
-interface Tour { nombre: string; alturaCamara: number; lote: Rect; piscina: Rect; deck: Rect[]; locales: Local[]; pasos: Paso[]; conexiones: Conexion[] }
-interface Nodo { id: string; local: string; nombre: string; camara: Punto; mira: number[]; altura: number }
+interface Tour { nombre: string; alturaCamara: number; lote: Rect; piscina?: Rect; deck?: Rect[]; niveles?: Nivel[]; locales: Local[]; pasos: Paso[]; conexiones: Conexion[] }
+interface Nodo { id: string; local: string; nombre: string; camara: Punto; mira: number[]; altura: number; nivel?: number }
 
 const FOV = (85 * Math.PI) / 180;
 const PX_POR_METRO = 40;
@@ -36,6 +37,12 @@ const tour: Tour = await leerJson("tour.json");
 const { tileSize, faceSizes } = await leerJson("tiles/tiles.json");
 const conTiles = new Set<string>((await leerJson("tiles/variantes.json"))[VARIANTE]);
 
+const niveles: Nivel[] = tour.niveles ?? [{ nombre: "Planta baja", h: 0 }];
+const desplazamiento = (nivel = 0) => niveles[nivel].planoDx ?? 0;
+const enPlano = ([x, z]: Punto, nivel?: number): Punto => [x + desplazamiento(nivel), z];
+const rectEnPlano = ([a, b, c, d]: Rect, nivel?: number): Rect => [a + desplazamiento(nivel), b + desplazamiento(nivel), c, d];
+const lotes = niveles.map((_, nivel) => rectEnPlano(tour.lote, nivel));
+
 const redondear = (valor: number) => Math.trunc(valor * 1e4) / 1e4;
 const slugDe = (id: string) => id.replaceAll("_", "-");
 
@@ -46,9 +53,10 @@ function direccion(camara: Punto, punto: number[], alturaCamara: number, alturaP
 }
 
 function nodosDe(): Nodo[] {
-  const locales = tour.locales.map((l) => ({ ...l, local: l.id, altura: tour.alturaCamara }));
+  const alturaDe = (l: Local) => (l.nivel === undefined ? tour.alturaCamara : l.altura ?? niveles[l.nivel].h + tour.alturaCamara);
+  const locales = tour.locales.map((l) => ({ ...l, local: l.id, altura: alturaDe(l) }));
   const porLocal = Object.fromEntries(locales.map((l) => [l.id, l]));
-  const pasos = tour.pasos.map((p) => ({ ...porLocal[p.local], ...p, nombre: p.nombre ?? porLocal[p.local].nombre, altura: p.altura ?? tour.alturaCamara }));
+  const pasos = tour.pasos.map((p) => ({ ...porLocal[p.local], ...p, nombre: p.nombre ?? porLocal[p.local].nombre, altura: p.altura ?? porLocal[p.local].altura }));
   return [...locales, ...pasos].filter((n) => conTiles.has(n.id));
 }
 
@@ -58,14 +66,14 @@ function hotspotsDe(nodo: Nodo, porId: Map<string, Nodo>) {
     const destino = otro ? porId.get(otro) : undefined;
     if (!destino) return [];
     const punto = c.via?.[nodo.id] ?? c.punto ?? destino.camara;
-    return [{ label: destino.nombre, targetSlug: slugDe(destino.id), ...direccion(nodo.camara, punto, nodo.altura, c.alto ?? 0) }];
+    return [{ label: destino.nombre, targetSlug: slugDe(destino.id), ...direccion(nodo.camara, punto, nodo.altura, c.alto ?? niveles[destino.nivel ?? 0].h) }];
   });
 }
 
 function encuadre(nodos: Nodo[]) {
-  const [lx0, lx1, lz0, lz1] = tour.lote;
-  const xs = [lx0, lx1, ...nodos.map((n) => n.camara[0])];
-  const zs = [lz0, lz1, ...nodos.map((n) => n.camara[1])];
+  const puntos = nodos.map((n) => enPlano(n.camara, n.nivel));
+  const xs = [...lotes.flatMap(([a, b]) => [a, b]), ...puntos.map((p) => p[0])];
+  const zs = [...lotes.flatMap(([, , c, d]) => [c, d]), ...puntos.map((p) => p[1])];
   const x0 = Math.min(...xs) - MARGEN;
   const z0 = Math.min(...zs) - MARGEN;
   return { x0, z0, ancho: Math.max(...xs) + MARGEN - x0, alto: Math.max(...zs) + MARGEN - z0 };
@@ -75,16 +83,18 @@ function planoSvg(nodos: Nodo[], { x0, z0, ancho, alto }: ReturnType<typeof encu
   const rect = ([a, b, c, d]: Rect, estilo: string) => `<rect x="${a}" y="${c}" width="${b - a}" height="${d - c}" ${estilo}/>`;
   const conNodo = tour.locales.filter((l) => l.rect && nodos.some((n) => n.id === l.id));
   const locales = conNodo.map((l) => {
-    const [a, b, c, d] = l.rect!;
+    const zona = rectEnPlano(l.rect!, l.nivel);
+    const [a, b, c, d] = zona;
     const interior = Boolean(l.piso);
     const fondo = interior ? 'fill="#f6f1e7" stroke="#5b5348" stroke-width="0.12"' : 'fill="none" stroke="#5b5348" stroke-width="0.05" stroke-dasharray="0.3 0.2"';
-    return `${rect(l.rect!, fondo)}<text x="${(a + b) / 2}" y="${(c + d) / 2 + 0.25}" text-anchor="middle" font-size="0.7" font-family="sans-serif" fill="#3a342c">${l.nombre}</text>`;
+    return `${rect(zona, fondo)}<text x="${(a + b) / 2}" y="${(c + d) / 2 + 0.25}" text-anchor="middle" font-size="0.7" font-family="sans-serif" fill="#3a342c">${l.nombre}</text>`;
   });
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${x0} ${z0} ${ancho} ${alto}" width="${Math.round(ancho * PX_POR_METRO)}" height="${Math.round(alto * PX_POR_METRO)}">`,
-    rect(tour.lote, 'fill="#c9d8b0"'),
-    ...tour.deck.map((d) => rect(d, 'fill="#d8c3a0"')),
-    rect(tour.piscina, 'fill="#8cc7dd" rx="0.2"'),
+    ...lotes.map((l) => rect(l, 'fill="#c9d8b0"')),
+    ...(niveles.length > 1 ? niveles.map((n, i) => `<text x="${(lotes[i][0] + lotes[i][1]) / 2}" y="${lotes[i][2] + 0.9}" text-anchor="middle" font-size="0.8" font-family="sans-serif" fill="#3a342c">${n.nombre}</text>`) : []),
+    ...(tour.deck ?? []).map((d) => rect(d, 'fill="#d8c3a0"')),
+    ...(tour.piscina ? [rect(tour.piscina, 'fill="#8cc7dd" rx="0.2"')] : []),
     ...locales,
     "</svg>",
   ].join("\n");
@@ -121,13 +131,13 @@ for (const nodo of nodos) {
     thumbnail: `${SALIDA}/thumbs/${slug}.jpg`,
     tiles: { path: `tiles/${VARIANTE}/${nodo.id}`, tileSize, faceSizes },
     initialView: { ...vista, fov: redondear(FOV) },
-    floorPlanPoint: { x: redondear((nodo.camara[0] - marco.x0) / marco.ancho), y: redondear((nodo.camara[1] - marco.z0) / marco.alto) },
+    floorPlanPoint: { x: redondear((enPlano(nodo.camara, nodo.nivel)[0] - marco.x0) / marco.ancho), y: redondear((nodo.camara[1] - marco.z0) / marco.alto) },
     hotspots: hotspotsDe(nodo, porId),
   });
 }
 const svg = planoSvg(nodos, marco);
 await writeFile(path.join(aqui, SALIDA, "plano.svg"), svg);
 const imagen = existsSync(path.join(aqui, SALIDA, "plano.jpg")) ? "plano.jpg" : "plano.svg";
-const floorPlan = { name: `${tour.nombre} · Planta baja`, image: `${SALIDA}/${imagen}`, encuadre: marco, width: Math.round(marco.ancho * PX_POR_METRO), height: Math.round(marco.alto * PX_POR_METRO) };
+const floorPlan = { name: `${tour.nombre} · ${niveles.map((n) => n.nombre).join(" y ")}`, image: `${SALIDA}/${imagen}`, encuadre: marco, width: Math.round(marco.ancho * PX_POR_METRO), height: Math.round(marco.alto * PX_POR_METRO) };
 await writeFile(path.join(aqui, SALIDA, "tour.json"), JSON.stringify({ floorPlan, scenes: escenas }, null, 2));
 console.log(`${tour.nombre} (${VARIANTE}): ${escenas.length} escenas, ${escenas.reduce((n, e) => n + e.hotspots.length, 0)} hotspots`);

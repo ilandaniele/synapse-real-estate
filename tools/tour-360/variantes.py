@@ -38,6 +38,7 @@ ESTILOS = {
 HORAS = {
     "dia": None,
     "amanecer": {"azimut": 95, "elevacion": 6, "sol": 3.0, "color": (1.0, 0.66, 0.5), "cielo": 0.3, "exposicion": 0.15},
+    "dorada": {"azimut": 300, "elevacion": 11, "sol": 4.2, "color": (1.0, 0.72, 0.45), "cielo": 0.24, "exposicion": 0.1},
     "atardecer": {"azimut": 250, "elevacion": 4, "sol": 3.5, "color": (1.0, 0.48, 0.22), "cielo": 0.22, "exposicion": 0.0},
     "noche": {"azimut": 292, "elevacion": -2.8, "sol": 0.0, "color": (1.0, 1.0, 1.0), "cielo": 1.0, "exposicion": 0.5},
 }

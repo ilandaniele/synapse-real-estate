@@ -36,7 +36,7 @@ async function abrir(browser, opciones) {
   const page = await contexto.newPage();
   page.on("console", (mensaje) => mensaje.type() === "error" && anotar(`consola: ${mensaje.text()}`));
   page.on("pageerror", (error) => problemas.push(`excepción: ${error.message}`));
-  page.on("requestfailed", (pedido) => anotar(`pedido fallido: ${pedido.url()}`));
+  page.on("requestfailed", (pedido) => anotar(`pedido fallido (${pedido.failure()?.errorText}): ${pedido.url()}`));
   page.on("response", (respuesta) => respuesta.status() >= 400 && problemas.push(`HTTP ${respuesta.status()}: ${respuesta.url()}`));
   await page.goto(URL_TOUR);
   await esperarEscena(page, tour.locales[0].id);

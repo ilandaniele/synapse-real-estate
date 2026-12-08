@@ -45,3 +45,42 @@ Modelo 3D para el masterplan y el modo «Caminar» (ADR-027): hornea la textura 
 blender --background storage/demo/tour-villa-6-360/villa6.blend --python-exit-code 1 --python tools/tour-360/exportar_glb.py
 pnpm assets:generate
 ```
+
+## Tipologías
+
+Cinco tipologías ficticias (`vivienda-dos-plantas`, `duplex`, `edificio-7-pisos`, `conjunto-4-casas`, `edificio-3-pisos`) definidas en `tipologias/<slug>.py` con los kits de `tipologias/kits.py`. Todo se arma con Blender Cycles local y materiales procedurales. `generar_tipologia.py` escribe `storage/demo/tour-<slug>-360/tour.json` y `storage/demo/typologies/<slug>.json`. Con `S=<slug>` y `D=storage/demo/tour-$S-360`:
+
+```sh
+python tools/tour-360/generar_tipologia.py $S
+blender --background --factory-startup --python-exit-code 1 --python tools/tour-360/build_scene.py -- --carpeta $D
+blender --background $D/$S.blend --python-exit-code 1 --python tools/tour-360/render_panos.py -- --width 6600 --samples 128 --output-dir $D/panos/calido-dia
+pnpm exec tsx tools/tour-360/build_tiles.mts $D
+pnpm exec tsx tools/tour-360/exportar_app.mts $D
+blender --background $D/$S.blend --python-exit-code 1 --python tools/tour-360/render_planta.py
+pnpm exec tsx tools/tour-360/exportar_app.mts $D
+```
+
+`build_tiles` saltea las escenas que ya tienen `tiles/calido-dia/<escena>/preview.jpg`. Si volvés a renderizar un panorama con `--only <escena>`, borrá antes `$D/tiles/calido-dia/<escena>`. Cualquier cambio de cámara o conexión exige volver a correr `generar_tipologia` y `build_scene`.
+
+Portada (1920×1080, hora dorada) e interior (1200×800) en `storage/demo/typologies/`. Coordenadas: x este, z sur y altura absoluta. En edificios, la altura del interior es `h` del nivel más 1,5 m. Un valor negativo va con `=`:
+
+```sh
+blender --background $D/$S.blend --python-exit-code 1 --python tools/tour-360/render_vista.py -- --salida storage/demo/typologies/$S.jpg --camara=X,Z,H --mira X,Z,H --lente 26 --samples 192 --hora dorada
+blender --background $D/$S.blend --python-exit-code 1 --python tools/tour-360/render_vista.py -- --salida storage/demo/typologies/$S-interior.jpg --camara X,Z,H --mira X,Z,H --lente 20 --ancho 1200 --alto 800 --samples 192 --hora dia --exposicion 0.8
+```
+
+| Tipología | Portada `--camara` / `--mira` / `--lente` | Interior `--camara` / `--mira` |
+|---|---|---|
+| vivienda-dos-plantas | `-13,-9,8` / `5.5,4.5,2.2` / 26 | `10.3,4.7,1.5` / `2,1.8,1.1` |
+| duplex | `3,-18,10` / `7.5,4.75,1.8` / 26 | `7.1,4.7,1.5` / `0.8,0.8,1.1` |
+| edificio-7-pisos | `-5,-16.5,3` / `9.5,4.75,10.5` / 18 | `3.6,4.7,13.78` / `7.0,0.3,13.3` |
+| conjunto-4-casas | `-12,44,22` / `14,10,-1` / 30 | `5.8,4.2,1.5` / `0.5,0.9,1.1` |
+| edificio-3-pisos | `10,-13,2.2` / `3.8,3,5.2` / 20 | `8.3,0.5,7.64` / `3.6,5.5,7.2` |
+
+Verificación (sirve `storage/demo` en segundo plano y después lo cierra):
+
+```sh
+(cd storage/demo && python -m http.server 8774 --bind 127.0.0.1) &
+pnpm --dir tests exec node ../tools/tour-360/verificar.mjs ../storage/demo/tour-$S-360 "http://127.0.0.1:8774/index.html?tour=$S"
+kill %1
+```

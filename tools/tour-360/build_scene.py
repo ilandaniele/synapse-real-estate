@@ -11,6 +11,7 @@ El norte queda en +Y y no hay espejado. Todas las funciones reciben coordenadas 
 Los marcadores PANO_<local> siguen la convención de workers/render-processing/blender/render_panorama.py.
 """
 
+import contextlib
 import itertools
 import json
 import math
@@ -21,7 +22,7 @@ import sys
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Euler, Vector
+from mathutils import Euler, Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from render_comun import marcar_nodos  # noqa: E402
@@ -42,6 +43,7 @@ ESPESOR = TOUR["espesor"]
 MEDIO = ESPESOR / 2
 CESPED = TOUR["nivelCesped"]
 LOSA = 0.25
+NIVELES = TOUR.get("niveles", [{"h": 0.0}])
 
 SOL_AZIMUT = math.radians(55)  # desde el norte hacia el este: media mañana en Argentina
 SOL_ELEVACION = math.radians(47.6)
@@ -297,6 +299,9 @@ def crear_materiales():
     pbr("lino_oliva", "rough_linen", 0.5, tinte=(0.5, 0.56, 0.36), gris=True, aclarar=0.3)
     pbr("yute", "rough_linen", 0.25, tinte=(0.7, 0.58, 0.4), gris=True, aclarar=0.2, relieve=2.0)
     pbr("cesped", "leafy_grass", 2.5, tinte=(0.55, 0.95, 0.4))
+    pbr("hormigon", "white_plaster_02", 3.0, tinte=(0.6, 0.59, 0.57), gris=True, relieve=0.8)
+    pbr("asfalto", "white_plaster_02", 4.0, tinte=(0.09, 0.09, 0.095), gris=True, rugosidad=1.2)
+    pbr("vereda", "floor_tiles_06", 1.2, tinte=(0.62, 0.6, 0.57), gris=True)
     liso("cielorraso", (0.9, 0.9, 0.9), 0.9)
     liso("pintura", (0.88, 0.87, 0.84), 0.5)
     liso("metal_oscuro", (0.03, 0.03, 0.035), 0.4, metal=1)
@@ -413,9 +418,22 @@ def tramos_llenos(muro, solo_piso=False):
     return tramos
 
 
+def altura_de(elemento):
+    return NIVELES[elemento.get("nivel", 0)]["h"]
+
+
+@contextlib.contextmanager
+def elevado(h):
+    """Sube `h` metros todo lo que se agrega a la escena dentro del bloque: arma los pisos altos con las mismas funciones."""
+    antes = set(bpy.context.scene.collection.objects)
+    yield
+    for obj in set(bpy.context.scene.collection.objects) - antes:
+        obj.location.z += h
+
+
 def construir_muro(i, muro):
     eje, c = muro["eje"], muro["c"]
-    base = CESPED if muro["exterior"] else 0.0
+    base = (CESPED if not muro.get("nivel") else -0.02) if muro["exterior"] else 0.0
     for a, b in tramos_llenos(muro):
         caja_en_muro(f"muro{i}", eje, c, a, b, base, ALTO, ESPESOR, "muro")
     for vano in muro["vanos"]:
@@ -493,26 +511,39 @@ CARPINTERIAS = {"ventana": ventana, "corrediza": corrediza, "puerta": puerta, "p
 
 
 def contorno_de_la_casa():
-    """Ejes extremos de los muros exteriores: (oeste, este, norte, sur)."""
-    xs = [m["c"] for m in TOUR["muros"] if m["eje"] == "z"]
-    zs = [m["c"] for m in TOUR["muros"] if m["eje"] == "x"]
+    """Ejes extremos de los muros exteriores de planta baja: (oeste, este, norte, sur)."""
+    bajos = [m for m in TOUR["muros"] if not m.get("nivel")]
+    xs = [m["c"] for m in bajos if m["eje"] == "z"]
+    zs = [m["c"] for m in bajos if m["eje"] == "x"]
     return min(xs), max(xs), min(zs), max(zs)
+
+
+def techar(nombre, x0, x1, z0, z1):
+    caja(f"losa{nombre}", x0, x1, z0, z1, ALTO + 0.02, ALTO + LOSA, "muro")
+    caja(f"cielorraso{nombre}", x0 + 0.01, x1 - 0.01, z0 + 0.01, z1 - 0.01, ALTO, ALTO + 0.02, "cielorraso")
 
 
 def construir_casa():
     for i, muro in enumerate(TOUR["muros"]):
-        construir_muro(i, muro)
+        with elevado(altura_de(muro)):
+            construir_muro(i, muro)
     o, e, n, s = contorno_de_la_casa()
     caja("platea", o - MEDIO + 0.01, e + MEDIO - 0.01, n - MEDIO + 0.01, s + MEDIO - 0.01, CESPED, -0.02, "muro")
-    caja("losa", o - MEDIO, e + MEDIO, n - MEDIO, s + MEDIO, ALTO + 0.02, ALTO + LOSA, "muro")
-    caja("cielorraso", o - MEDIO + 0.01, e + MEDIO - 0.01, n - MEDIO + 0.01, s + MEDIO - 0.01, ALTO, ALTO + 0.02, "cielorraso")
+    if "techos" not in TOUR:
+        caja("losa", o - MEDIO, e + MEDIO, n - MEDIO, s + MEDIO, ALTO + 0.02, ALTO + LOSA, "muro")
+        caja("cielorraso", o - MEDIO + 0.01, e + MEDIO - 0.01, n - MEDIO + 0.01, s + MEDIO - 0.01, ALTO, ALTO + 0.02, "cielorraso")
+    for k, techo in enumerate(TOUR.get("techos", [])):
+        with elevado(altura_de(techo)):
+            for j, rect in enumerate(techo["rects"]):
+                techar(f"{k}_{j}", *rect)
     for local in TOUR["locales"]:
-        if "piso" in local:
-            caja(f"piso_{local['id']}", *local["rect"], -0.02, 0, local["piso"])
-        xs, zs = local.get("spots", ((), ()))
-        for x in xs:
-            for z in zs:
-                spot_embutido(f"spot_{local['id']}", x, z)
+        with elevado(altura_de(local)):
+            if "piso" in local:
+                caja(f"piso_{local['id']}", *local["rect"], -0.02, 0, local["piso"])
+            xs, zs = local.get("spots", ((), ()))
+            for x in xs:
+                for z in zs:
+                    spot_embutido(f"spot_{local['id']}", x, z)
 
 
 def luz_calida(nombre, tipo, x, z, h, potencia):
@@ -649,24 +680,67 @@ def reposera(nombre, x0, z0):
     caja(nombre + "_respaldo", x0 + 0.03, x1 - 0.03, z0 - 0.02, z0 + 0.66, 0.42, 0.5, "lino_blanco", bisel=0.03, blanda=True, giro=(-32, 0, 0))
 
 
+def arbol(nombre, x, z, alto=6.0, copa=2.4, h=CESPED):
+    """Árbol de vereda: tronco y copa de follaje abultada."""
+    cilindro(nombre + "_tronco", x, z, h, h + alto * 0.55, 0.13, "roble")
+    abultar(caja(nombre + "_copa", x - copa / 2, x + copa / 2, z - copa / 2, z + copa / 2, h + alto * 0.45, h + alto, "seto", bisel=copa / 3))
+
+
 AMOBLADORES = {f.__name__: f for f in (mueble, cuadro, caja, mesa, cilindro, cuenco, libros, lampara_de_pie, cortinas,
-                                       modulos_bajos, griferia, reposera)}
+                                       modulos_bajos, griferia, reposera, arbol)}
 
 
-def amoblar():
+def grupos_de_muebles(copiables):
+    """Un grupo de `muebles` es una lista de entradas o {"nivel", "copiar", "items"}; los que no se copian van al final."""
+    for grupo in TOUR["muebles"].values():
+        grupo = grupo if isinstance(grupo, dict) else {"items": grupo}
+        if grupo.get("copiar", True) == copiables:
+            yield grupo
+
+
+def amoblar(copiables=True):
     """Cada entrada de `muebles` en tour.json es [función, *argumentos posicionales, {argumentos con nombre}]."""
-    for entradas in TOUR["muebles"].values():
-        for funcion, *args in entradas:
-            kwargs = args.pop() if args and isinstance(args[-1], dict) else {}
-            AMOBLADORES[funcion](*args, **kwargs)
+    for grupo in grupos_de_muebles(copiables):
+        with elevado(altura_de(grupo)):
+            for funcion, *args in grupo["items"]:
+                kwargs = args.pop() if args and isinstance(args[-1], dict) else {}
+                AMOBLADORES[funcion](*args, **kwargs)
+
+
+def copiar_unidad():
+    """Repite lo construido hasta acá (casa y muebles) por cada `copias`: x' = sx·x + dx, z' = sz·z + dz, h' = h + dh."""
+    unidad = list(bpy.context.scene.collection.objects)
+    for k, copia in enumerate(TOUR.get("copias", [])):
+        sx, sz = copia.get("sx", 1), copia.get("sz", 1)
+        marco = bpy.data.objects.new(f"copia{k}", None)
+        marco.matrix_world = Matrix(((sx, 0, 0, copia.get("dx", 0)), (0, sz, 0, -copia.get("dz", 0)), (0, 0, 1, copia.get("dh", 0)), (0, 0, 0, 1)))
+        bpy.context.scene.collection.objects.link(marco)
+        for obj in unidad:
+            doble = obj.copy()
+            bpy.context.scene.collection.objects.link(doble)
+            doble.parent = marco
 
 
 # ───────────── Exterior ─────────────
 
 def construir_exterior():
-    for k, rect in enumerate(TOUR["deck"]):
+    for k, rect in enumerate(TOUR.get("deck", [])):
         caja(f"deck{k}", *rect, CESPED, 0, "deck")
-    x0, x1, z0, z1 = TOUR["piscina"]
+    if "piscina" in TOUR:
+        construir_piscina(*TOUR["piscina"])
+    else:
+        caja("cesped", -80, 80, -80, 80, CESPED - 0.3, CESPED, "cesped")
+    lote = dict(zip(("o", "e", "n", "s"), TOUR["lote"]))
+    if TOUR.get("medianeras", True):
+        alto_medianera = 2.3
+        caja("medianera_n", lote["o"], lote["e"], lote["n"] - 0.2, lote["n"], CESPED, alto_medianera, "muro")
+        caja("medianera_s", lote["o"], lote["e"], lote["s"], lote["s"] + 0.2, CESPED, alto_medianera, "muro")
+        caja("medianera_o", lote["o"] - 0.2, lote["o"], lote["n"], lote["s"], CESPED, alto_medianera, "muro")
+        caja("medianera_e", lote["e"], lote["e"] + 0.2, lote["n"], lote["s"], CESPED, alto_medianera, "muro")
+    plantar(lote)
+
+
+def construir_piscina(x0, x1, z0, z1):
     fondo = -1.4
     lejos = 60
     for n, rect in (("o", (-lejos, x0, -lejos, lejos)), ("e", (x1, lejos, -lejos, lejos)), ("n", (x0, x1, -lejos, z0)), ("s", (x0, x1, z1, lejos))):
@@ -677,13 +751,6 @@ def construir_exterior():
     for n, rect in (("o", (x0, x0 + 0.01, z0, z1)), ("e", (x1 - 0.01, x1, z0, z1)), ("n", (x0, x1, z0, z0 + 0.01)), ("s", (x0, x1, z1 - 0.01, z1))):
         caja(f"pileta_borde_{n}", *rect, CESPED, -0.03, "venecita")
     caja("agua", x0 + 0.011, x1 - 0.011, z0 + 0.011, z1 - 0.011, fondo + 0.001, -0.09, "agua")
-    lote = dict(zip(("o", "e", "n", "s"), TOUR["lote"]))
-    alto_medianera = 2.3
-    caja("medianera_n", lote["o"], lote["e"], lote["n"] - 0.2, lote["n"], CESPED, alto_medianera, "muro")
-    caja("medianera_s", lote["o"], lote["e"], lote["s"], lote["s"] + 0.2, CESPED, alto_medianera, "muro")
-    caja("medianera_o", lote["o"] - 0.2, lote["o"], lote["n"], lote["s"], CESPED, alto_medianera, "muro")
-    caja("medianera_e", lote["e"], lote["e"] + 0.2, lote["n"], lote["s"], CESPED, alto_medianera, "muro")
-    plantar(lote)
 
 
 def abultar(obj):
@@ -705,6 +772,16 @@ def plantar(lote):
     """Seto recortado contra las cuatro medianeras, arbustos sueltos por delante y matas de hoja ancha en el césped."""
     azar = random.Random(6)
     fondo, alto_seto, maceta = 0.8, 2.45, 0.5
+    if TOUR.get("setos", True):
+        plantar_setos(lote, azar, fondo, alto_seto)
+    for x, z in TOUR.get("matas", []):
+        for _ in range(5):
+            escala = azar.uniform(1.3, 2.2)
+            mueble("potted_plant_01", x + azar.uniform(-1.3, 1.3), z + azar.uniform(-0.7, 0.7), azar.uniform(0, 360),
+                   h=CESPED - maceta * escala, escala=escala)
+
+
+def plantar_setos(lote, azar, fondo, alto_seto):
     setos = {"s": (lote["o"], lote["e"], lote["s"] - fondo, lote["s"]), "n": (lote["o"], lote["e"], lote["n"], lote["n"] + fondo),
              "e": (lote["e"] - fondo, lote["e"], lote["n"], lote["s"]), "o": (lote["o"], lote["o"] + fondo, lote["n"], lote["s"])}
     for lado, rect in setos.items():
@@ -721,11 +798,6 @@ def plantar(lote):
     fila("x", lote["n"] + 1.6, lote["o"] + 2, lote["e"] - 2, NORTE)
     fila("z", lote["e"] - 1.6, lote["n"] + 3, lote["s"] - 3, ESTE)
     fila("z", lote["o"] + 1.6, lote["n"] + 3, lote["s"] - 3, OESTE)
-    for x, z in TOUR["matas"]:
-        for _ in range(5):
-            escala = azar.uniform(1.3, 2.2)
-            mueble("potted_plant_01", x + azar.uniform(-1.3, 1.3), z + azar.uniform(-0.7, 0.7), azar.uniform(0, 360),
-                   h=CESPED - maceta * escala, escala=escala)
 
 
 # ───────────── Luz, cámaras y render ─────────────
@@ -842,6 +914,8 @@ def main():
     crear_materiales()
     construir_casa()
     amoblar()
+    copiar_unidad()
+    amoblar(copiables=False)
     construir_exterior()
     iluminar(escena)
     marcar_camaras(escena)
