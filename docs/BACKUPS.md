@@ -58,7 +58,10 @@ El volumen `data` de PGlite queda intacto y sirve de vuelta atrás: dejar `DATAB
 
 - `db-<UTC>.dump`: `pg_dump --format=custom --no-owner --no-privileges`;
 - `storage-<UTC>.tar.gz`: el volumen `storage`, solo con `STORAGE_DRIVER=local`. Con S3/R2 el bucket se
-  respalda con las herramientas del proveedor (versionado o replicación).
+  respalda con las herramientas del proveedor (versionado o replicación). Excluye `demo/`;
+- `demo-latest.tar.gz`: solo `demo/` (tiles, modelos y planos de los tours, ~600 MB). Se reescribe únicamente si
+  algo de `demo/` es más nuevo que el archivo y no se borra por antigüedad. Para restaurar, extraerlo antes que el
+  `storage-*` elegido.
 
 Cada archivo se escribe como `.partial` y se renombra al terminar, así un corte no deja un backup a medias con
 nombre válido. Los archivos con más de `BACKUP_KEEP_DAYS` días se borran. `./backups` está en la VM: copiarlo
