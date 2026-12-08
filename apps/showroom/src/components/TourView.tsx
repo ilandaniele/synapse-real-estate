@@ -27,6 +27,7 @@ interface PlayerProps {
   variants: Scene[];
   initialSceneSlug: string | undefined;
   plan: DevelopmentManifest["floorPlans"][number] | null;
+  embedded?: boolean;
 }
 
 interface MaterialChoice {
@@ -56,7 +57,7 @@ function MaterialToggle({ options, activeId, onPick }: { options: Scene[]; activ
   );
 }
 
-function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneSlug, plan }: PlayerProps) {
+export function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneSlug, plan, embedded = false }: PlayerProps) {
   const router = useRouter();
   const selectUnit = useShowroomStore((s) => s.selectUnit);
   const { current, goTo } = useTour(scenes, initialSceneSlug);
@@ -152,7 +153,7 @@ function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneSlug, pl
       ref={containerRef}
       data-testid="tour-root"
       data-fullscreen={isFs ? "true" : "false"}
-      className={`bg-black ${pseudoFullscreen ? "fixed inset-0 z-50" : "relative h-[calc(100dvh-3.5rem)] w-full"} overflow-hidden`}
+      className={`bg-black ${pseudoFullscreen ? "fixed inset-0 z-50" : embedded ? "relative h-[78svh] w-full" : "relative h-[calc(100dvh-3.5rem)] w-full"} overflow-hidden`}
     >
       {walking && plan?.modelUrl ? (
         <VillaWalk modelUrl={plan.modelUrl} locale={locale} />
@@ -171,9 +172,11 @@ function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneSlug, pl
       <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 sm:p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={goBack} data-testid="tour-back" className={GLASS_BTN}>
-              <ArrowLeft aria-hidden="true" size={16} /> {t.tour.back}
-            </button>
+            {embedded ? null : (
+              <button type="button" onClick={goBack} data-testid="tour-back" className={GLASS_BTN}>
+                <ArrowLeft aria-hidden="true" size={16} /> {t.tour.back}
+              </button>
+            )}
             <div className="pointer-events-auto rounded-full bg-[#0b1220]/70 px-4 py-2 text-sm text-white backdrop-blur">
               <span className="text-white/70">{unitName} · </span>
               <span className="font-semibold" data-testid="tour-scene-name" aria-live="polite">
@@ -220,30 +223,6 @@ function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneSlug, pl
           </div>
         </div>
 
-        <div className={`mb-[7.5rem] flex flex-col gap-2 md:mb-0 ${walking ? "hidden" : ""}`}>
-          <nav
-            aria-label={t.tour.rooms}
-            data-testid="tour-rooms"
-            className="pointer-events-auto flex gap-2 overflow-x-auto md:absolute md:left-4 md:top-24 md:flex-col md:overflow-visible"
-          >
-            {scenes.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                data-testid={`tour-room-${s.slug}`}
-                aria-current={s.id === current.id ? "true" : undefined}
-                onClick={() => goTo(s.id)}
-                className={`min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium backdrop-blur transition-colors ${
-                  s.id === current.id
-                    ? "border-[#d9b46a] bg-[#d9b46a] text-[#0b1220]"
-                    : "border-white/25 bg-[#0b1220]/70 text-white hover:bg-[#0b1220]/90"
-                }`}
-              >
-                {s.name}
-              </button>
-            ))}
-          </nav>
-        </div>
       </div>
 
       <div className={`pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2 sm:bottom-3 ${walking ? "hidden" : ""}`}>

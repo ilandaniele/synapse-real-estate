@@ -112,7 +112,7 @@ function readTour(demoDir: string, folder: string, app: string) {
   return existsSync(file) ? BlenderTourFile.parse(JSON.parse(readFileSync(file, "utf8"))) : null;
 }
 
-export function blenderTour(demoDir: string, unitCode: string, folder: string, app: string, styles: MaterialStyle[] = []): TourSeed | null {
+export function blenderTour(demoDir: string, unitCode: string, folder: string, app: string, styles: MaterialStyle[] = [], planName = `Villa ${unitCode.slice(1)} · Planta baja`): TourSeed | null {
   const tour = readTour(demoDir, folder, app);
   if (!tour) return null;
   const media = (relative: string) => `demo/${folder}/${relative}`;
@@ -131,7 +131,7 @@ export function blenderTour(demoDir: string, unitCode: string, folder: string, a
     unitCode,
     floorPlan: {
       ...tour.floorPlan,
-      name: `Villa ${unitCode.slice(1)} · Planta baja`,
+      name: planName,
       imagePath: media(tour.floorPlan.image),
       modelPath: existsSync(path.join(demoDir, folder, app, WALK_MODEL)) ? media(`${app}/${WALK_MODEL}`) : null,
     },

@@ -34,6 +34,11 @@ export function DatosTab({ development }: { development: Development }) {
           lng: development.lng,
           currency: development.currency,
           whatsappNumber: development.whatsappNumber,
+          address: development.address,
+          category: development.category,
+          constructionStage: development.constructionStage,
+          deliveryDate: development.deliveryDate,
+          floors: development.floors,
           translations: development.translations,
         }}
         disabled={!canWrite}

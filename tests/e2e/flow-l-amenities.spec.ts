@@ -4,7 +4,7 @@ import { ADMIN, adminLogin } from "./helpers";
 test.describe("Flujo L — amenities", () => {
   test("el showroom muestra los amenities en Áreas, también en inglés", async ({ page }) => {
     await page.goto("/");
-    await page.getByTestId("nav-areas").click();
+    await page.goto("/areas");
     await expect(page).toHaveURL(/\/areas$/);
     const cards = page.getByTestId("amenity-card");
     await expect(cards).toHaveCount(4);

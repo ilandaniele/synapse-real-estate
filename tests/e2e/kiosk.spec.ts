@@ -23,9 +23,9 @@ test.describe("Modo kiosko", () => {
     await page.clock.runFor(WARNING_MS);
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByTestId("kiosk-idle-warning")).toHaveCount(0);
-    await expect(page.getByTestId("home-hero")).toBeVisible();
+    await expect(page.getByTestId("portfolio-brand")).toBeVisible();
 
-    await page.getByTestId("nav-unidades").click();
+    await page.goto("/unidades?kiosk=1");
     await expect(page.getByTestId("search-input")).toHaveValue("");
   });
 

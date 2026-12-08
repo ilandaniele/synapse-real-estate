@@ -16,6 +16,7 @@ test.describe("Flujo H — analítica de recorridos", () => {
 
     await adminLogin(page);
     await page.getByTestId("nav-analytics").click();
+    await page.getByTestId("analytics-development").selectOption({ label: "Lomas del Faro" });
     await expect(page.getByTestId("analytics-units")).toContainText("V6");
     await expect(page.getByTestId("analytics-scene-row").first()).toBeVisible();
     await page.getByTestId("analytics-days").selectOption("7");

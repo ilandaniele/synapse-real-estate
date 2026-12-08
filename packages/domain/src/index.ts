@@ -14,5 +14,6 @@ export * from "./jobs";
 export * from "./filters";
 export * from "./reservations";
 export * from "./property-types";
+export * from "./project-categories";
 export * from "./leads";
 export * from "./daylight";

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LEAD_KINDS, PROPERTY_TYPES, ROLES, UNIT_STATUSES, JOB_KINDS, JOB_STATUSES, RESERVATION_STATUSES, TRANSLATED_LOCALES, isValidDecimalAmount } from "@synapse/domain";
+import { CONSTRUCTION_STAGES, LEAD_KINDS, PROJECT_CATEGORIES, PROPERTY_TYPES, ROLES, UNIT_STATUSES, JOB_KINDS, JOB_STATUSES, RESERVATION_STATUSES, TRANSLATED_LOCALES, isValidDecimalAmount } from "@synapse/domain";
 
 export const Uuid = z.string().uuid();
 /** A point in the masterplan model, in metres. */
@@ -11,6 +11,9 @@ export const Decimal = z.string().refine(isValidDecimalAmount, "Expected decimal
 export const Currency = z.string().regex(/^[A-Z]{3}$/);
 export const UnitStatus = z.enum(UNIT_STATUSES);
 export const PropertyType = z.enum(PROPERTY_TYPES);
+export const ProjectCategory = z.enum(PROJECT_CATEGORIES);
+export const ConstructionStage = z.enum(CONSTRUCTION_STAGES);
+export const YearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Formato AAAA-MM");
 export const Role = z.enum(ROLES);
 export const LeadKind = z.enum(LEAD_KINDS);
 export type LeadKind = z.infer<typeof LeadKind>;
@@ -210,6 +213,11 @@ export const Development = z.object({
   description: z.string(),
   city: z.string(),
   country: z.string(),
+  address: z.string().default(""),
+  category: ProjectCategory.nullable().default(null),
+  constructionStage: ConstructionStage.nullable().default(null),
+  deliveryDate: YearMonth.nullable().default(null),
+  floors: z.number().int().positive().nullable().default(null),
   lat: z.number(),
   lng: z.number(),
   heroImageUrl: z.string().nullable(),
@@ -257,6 +265,9 @@ export const PortfolioDevelopment = z.object({
   development: Development,
   availableUnits: z.number().int().nonnegative(),
   totalUnits: z.number().int().nonnegative(),
+  priceFrom: z.string().nullable().default(null),
+  bedroomsMin: z.number().int().nonnegative().nullable().default(null),
+  bedroomsMax: z.number().int().nonnegative().nullable().default(null),
 });
 export type PortfolioDevelopment = z.infer<typeof PortfolioDevelopment>;
 
@@ -368,7 +379,13 @@ export const DevelopmentInput = Development.pick({
   lat: true,
   lng: true,
   currency: true,
-}).extend({ slug: Slug, whatsappNumber: WhatsappNumber.nullable().optional(), translations: DevelopmentTranslations.optional() });
+}).extend({
+  slug: Slug,
+  address: z.string().trim().max(160).optional(),
+  category: ProjectCategory.nullable().optional(),
+  constructionStage: ConstructionStage.nullable().optional(),
+  deliveryDate: YearMonth.nullable().optional(),
+  floors: z.number().int().min(1).max(200).nullable().optional(), whatsappNumber: WhatsappNumber.nullable().optional(), translations: DevelopmentTranslations.optional() });
 
 const SceneFields = z.object({
   unitId: Uuid.nullable(),

@@ -5,6 +5,7 @@
   --color-ink: #0b1220;
   --color-sand: #f6f3ec;
   --color-brass: #d9b46a;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 html {
@@ -90,6 +91,22 @@ html:has([data-scroll-snap]) {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .hero-enter > * {
+    animation: fade-up 700ms var(--ease-out-strong) both;
+  }
+
+  .hero-enter > :nth-child(2) {
+    animation-delay: 80ms;
+  }
+
+  .hero-enter > :nth-child(3) {
+    animation-delay: 160ms;
+  }
+
+  .hero-enter > :nth-child(4) {
+    animation-delay: 240ms;
+  }
+
   @supports (animation-timeline: view()) {
     .plan-sketch {
       view-timeline-name: --plan;

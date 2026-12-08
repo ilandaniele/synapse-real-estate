@@ -10,8 +10,8 @@ test.describe("Flujo A — visita arquitectónica 360 de Villa 6", () => {
     await page.getByTestId("hotspot-entrar-a-la-vivienda").click();
     await waitForPanorama(page, "living");
 
-    // Room menu: living -> cocina.
-    await page.getByTestId("tour-room-cocina").click();
+    // Thumbnail strip: living -> cocina.
+    await page.getByTestId("scene-thumb-cocina").click();
     await waitForPanorama(page, "cocina");
 
     // Floor plan modal "Ir a un punto": cocina -> dormitorio.
@@ -37,7 +37,7 @@ test.describe("Flujo A — visita arquitectónica 360 de Villa 6", () => {
     await page.goto("/tour/villa-6?scene=living");
     await waitForPanorama(page, "living");
     for (const slug of ["cocina", "comedor", "dormitorio", "bano", "living"]) {
-      await page.getByTestId(`tour-room-${slug}`).click();
+      await page.getByTestId(`scene-thumb-${slug}`).click();
     }
     await waitForPanorama(page, "living");
     await page.getByTestId("tour-back").click();

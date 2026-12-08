@@ -21,11 +21,11 @@ test.describe("Flujo V — comparar materiales de una estancia", () => {
     await expect(original).toHaveAttribute("aria-pressed", "true");
 
     await porcelain.click();
-    await page.getByTestId("tour-room-cocina").click();
+    await page.getByTestId("scene-thumb-cocina").click();
     await waitForPanorama(page, "cocina");
     await expect(page.getByTestId("tour-variants")).toHaveCount(0);
 
-    await page.getByTestId("tour-room-living").click();
+    await page.getByTestId("scene-thumb-living").click();
     await waitForPanorama(page, "living");
     await expect(page.getByTestId("tour-variant-original")).toHaveAttribute("aria-pressed", "true");
   });
@@ -42,6 +42,6 @@ test.describe("Flujo V — comparar materiales de una estancia", () => {
   test("las variantes no aparecen como estancias propias del recorrido", async ({ page }) => {
     await page.goto("/tour/villa-6?scene=living");
     await waitForPanorama(page, "living");
-    await expect(page.getByTestId("tour-room-living-porcelanato")).toHaveCount(0);
+    await expect(page.getByTestId("scene-thumb-living-porcelanato")).toHaveCount(0);
   });
 });

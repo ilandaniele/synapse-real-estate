@@ -29,7 +29,7 @@ test.describe("Flujo B — masterplan, ficha, tour y lead", () => {
     await expect(page.getByTestId("unit-card")).toContainText("Villa 6"); // selection persisted
     await page.getByTestId("unit-card-tour-link").click();
     await waitForPanorama(page, "exterior");
-    await page.getByTestId("tour-room-living").click();
+    await page.getByTestId("scene-thumb-living").click();
     await waitForPanorama(page, "living");
 
     // Back keeps the selection.

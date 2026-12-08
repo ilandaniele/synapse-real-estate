@@ -4,7 +4,7 @@ import { ADMIN, adminLogin } from "./helpers";
 test.describe("Flujo K — avance de obra", () => {
   test("el showroom publica la línea de tiempo más reciente primero, también en inglés", async ({ page }) => {
     await page.goto("/");
-    await page.getByTestId("nav-obra").click();
+    await page.goto("/obra");
     await expect(page).toHaveURL(/\/obra$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Avance de obra");
     await expect(page.getByTestId("progress-current")).toContainText("60 %");

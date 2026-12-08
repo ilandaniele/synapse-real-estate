@@ -43,6 +43,9 @@ export default async function publicRoutes(app: FastifyInstance, opts: PublicRou
         development: sql<unknown>`${publications.snapshot}->'development'`,
         totalUnits: sql<number>`coalesce(jsonb_array_length(${publications.snapshot}->'units'), 0)::int`,
         availableUnits: sql<number>`(select count(*) from jsonb_array_elements(${publications.snapshot}->'units') u where u->>'status' = 'AVAILABLE')::int`,
+        priceFrom: sql<string | null>`(select min((u->>'price')::numeric)::text from jsonb_array_elements(${publications.snapshot}->'units') u where (u->>'priceVisible')::boolean and u->>'price' is not null)`,
+        bedroomsMin: sql<number | null>`(select min((u->>'bedrooms')::int) from jsonb_array_elements(${publications.snapshot}->'units') u)`,
+        bedroomsMax: sql<number | null>`(select max((u->>'bedrooms')::int) from jsonb_array_elements(${publications.snapshot}->'units') u)`,
       })
       .from(organizations)
       .leftJoin(developments, eq(developments.organizationId, organizations.id))

@@ -17,11 +17,13 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-import { JOB_STATUSES, LEAD_KINDS, PROPERTY_TYPES, RESERVATION_STATUSES, ROLES, UNIT_STATUSES, type ContentTranslations, type PropertyType } from "@synapse/domain";
+import { CONSTRUCTION_STAGES, JOB_STATUSES, LEAD_KINDS, PROJECT_CATEGORIES, PROPERTY_TYPES, RESERVATION_STATUSES, ROLES, UNIT_STATUSES, type ContentTranslations, type PropertyType } from "@synapse/domain";
 
 export const roleEnum = pgEnum("role", ROLES);
 export const unitStatusEnum = pgEnum("unit_status", UNIT_STATUSES);
 export const propertyTypeEnum = pgEnum("property_type", PROPERTY_TYPES);
+export const projectCategoryEnum = pgEnum("project_category", PROJECT_CATEGORIES);
+export const constructionStageEnum = pgEnum("construction_stage", CONSTRUCTION_STAGES);
 export const leadKindEnum = pgEnum("lead_kind", LEAD_KINDS);
 export const jobStatusEnum = pgEnum("job_status", JOB_STATUSES);
 export const hotspotTypeEnum = pgEnum("hotspot_type", ["NAVIGATION", "INFO"]);
@@ -129,6 +131,12 @@ export const developments = pgTable(
     description: text("description").notNull().default(""),
     city: text("city").notNull(),
     country: text("country").notNull(),
+    address: text("address").notNull().default(""),
+    category: projectCategoryEnum("category"),
+    constructionStage: constructionStageEnum("construction_stage"),
+    /** "YYYY-MM" */
+    deliveryDate: text("delivery_date"),
+    floors: integer("floors"),
     lat: doublePrecision("lat").notNull(),
     lng: doublePrecision("lng").notNull(),
     /** Path relative to STORAGE_DIR (e.g. "demo/hero.jpg") or an absolute http(s) URL. */

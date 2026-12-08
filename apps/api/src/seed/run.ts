@@ -28,6 +28,7 @@ import { buildManifest } from "../lib/manifest";
 import { inEnglish } from "./english";
 import { DEMO_DIR } from "./demo-dir";
 import { seedPassword } from "./guard";
+import { insertTypologyProjects } from "./projects";
 import { demoTours, insertTour, PanoramaHint } from "./tours";
 
 /**
@@ -177,7 +178,7 @@ async function main() {
       const [demoOrg, otherOrg] = await tx
         .insert(organizations)
         .values([
-          { name: "Synapse Demo Realty", slug: "synapse-demo", tagline: "Promociones residenciales con showroom 3D", brandColor: "#0f4c5c" },
+          { name: "Arco Sur Construcciones", slug: "synapse-demo", tagline: "Construimos viviendas para habitar y para invertir", brandColor: "#0f4c5c" },
           { name: "Otra Inmobiliaria", slug: "otra-inmobiliaria" },
         ])
         .returning();
@@ -190,7 +191,7 @@ async function main() {
       const ownerId = userRows.find((r) => r.email === "owner@synapse.local")!.id;
       const otherOwnerId = userRows.find((r) => r.email === "other-owner@otra.local")!.id;
 
-      const [dev, otherDev, harbourDev] = await tx
+      const [dev, otherDev] = await tx
         .insert(developments)
         .values([
           {
@@ -202,6 +203,11 @@ async function main() {
               "Desarrollo residencial de ocho villas independientes con piscina privada, parcelas amplias y acceso a la playa en cinco minutos. Datos y renders ficticios para demostración.",
             city: "Costa del Faro",
             country: "ES",
+            address: "Camino del Faro s/n",
+            category: "SINGLE_FAMILY",
+            constructionStage: "UNDER_CONSTRUCTION",
+            deliveryDate: "2027-12",
+            floors: 1,
             translations: inEnglish({
               tagline: "Ocho villas frente al Mediterráneo",
               description:
@@ -223,20 +229,6 @@ async function main() {
             country: "ES",
             lat: 36.62,
             lng: -4.95,
-            heroImagePath: "demo/hero.jpg",
-            modelPath: "demo/models/masterplan.glb",
-            currency: "EUR",
-          },
-          {
-            organizationId: orgIdOf.demo,
-            slug: "mirador-del-puerto",
-            name: "Mirador del Puerto",
-            tagline: "Dos áticos sobre el puerto deportivo",
-            description: "Segundo desarrollo de la organización demo, usado para mostrar la home con varios proyectos. Datos ficticios.",
-            city: "Puerto del Faro",
-            country: "ES",
-            lat: 36.498,
-            lng: -4.87,
             heroImagePath: "demo/hero.jpg",
             modelPath: "demo/models/masterplan.glb",
             currency: "EUR",
@@ -329,22 +321,14 @@ async function main() {
         otherUnits.map((u) => ({ organizationId: orgIdOf.other, unitId: u.id, fromStatus: null, toStatus: u.status, reason: "Carga inicial de datos demo", changedBy: otherOwnerId })),
       );
 
-      const harbourUnits = await tx
-        .insert(units)
-        .values([
-          { code: "P1", name: "Ático P1", slug: "atico-p1", status: "AVAILABLE" as const, price: "690000.00", interiorArea: 140, plotArea: 0, terraceArea: 60, bedrooms: 3, bathrooms: 2, sector: "Puerto", description: "Ático con terraza sobre el puerto deportivo." },
-          { code: "P2", name: "Ático P2", slug: "atico-p2", status: "SOLD" as const, price: "720000.00", interiorArea: 155, plotArea: 0, terraceArea: 70, bedrooms: 3, bathrooms: 3, sector: "Puerto", description: "Ático en esquina con doble orientación." },
-        ].map((u) => ({ organizationId: orgIdOf.demo, developmentId: harbourDev!.id, ...u })))
-        .returning();
-      await tx.insert(unitAvailabilityHistory).values(
-        harbourUnits.map((u) => ({ organizationId: orgIdOf.demo, unitId: u.id, fromStatus: null, toStatus: u.status, reason: "Carga inicial de datos demo", changedBy: ownerId })),
-      );
+      const projects = await insertTypologyProjects(tx, orgIdOf.demo, ownerId, DEMO_DIR);
 
-      return { dev: dev!, otherDev: otherDev!, harbourDev: harbourDev!, ownerId, otherOwnerId };
+      return { dev: dev!, otherDev: otherDev!, projects, ownerId, otherOwnerId };
     });
 
     // Publish v1 of each development exactly like POST /publish does (manifest is validated by the contract).
-    for (const [development, publishedBy] of [[ids.dev, ids.ownerId], [ids.harbourDev, ids.ownerId], [ids.otherDev, ids.otherOwnerId]] as const) {
+    const toPublish = [[ids.dev, ids.ownerId], ...ids.projects.map((p) => [p, ids.ownerId] as const), [ids.otherDev, ids.otherOwnerId]] as const;
+    for (const [development, publishedBy] of toPublish) {
       const publishedAt = new Date();
       const manifest = await buildManifest(db, config, development, 1, publishedAt);
       await db.insert(publications).values({
@@ -359,7 +343,7 @@ async function main() {
 
     console.log("\nSeed complete (database: " + handle.driver + ")");
     console.log(`  Development: Lomas del Faro (slug lomas-del-faro), ${VILLAS.length} villas, tours ${tours.map((t) => `${t.unitCode} (${t.scenes.length} scenes)`).join(", ")}, ${gallery.length} gallery images, ${POIS.length} POIs, publication v1`);
-    console.log("  Second development of the demo org: Mirador del Puerto (slug mirador-del-puerto), 2 áticos, publication v1");
+    console.log(`  Typology projects of the demo org: ${ids.projects.map((p) => p.slug).join(", ")}, publication v1`);
     console.log("  Second org: Otra Inmobiliaria (slug vista-alta), 2 villas, publication v1");
     const shownPassword = process.env.NODE_ENV === "production" ? "the SEED_PASSWORD value" : password;
     console.log(`\nLogin credentials. Password for all users: ${shownPassword}`);

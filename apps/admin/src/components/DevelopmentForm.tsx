@@ -2,10 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import { DevelopmentInput } from "@synapse/contracts";
+import { CONSTRUCTION_STAGE_LABELS, CONSTRUCTION_STAGES, PROJECT_CATEGORIES, PROJECT_CATEGORY_LABELS, type ConstructionStage, type ProjectCategory } from "@synapse/domain";
 import type { z } from "zod";
 import { apiFieldErrors, parseNumber, zodFieldErrors, type FieldErrors } from "@/lib/forms";
 import { slugifyText } from "@/lib/format";
-import { Button, ErrorBanner, TextAreaField, TextField } from "./ui";
+import { Button, ErrorBanner, SelectField, TextAreaField, TextField } from "./ui";
 import { EnglishFields, useEnglishText } from "./EnglishFields";
 
 const ENGLISH_FIELDS = [
@@ -54,6 +55,11 @@ export function DevelopmentForm({
   const [lng, setLng] = useState(String(base.lng));
   const [currency, setCurrency] = useState(base.currency);
   const [whatsappNumber, setWhatsappNumber] = useState(base.whatsappNumber ?? "");
+  const [address, setAddress] = useState(base.address ?? "");
+  const [category, setCategory] = useState(base.category ?? "");
+  const [constructionStage, setConstructionStage] = useState(base.constructionStage ?? "");
+  const [deliveryDate, setDeliveryDate] = useState(base.deliveryDate ?? "");
+  const [floors, setFloors] = useState(base.floors == null ? "" : String(base.floors));
   const [clientErrors, setClientErrors] = useState<FieldErrors>({});
   const english = useEnglishText(base.translations);
 
@@ -72,6 +78,11 @@ export function DevelopmentForm({
       lng: parseNumber(lng),
       currency: currency.trim().toUpperCase(),
       whatsappNumber: whatsappNumber.trim() || null,
+      address: address.trim(),
+      category: (category || null) as ProjectCategory | null,
+      constructionStage: (constructionStage || null) as ConstructionStage | null,
+      deliveryDate: deliveryDate || null,
+      floors: floors.trim() ? parseNumber(floors) : null,
       translations: english.translations,
     });
     if (!parsed.success) {
@@ -110,6 +121,25 @@ export function DevelopmentForm({
       <TextField label="Eslogan" className="md:col-span-2" value={tagline} disabled={disabled} error={errors.tagline} testId="dev-field-tagline" onChange={(e) => setTagline(e.target.value)} />
       <TextAreaField label="Descripción" className="md:col-span-2" value={description} disabled={disabled} error={errors.description} testId="dev-field-description" onChange={(e) => setDescription(e.target.value)} />
       <EnglishFields fields={ENGLISH_FIELDS} {...english} errors={errors} disabled={disabled} testId="dev-field-en" />
+      <SelectField label="Tipo de proyecto" value={category} disabled={disabled} error={errors.category} testId="dev-field-category" onChange={(e) => setCategory(e.target.value)}>
+        <option value="">Sin clasificar</option>
+        {PROJECT_CATEGORIES.map((c) => (
+          <option key={c} value={c}>
+            {PROJECT_CATEGORY_LABELS.es[c]}
+          </option>
+        ))}
+      </SelectField>
+      <SelectField label="Estado de obra" value={constructionStage} disabled={disabled} error={errors.constructionStage} testId="dev-field-stage" onChange={(e) => setConstructionStage(e.target.value)}>
+        <option value="">Sin indicar</option>
+        {CONSTRUCTION_STAGES.map((c) => (
+          <option key={c} value={c}>
+            {CONSTRUCTION_STAGE_LABELS.es[c]}
+          </option>
+        ))}
+      </SelectField>
+      <TextField label="Entrega" type="month" value={deliveryDate} disabled={disabled} error={errors.deliveryDate} testId="dev-field-delivery" onChange={(e) => setDeliveryDate(e.target.value)} />
+      <TextField label="Pisos" inputMode="numeric" value={floors} disabled={disabled} error={errors.floors} testId="dev-field-floors" onChange={(e) => setFloors(e.target.value)} />
+      <TextField label="Dirección" className="md:col-span-2" value={address} disabled={disabled} error={errors.address} testId="dev-field-address" onChange={(e) => setAddress(e.target.value)} />
       <TextField label="Ciudad" value={city} disabled={disabled} error={errors.city} testId="dev-field-city" onChange={(e) => setCity(e.target.value)} />
       <TextField label="País" value={country} disabled={disabled} error={errors.country} testId="dev-field-country" onChange={(e) => setCountry(e.target.value)} />
       <TextField label="Latitud" inputMode="decimal" value={lat} disabled={disabled} error={errors.lat} testId="dev-field-lat" onChange={(e) => setLat(e.target.value)} />
