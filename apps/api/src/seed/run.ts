@@ -28,7 +28,7 @@ import { buildManifest } from "../lib/manifest";
 import { inEnglish } from "./english";
 import { DEMO_DIR } from "./demo-dir";
 import { seedPassword } from "./guard";
-import { insertTypologyProjects } from "./projects";
+import { DEMO_BRAND, insertTypologyProjects, LOMAS_PROJECT_FIELDS } from "./projects";
 import { demoTours, insertTour, PanoramaHint } from "./tours";
 
 /**
@@ -178,7 +178,7 @@ async function main() {
       const [demoOrg, otherOrg] = await tx
         .insert(organizations)
         .values([
-          { name: "Arco Sur Construcciones", slug: "synapse-demo", tagline: "Construimos viviendas para habitar y para invertir", brandColor: "#0f4c5c" },
+          { ...DEMO_BRAND, slug: "synapse-demo", brandColor: "#0f4c5c" },
           { name: "Otra Inmobiliaria", slug: "otra-inmobiliaria" },
         ])
         .returning();
@@ -203,11 +203,7 @@ async function main() {
               "Desarrollo residencial de ocho villas independientes con piscina privada, parcelas amplias y acceso a la playa en cinco minutos. Datos y renders ficticios para demostración.",
             city: "Costa del Faro",
             country: "ES",
-            address: "Camino del Faro s/n",
-            category: "SINGLE_FAMILY",
-            constructionStage: "UNDER_CONSTRUCTION",
-            deliveryDate: "2027-12",
-            floors: 1,
+            ...LOMAS_PROJECT_FIELDS,
             translations: inEnglish({
               tagline: "Ocho villas frente al Mediterráneo",
               description:

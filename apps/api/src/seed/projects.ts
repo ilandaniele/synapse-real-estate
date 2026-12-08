@@ -138,6 +138,18 @@ const PROJECTS: ProjectSeed[] = [
 
 const CITY = "Ciudad Jardín";
 
+export const DEMO_BRAND = { name: "Arco Sur Construcciones", tagline: "Construimos viviendas para habitar y para invertir" };
+
+export const LOMAS_PROJECT_FIELDS = {
+  address: "Camino del Faro s/n",
+  category: "SINGLE_FAMILY",
+  constructionStage: "UNDER_CONSTRUCTION",
+  deliveryDate: "2027-12",
+  floors: 1,
+} as const;
+
+export const TYPOLOGY_SLUGS = PROJECTS.map((p) => p.slug);
+
 function typologyImage(demoDir: string, file: string) {
   return existsSync(path.join(demoDir, "typologies", file)) ? `demo/typologies/${file}` : null;
 }

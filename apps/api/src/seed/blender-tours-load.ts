@@ -20,14 +20,14 @@ export interface LoadResult {
 
 type Development = typeof developments.$inferSelect;
 
-async function hasUnpublishedEdits(db: Db, config: Config, development: Development): Promise<boolean> {
+export async function hasUnpublishedEdits(db: Db, config: Config, development: Development): Promise<boolean> {
   const latest = await latestPublication(db, development.id);
   if (!latest) return true;
   const draft = await buildManifest(db, config, development, latest.snapshot.version, new Date());
   return manifestContent(draft, ["updatedAt"]) !== manifestContent(latest.snapshot, ["updatedAt"]);
 }
 
-async function publish(db: Db, config: Config, development: Development): Promise<number> {
+export async function publish(db: Db, config: Config, development: Development): Promise<number> {
   const latest = (await latestPublication(db, development.id))!;
   const manifest = await buildManifest(db, config, development, await nextVersion(db, development.id), new Date());
   const actor = { userId: latest.userId, organizationId: development.organizationId, role: latest.role };
