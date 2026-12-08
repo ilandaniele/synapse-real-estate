@@ -318,6 +318,16 @@ tours con su modelo y publicó la v8. Verificado en Chrome: `/masterplan` con la
 «Caminar en 3D» en `/tour/villa-6` y `/tour/villa-1`, sin errores de consola. Rollback:
 `docker tag synapse-app:prev-20261202 synapse-app:latest` y `up -d --no-build api asset-worker showroom admin`.
 
+Hecho el 2026-12-08 en producción (marca Arco Sur y 5 tipologías): respaldo `20261208T175613Z`,
+imagen anterior etiquetada `synapse-app:prev-20261208`, build de 126 s y copia a la VM de 456 s; la
+migración 0025 aplicó al arrancar el API. Se copiaron 7014 archivos (`demo/typologies/` y
+`demo/tour-{edificio-7-pisos,edificio-3-pisos,vivienda-dos-plantas,duplex,conjunto-4-casas}-360/`) con
+dueño `node:node`, en 227 s, con `tar` por ssh a un `docker run` sobre el volumen `synapse_storage`.
+`pnpm seed:typologies` (primero con `--dry-run`) renombró la organización, completó los campos de
+Lomas del Faro, publicó su v9 e insertó y publicó los 5 proyectos. Verificado en Chrome: filas de la
+portada, los 5 tours cargan tiles y el login del admin. Rollback:
+`docker tag synapse-app:prev-20261208 synapse-app:latest` y `up -d --no-build api asset-worker showroom admin`.
+
 ### Prueba local del stack
 Chrome trata `http://*.localhost` como contexto seguro, así que la cookie `Secure` funciona sin HTTPS. En
 `.env.production`: `SHOWROOM_HOST=http://showroom.localhost`, `ADMIN_HOST=http://admin.localhost` y
