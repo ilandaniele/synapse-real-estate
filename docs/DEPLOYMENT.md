@@ -338,6 +338,12 @@ Verificado en Chrome: 6 portadas sin imágenes rotas, los 5 tours cargan los til
 plano «Ir a un punto» con la planta nueva y sin errores de consola de la app. Rollback: extraer el tar
 de `~/backups/` sobre el volumen y correr de nuevo `--refresh-tours`.
 
+Hecho el 2026-12-09 en producción (links directos a tours, commit `7d91d6b`): respaldo `20261209T133733Z`,
+imagen anterior etiquetada `synapse-app:prev-20261209`, build de 62 s y copia a la VM de 241 s;
+`up -d --no-build showroom`, sin migraciones ni seed. Verificado en el navegador:
+`/tour/duplex-a?proyecto=duplex` abre el tour con localStorage vacío y la URL agrega `scene=`, sin errores
+de consola. Rollback: `docker tag synapse-app:prev-20261209 synapse-app:latest` y `up -d --no-build showroom`.
+
 ### Prueba local del stack
 Chrome trata `http://*.localhost` como contexto seguro, así que la cookie `Secure` funciona sin HTTPS. En
 `.env.production`: `SHOWROOM_HOST=http://showroom.localhost`, `ADMIN_HOST=http://admin.localhost` y
