@@ -328,6 +328,16 @@ Lomas del Faro, publicó su v9 e insertó y publicó los 5 proyectos. Verificado
 portada, los 5 tours cargan tiles y el login del admin. Rollback:
 `docker tag synapse-app:prev-20261208 synapse-app:latest` y `up -d --no-build api asset-worker showroom admin`.
 
+Hecho el 2026-12-09 en producción (correcciones de render de las tipologías), sin rebuild: respaldo
+`20261209T010817Z` más `~/backups/typology-tours-2026-12-08.tar.gz` (433 MB, las carpetas de tipologías
+previas; el tar de storage del respaldo automático sale vacío). Se copiaron 2164 tiles (30 MB, 14 s) más
+`app/`, `tour.json` y las portadas de `demo/typologies/`, con `tar` por ssh sobre `synapse_storage`.
+`pnpm seed:typologies --refresh-tours` corrió en un `api` de una sola vez con `typologies-load.ts` y
+`blender-tours-load.ts` montados desde `/tmp` (primero con `--dry-run`) y publicó la v2 de los 5 proyectos.
+Verificado en Chrome: 6 portadas sin imágenes rotas, los 5 tours cargan los tiles nuevos desde su proyecto,
+plano «Ir a un punto» con la planta nueva y sin errores de consola de la app. Rollback: extraer el tar
+de `~/backups/` sobre el volumen y correr de nuevo `--refresh-tours`.
+
 ### Prueba local del stack
 Chrome trata `http://*.localhost` como contexto seguro, así que la cookie `Secure` funciona sin HTTPS. En
 `.env.production`: `SHOWROOM_HOST=http://showroom.localhost`, `ADMIN_HOST=http://admin.localhost` y
