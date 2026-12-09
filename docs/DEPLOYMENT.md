@@ -369,6 +369,15 @@ de 238 s; `up -d --no-build showroom`, sin migraciones ni seed. `/models/torre.g
 y el masterplan de Lomas del Faro carga sin errores de consola. La torre no se ve todavía: producción no tiene
 filas en `buildings`. Rollback: `docker tag synapse-app:prev-20261209c synapse-app:latest` y `up -d --no-build showroom`.
 
+Hecho el 2026-12-09 en producción (masterplan propio de la torre, commit `48ce782`): respaldo
+`20261209T180200Z`, imagen anterior etiquetada `synapse-app:prev-20261209d`, build de 67 s y copia a la VM de
+391 s; `up -d --no-build showroom`, sin migraciones ni seed. Datos: edificio T1 «Torre Los Álamos» (8 pisos,
+marcador `[0,0.05,0]`) con las unidades 1A, 2B, 3A, 5B y 7A en sus pisos, y publicación v4 hecha con un script en
+el contenedor del API porque el admin pedía login. `/models/sitio.glb` responde 200 (164 272 bytes) y el
+masterplan de Torre Los Álamos muestra la torre sola en su terreno con las unidades por piso y estado. Rollback:
+`docker tag synapse-app:prev-20261209d synapse-app:latest` y `up -d --no-build showroom`; para los datos, borrar
+la publicación v4 y el edificio T1 y dejar en null `building_id` y `floor_level` de esas unidades.
+
 ### Prueba local del stack
 Chrome trata `http://*.localhost` como contexto seguro, así que la cookie `Secure` funciona sin HTTPS. En
 `.env.production`: `SHOWROOM_HOST=http://showroom.localhost`, `ADMIN_HOST=http://admin.localhost` y
