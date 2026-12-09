@@ -99,6 +99,17 @@ def conexion(a, b, punto=None, alto=1.1, via=None):
     return {**c, "via": via} if via else c
 
 
+def balcones_por_piso(camara, mira, pisos, piso_tour, arriba, abajo, altura_camara=1.5):
+    """Vista desde el balcón `balcon` en cada piso y flechas para subir (en `arriba`) y bajar (en `abajo`) de a un piso."""
+    def id_de(n):
+        return "balcon" if n == piso_tour else f"balcon-p{n}"
+    pasos = [{"id": id_de(n), "local": "balcon", "nombre": f"Balcón · piso {n}", "camara": list(camara), "mira": list(mira),
+              "altura": round(n * PISO + altura_camara, 4)} for n in range(1, pisos + 1) if n != piso_tour]
+    entre_pisos = [conexion(id_de(n), id_de(n + 1), alto=round((n - piso_tour + 0.5) * PISO + altura_camara, 4),
+                            via={id_de(n): list(arriba), id_de(n + 1): list(abajo)}) for n in range(1, pisos)]
+    return pasos, entre_pisos
+
+
 # ───────────── Muebles contra una pared ─────────────
 
 class Marco:

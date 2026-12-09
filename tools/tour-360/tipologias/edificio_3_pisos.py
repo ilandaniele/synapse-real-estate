@@ -1,6 +1,6 @@
 """Edificio boutique de planta baja y dos pisos, un departamento de un dormitorio al frente y otro al contrafrente por piso; el tour recorre el frente del 2.º piso."""
 from .edificio_7_pisos import azotea, borde_losa, vecino
-from .kits import (ALTO, M, PISO, Marco, ambientes, cama, cocina, comedor, conexion, corrediza, cortina_x, ducha, espejar_z, exterior,
+from .kits import (ALTO, M, PISO, Marco, ambientes, balcones_por_piso, cama, cocina, comedor, conexion, corrediza, cortina_x, ducha, espejar_z, exterior,
                    fachada_x, fachada_z, inodoro, living, local, muro, paso, piso, placard, planta, puerta, tabique, toallero, vanitory,
                    ventana, vereda_y_calle)
 
@@ -13,6 +13,8 @@ LINEA = -3.5
 LOTE = [-3, ANCHO + 3, LINEA, ESPEJO + 6]
 DORM, BANO = 4.1, 2.0
 RECIBIDOR = 3.3
+CAMARA_BALCON, MIRA_BALCON = [4.0, -0.8], [4.0, -12.0]
+BALCONES = balcones_por_piso(CAMARA_BALCON, MIRA_BALCON, PISOS, PISOS, arriba=[5.4, -1.4], abajo=[2.6, -1.4])
 
 
 def muros():
@@ -42,7 +44,7 @@ def locales():
         local("dormitorio", "Dormitorio", [0, RECIBIDOR, 0, DORM], [2.75, 3.0], [0.5, 1.75]),
         local("bano", "Baño", [0, BANO, DORM, FONDO], [1.0, 4.95], [1.0, 6.7], piso="caliza"),
         local("recibidor", "Recibidor", [BANO, RECIBIDOR, DORM, FONDO], [2.75, 5.3], [6.0, 5.0], exposicion=1.4),
-        local("balcon", "Balcón", [0, ANCHO, -1.6, -M], [4.0, -0.8], [4.0, -12.0], piso="deck", luces=False, exposicion=0.0),
+        local("balcon", "Balcón", [0, ANCHO, -1.6, -M], CAMARA_BALCON, MIRA_BALCON, piso="deck", luces=False, exposicion=0.0),
     ]
     calle = [exterior("frente", "Frente", [5.8, LINEA - 3.3], [ANCHO / 2, 0, 4.0], altura=1.5),
              exterior("aereo", "Vista aérea", [-3.0, -7.0], [ANCHO / 2, EJE, 4.0], altura=15)]
@@ -50,7 +52,7 @@ def locales():
 
 
 def pasos():
-    return [{"id": "cocina", "local": "living", "nombre": "Cocina", "camara": [7.6, 4.0], "mira": [5.0, 6.7]}]
+    return [{"id": "cocina", "local": "living", "nombre": "Cocina", "camara": [7.6, 4.0], "mira": [5.0, 6.7]}] + BALCONES[0]
 
 
 def conexiones():
@@ -61,7 +63,7 @@ def conexiones():
         conexion("recibidor", "dormitorio", [2.78, DORM]), conexion("recibidor", "bano", [BANO, 4.75]),
         conexion("dormitorio", "balcon", [1.95, 0]),
         conexion("recibidor", "frente", [2.68, FONDO]), conexion("frente", "aereo", alto=None),
-    ]
+    ] + BALCONES[1]
 
 
 def baranda_de_barrotes(eje, c, a, b, alto=1.0, paso_barrote=0.11):

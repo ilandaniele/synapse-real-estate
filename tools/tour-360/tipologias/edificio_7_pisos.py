@@ -1,5 +1,5 @@
 """Edificio de planta baja y seis pisos, dos departamentos de dos dormitorios por piso espejados sobre el núcleo; el tour recorre el 4.º piso oeste."""
-from .kits import (ALTO, M, PISO, Marco, ambientes, baranda_vidrio, cama, cocina, comedor, conexion, corrediza, cortina_x, cortina_z, ducha,
+from .kits import (ALTO, M, PISO, Marco, ambientes, balcones_por_piso, baranda_vidrio, cama, cocina, comedor, conexion, corrediza, cortina_x, cortina_z, ducha,
                    espejar_z, exterior, fachada_x, fachada_z, inodoro, living, local, muro, paso, piso, placard, planta, puerta, tabique, tv,
                    vanitory, ventana, vereda_y_calle)
 
@@ -12,6 +12,8 @@ AZOTEA = (PISOS + 1) * PISO - 0.02
 LINEA = -3.5
 LOTE = [-4, ANCHO + 4, LINEA, 16]
 BANO, PASILLO = 2.2, 3.2
+CAMARA_BALCON, MIRA_BALCON = [5.4, -0.8], [5.4, -12.0]
+BALCONES = balcones_por_piso(CAMARA_BALCON, MIRA_BALCON, PISOS, PISO_TOUR, arriba=[6.8, -1.4], abajo=[4.0, -1.4])
 
 
 def muros():
@@ -45,7 +47,7 @@ def locales():
         local("dormitorio", "Dormitorio principal", [0, PASILLO, 0, 3.8], [2.0, 2.8], [1.0, 0.3]),
         local("dormitorio2", "Dormitorio 2", [0, PASILLO, 5.9, FONDO], [2.6, 6.9], [0.8, 8.6]),
         local("bano", "Baño", [0, BANO, 3.8, 5.9], [1.6, 4.3], [0.3, 5.5], piso="caliza"),
-        local("balcon", "Balcón", [3.6, 7.1, -1.6, -M], [5.4, -0.8], [5.4, -12.0], piso="deck", luces=False, exposicion=0.0),
+        local("balcon", "Balcón", [3.6, 7.1, -1.6, -M], CAMARA_BALCON, MIRA_BALCON, piso="deck", luces=False, exposicion=0.0),
     ]
     calle = [exterior("frente", "Frente", [NUCLEO, LINEA - 5.5], [NUCLEO, 0, 9.0], altura=1.5),
              exterior("aereo", "Vista aérea", [-3.0, -5.0], [NUCLEO, FONDO / 2, 9.0], altura=26)]
@@ -59,7 +61,7 @@ def conexiones():
         conexion("pasillo", "dormitorio", [2.7, 3.8]), conexion("pasillo", "dormitorio2", [2.7, 5.9]),
         conexion("pasillo", "bano", [BANO, 4.3]),
         conexion("living", "frente", [DEPTO, 4.45]), conexion("frente", "aereo", alto=None),
-    ]
+    ] + BALCONES[1]
 
 
 def borde_losa(x0, x1, z0, z1, h, lados="nso"):
@@ -176,7 +178,7 @@ def tour():
                     {"id": "pb", "nombre": "Planta baja", "h": 0.0, "planoDx": LOTE[1] - LOTE[0] + 1}],
         "lote": LOTE, "medianeras": False, "setos": False,
         "matas": [[-2.5, -2.0], [-2.5, 12.0], [20.0, -2.0], [20.0, 12.0], [5.0, 13.5], [12.0, 14.0]],
-        "locales": locales(), "pasos": [], "muros": muros(),
+        "locales": locales(), "pasos": BALCONES[0], "muros": muros(),
         "techos": [{"rects": [[-M + 0.005, NUCLEO, -M + 0.005, FONDO + M - 0.005]]}],
         "copias": copias(),
         "conexiones": conexiones(),
