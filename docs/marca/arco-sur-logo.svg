@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 160" width="520" height="160">
+  <g fill="none" stroke="#0f4c5c" stroke-linecap="round">
+    <path d="M24 128 V88 A56 56 0 0 1 136 88 V128" stroke-width="14"/>
+    <path d="M52 128 V92 A28 28 0 0 1 108 92 V128" stroke-width="8" stroke="#c8873a"/>
+    <path d="M12 138 H148" stroke-width="6"/>
+  </g>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#0f4c5c">
+    <text x="172" y="96" font-size="64" font-weight="700" letter-spacing="2">ARCO SUR</text>
+    <text x="174" y="134" font-size="25" font-weight="500" letter-spacing="9.5" fill="#3d6670">CONSTRUCCIONES</text>
+  </g>
+</svg>

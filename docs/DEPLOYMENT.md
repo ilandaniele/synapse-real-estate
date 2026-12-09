@@ -356,6 +356,13 @@ a `?proyecto=duplex`. Rollback: `docker tag synapse-app:prev-20261209b synapse-a
 --no-build api showroom`, extraer el tar de `~/backups/` sobre el volumen y correr de nuevo
 `--refresh-tours`.
 
+Hecho el 2026-12-09 en producción (logo provisorio de la marca demo Arco Sur), sin rebuild: se copió
+`docs/marca/arco-sur-logo.png` a `published/<id de la organización>/arco-sur-logo.png` en `synapse_storage`
+(dueño `node:node`) y se fijó `organizations.logo_path` de `synapse-demo`, que antes estaba vacío.
+Verificado en Chrome: la portada muestra `portfolio-logo` cargado (1040 px). Rollback:
+`update organizations set logo_path = null where slug = 'synapse-demo'`. Reemplazar por el logo real de la
+constructora desde el admin (Mi cuenta → Marca) cuando llegue.
+
 ### Prueba local del stack
 Chrome trata `http://*.localhost` como contexto seguro, así que la cookie `Secure` funciona sin HTTPS. En
 `.env.production`: `SHOWROOM_HOST=http://showroom.localhost`, `ADMIN_HOST=http://admin.localhost` y
