@@ -14,7 +14,7 @@ test.describe("Flujo T — portada de la organización con varios proyectos", ()
     await expect(torre.getByTestId("project-availability")).toContainText("3");
 
     await torre.getByRole("link").click();
-    await expect(page).toHaveURL(/\/proyectos\/edificio-7-pisos$/);
+    await expect(page).toHaveURL(/\/proyectos\/edificio-7-pisos(\?scene=[\w-]+)?$/);
     await expect(page.getByTestId("project-name")).toHaveText("Torre Los Álamos");
     await expect(page.getByTestId("project-precio")).toBeVisible();
     await expect(page.getByTestId("site-name")).toContainText("Arco Sur Construcciones");

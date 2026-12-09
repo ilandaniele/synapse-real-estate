@@ -33,6 +33,10 @@ test.describe("Flujo E — contenidos, miembros y cuenta en el admin", () => {
     await expect(page.getByTestId("gallery-dialog")).toHaveCount(0);
     await expect(page.getByTestId("gallery-row")).toHaveCount(before + 1);
     await expect(page.getByTestId("gallery-table")).toContainText("Terraza E2E");
+    await page.getByRole("button", { name: "Editar Terraza E2E" }).click();
+    await page.getByTestId("gallery-delete").click();
+    await page.getByTestId("gallery-delete-confirm").click();
+    await expect(page.getByTestId("gallery-row")).toHaveCount(before);
 
     await page.getByTestId("tab-ubicacion").click();
     await page.getByTestId("poi-create-open").click();

@@ -53,6 +53,12 @@ test.describe("Flujo C — admin crea unidad, publica y el público lo ve", () =
     await expect(visitor.getByTestId("unit-row-V6")).toBeVisible();
     await expect(visitor.getByTestId("unit-row-V9")).toHaveCount(0);
     await visitor.close();
+
+    await page.getByTestId("tab-unidades").click();
+    await page.getByTestId("unit-edit-V9").click();
+    await page.getByTestId("unit-delete").click();
+    await page.getByTestId("unit-delete-confirm").click();
+    await expect(page.getByTestId("unit-row-V9")).toHaveCount(0);
   });
 
   test("VIEWER no ve acciones de escritura; login inválido muestra error", async ({ page }) => {
