@@ -9,6 +9,7 @@ import type { DevelopmentManifest, Scene } from "@synapse/contracts";
 import { EmptyState } from "@synapse/ui";
 import { FloorPlanMap, PanoramaViewer, SceneStrip, useTour, type PanoramaViewerHandle, type PanoView } from "@synapse/tour-engine";
 import { useI18n } from "@/i18n/I18nProvider";
+import { keepDevelopmentInUrl, replaceSearchParam, useDevelopmentFromUrl } from "@/lib/active-development";
 import { trackVisit } from "@/lib/analytics";
 import { sceneVariants, scenesForUnit, withVariant } from "@/lib/manifest";
 import { useShowroomStore } from "@/lib/store";
@@ -88,11 +89,7 @@ export function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneS
     if (currentId) trackVisit("SCENE", currentId);
   }, [currentId]);
   useEffect(() => {
-    if (!currentSlug) return;
-    const url = new URL(window.location.href);
-    if (url.searchParams.get("scene") === currentSlug) return;
-    url.searchParams.set("scene", currentSlug);
-    window.history.replaceState(window.history.state, "", url);
+    if (currentSlug) replaceSearchParam("scene", currentSlug);
   }, [currentSlug]);
 
   useEffect(() => {
@@ -261,6 +258,10 @@ function TourLoader({ manifest, slug }: { manifest: DevelopmentManifest; slug: s
   // Read once the manifest is in (client only), so the SSR pass never touches `window`.
   const { t } = useI18n();
   const [initialSceneSlug] = useState(() => new URLSearchParams(window.location.search).get("scene") ?? undefined);
+  const developmentSlug = manifest.development.slug;
+  useEffect(() => {
+    if (unit) keepDevelopmentInUrl(developmentSlug);
+  }, [unit, developmentSlug]);
 
   if (!unit) {
     return (
@@ -307,5 +308,6 @@ function TourLoader({ manifest, slug }: { manifest: DevelopmentManifest; slug: s
 }
 
 export function TourRoute({ slug }: { slug: string }) {
+  if (!useDevelopmentFromUrl()) return null;
   return <ManifestGate>{(manifest) => <TourLoader manifest={manifest} slug={slug} />}</ManifestGate>;
 }
