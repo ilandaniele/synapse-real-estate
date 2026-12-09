@@ -35,7 +35,7 @@ export async function publish(db: Db, config: Config, development: Development):
   return manifest.version;
 }
 
-async function deleteTour(db: Db, unitId: string) {
+export async function deleteTour(db: Db, unitId: string) {
   await db.delete(scenes).where(eq(scenes.unitId, unitId));
   await db.delete(floorPlans).where(eq(floorPlans.unitId, unitId));
 }

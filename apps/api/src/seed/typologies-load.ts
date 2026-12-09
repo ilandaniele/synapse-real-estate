@@ -1,16 +1,18 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
-import { createDb, developments, organizations, type Db } from "@synapse/db";
+import { createDb, developments, organizations, scenes, units, type Db } from "@synapse/db";
 import { loadConfig, type Config } from "../config";
 import { buildManifest } from "../lib/manifest";
 import { latestPublication, storePublication } from "../lib/publications";
-import { hasUnpublishedEdits, publish } from "./blender-tours-load";
+import { deleteTour, hasUnpublishedEdits, publish } from "./blender-tours-load";
 import { DEMO_DIR } from "./demo-dir";
 import { DEMO_BRAND, insertTypologyProjects, LOMAS_PROJECT_FIELDS, TYPOLOGY_SLUGS } from "./projects";
+import { blenderTour, insertTour } from "./tours";
 
 /**
  * Brings a live database seeded before the typology projects up to date without reseeding: renames the demo brand if
  * it still has the old name, fills the project fields of Lomas del Faro and inserts the five typology projects, each
- * published as v1. `pnpm seed:typologies [--dry-run]`.
+ * published as v1. With `--refresh-tours` it also reloads each typology tour from its exported `app/tour.json` and
+ * publishes the project again. `pnpm seed:typologies [--refresh-tours] [--dry-run]`.
  */
 
 const OLD_DEMO_NAME = "Synapse Demo Realty";
@@ -57,10 +59,31 @@ export async function loadTypologies(db: Db, config: Config, demoDir: string, lo
   return result;
 }
 
+/** Replaces the tour of every typology unit that has one with the exported tour and returns the republished slugs. */
+export async function refreshTypologyTours(db: Db, config: Config, demoDir: string): Promise<string[]> {
+  const rows = await db
+    .selectDistinct({ development: developments, unitId: units.id, code: units.code })
+    .from(developments)
+    .innerJoin(units, eq(units.developmentId, developments.id))
+    .innerJoin(scenes, eq(scenes.unitId, units.id))
+    .where(inArray(developments.slug, TYPOLOGY_SLUGS));
+  const refreshed: string[] = [];
+  for (const { development, unitId, code } of rows) {
+    const tour = blenderTour(demoDir, code, `tour-${development.slug}-360`, "app", [], `${development.name} · Plano`);
+    if (!tour) continue;
+    const publishable = !(await hasUnpublishedEdits(db, config, development));
+    await deleteTour(db, unitId);
+    await insertTour(db, { organizationId: development.organizationId, developmentId: development.id }, unitId, tour);
+    refreshed.push(publishable ? `${development.slug} v${await publish(db, config, development)}` : `${development.slug} (not published)`);
+  }
+  return refreshed;
+}
+
 class DryRun extends Error {}
 
 async function main() {
   const dryRun = process.argv.includes("--dry-run");
+  const refreshTours = process.argv.includes("--refresh-tours");
   const config = loadConfig();
   const handle = await createDb(config.databaseUrl);
   try {
@@ -71,6 +94,7 @@ async function main() {
       if (result.lomasPublishedVersion) console.log(`Lomas del Faro published v${result.lomasPublishedVersion}`);
       else if (result.lomasUpdated) console.log("Lomas del Faro not published: it has unpublished edits, publish it from the admin.");
       console.log(`Projects inserted and published: ${result.insertedProjects.join(", ") || "none (already loaded)"}`);
+      if (refreshTours) console.log(`Tours refreshed: ${(await refreshTypologyTours(tx as unknown as Db, config, DEMO_DIR)).join(", ") || "none"}`);
       if (dryRun) throw new DryRun();
     });
     console.log("Done.");
