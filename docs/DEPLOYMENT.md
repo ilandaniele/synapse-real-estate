@@ -378,6 +378,12 @@ masterplan de Torre Los Álamos muestra la torre sola en su terreno con las unid
 `docker tag synapse-app:prev-20261209d synapse-app:latest` y `up -d --no-build showroom`; para los datos, borrar
 la publicación v4 y el edificio T1 y dejar en null `building_id` y `floor_level` de esas unidades.
 
+Hecho el 2026-12-09 en producción (`?proyecto=` en todas las páginas con manifiesto, commit `e7f198d`): imagen
+anterior etiquetada `synapse-app:prev-20261209e`, build de 84 s, `up -d --no-build showroom`, sin migraciones,
+seed ni cambios de datos. `/masterplan?proyecto=edificio-7-pisos` abre Torre Los Álamos aunque el navegador
+tuviera otro proyecto activo. Rollback: `docker tag synapse-app:prev-20261209e synapse-app:latest` y
+`up -d --no-build showroom`.
+
 ### Prueba local del stack
 Chrome trata `http://*.localhost` como contexto seguro, así que la cookie `Secure` funciona sin HTTPS. En
 `.env.production`: `SHOWROOM_HOST=http://showroom.localhost`, `ADMIN_HOST=http://admin.localhost` y
