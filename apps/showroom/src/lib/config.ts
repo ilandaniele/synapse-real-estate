@@ -6,6 +6,7 @@ const manifestPath = (slug: string) => `/api/v1/public/developments/${slug}/mani
 export const manifestUrl = (slug: string) => `${API_URL}${manifestPath(slug)}`;
 export const SERVER_MANIFEST_URL = `${(process.env.API_INTERNAL_URL || API_URL).replace(/\/+$/, "")}${manifestPath(DEVELOPMENT_SLUG)}`;
 export const portfolioUrl = (organizationSlug: string) => `${API_URL}/api/v1/public/organizations/${organizationSlug}`;
+export const unitDevelopmentsUrl = (organizationSlug: string, unitSlug: string) => `${portfolioUrl(organizationSlug)}/units/${unitSlug}`;
 export const LEADS_URL = `${API_URL}/api/v1/public/leads`;
 export const RESERVATIONS_URL = `${API_URL}/api/v1/public/reservations`;
 export const VISITS_URL = `${API_URL}/api/v1/public/visits`;

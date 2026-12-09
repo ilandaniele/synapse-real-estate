@@ -13,7 +13,8 @@ import { keepDevelopmentInUrl, replaceSearchParam, useDevelopmentFromUrl } from 
 import { trackVisit } from "@/lib/analytics";
 import { sceneVariants, scenesForUnit, withVariant } from "@/lib/manifest";
 import { useShowroomStore } from "@/lib/store";
-import { ManifestGate } from "./ManifestGate";
+import { ManifestGate, PageLoading } from "./ManifestGate";
+import { useUnitDevelopmentFallback } from "@/lib/unit-lookup";
 import { Modal } from "./Modal";
 
 const VillaWalk = dynamic(() => import("@synapse/3d-engine").then((m) => m.VillaWalk), { ssr: false });
@@ -259,11 +260,13 @@ function TourLoader({ manifest, slug }: { manifest: DevelopmentManifest; slug: s
   const { t } = useI18n();
   const [initialSceneSlug] = useState(() => new URLSearchParams(window.location.search).get("scene") ?? undefined);
   const developmentSlug = manifest.development.slug;
+  const locatingUnit = useUnitDevelopmentFallback(slug, unit !== undefined);
   useEffect(() => {
     if (unit) keepDevelopmentInUrl(developmentSlug);
   }, [unit, developmentSlug]);
 
   if (!unit) {
+    if (locatingUnit) return <PageLoading />;
     return (
       <div className="mx-auto max-w-lg py-16">
         <EmptyState

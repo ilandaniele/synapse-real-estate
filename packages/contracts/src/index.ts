@@ -277,6 +277,10 @@ export const OrganizationPortfolio = z.object({
 });
 export type OrganizationPortfolio = z.infer<typeof OrganizationPortfolio>;
 
+/** The published developments of an organization that list a unit slug, so a link without its project still opens. */
+export const UnitDevelopments = z.object({ developments: z.array(Slug) });
+export type UnitDevelopments = z.infer<typeof UnitDevelopments>;
+
 /** The visitor's own property in a «Cotizá tu propiedad» request. */
 export const LeadValuation = z.object({
   address: z.string().trim().min(5).max(200),

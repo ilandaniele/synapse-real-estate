@@ -13,4 +13,14 @@ test.describe("Flujo Z — link directo al tour de otro proyecto", () => {
     await expect(other.getByTestId("tour-root")).toBeVisible();
     await other.close();
   });
+
+  test("un link viejo sin proyecto encuentra la unidad en el dúplex", async ({ page }) => {
+    await page.goto("/tour/duplex-a");
+    await expect(page.getByTestId("tour-root")).toBeVisible();
+    await expect(page).toHaveURL(/proyecto=duplex/);
+
+    await page.evaluate(() => localStorage.clear());
+    await page.goto("/unidades/duplex-a");
+    await expect(page.getByTestId("unit-sheet-name")).toBeVisible();
+  });
 });

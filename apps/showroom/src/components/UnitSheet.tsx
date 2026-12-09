@@ -15,7 +15,8 @@ import { useShowroomStore } from "@/lib/store";
 import { FavoriteToggle } from "./FavoriteToggle";
 import { PaymentPlans } from "./PaymentPlans";
 import { LeadForm } from "./LeadForm";
-import { ManifestGate } from "./ManifestGate";
+import { ManifestGate, PageLoading } from "./ManifestGate";
+import { useUnitDevelopmentFallback } from "@/lib/unit-lookup";
 import { BTN_PRIMARY } from "./UnitCard";
 
 function UnitSheet({ manifest, slug }: { manifest: DevelopmentManifest; slug: string }) {
@@ -24,6 +25,7 @@ function UnitSheet({ manifest, slug }: { manifest: DevelopmentManifest; slug: st
   const selectUnit = useShowroomStore((s) => s.selectUnit);
   const { locale, t } = useI18n();
   const reservations = useReservationSettings();
+  const locatingUnit = useUnitDevelopmentFallback(slug, unit !== undefined);
 
   // Coming from the sheet, "back to the masterplan" should keep this unit selected.
   useEffect(() => {
@@ -36,6 +38,7 @@ function UnitSheet({ manifest, slug }: { manifest: DevelopmentManifest; slug: st
   }, [unitId]);
 
   if (!unit) {
+    if (locatingUnit) return <PageLoading />;
     return (
       <div className="mx-auto max-w-lg py-16">
         <EmptyState

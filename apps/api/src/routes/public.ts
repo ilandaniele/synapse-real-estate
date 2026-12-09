@@ -1,13 +1,13 @@
 import { randomUUID } from "node:crypto";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import { DevelopmentManifest, LeadInput, OrganizationPortfolio, VisitEventInput } from "@synapse/contracts";
+import { DevelopmentManifest, LeadInput, OrganizationPortfolio, UnitDevelopments, VisitEventInput } from "@synapse/contracts";
 import { developments, leads, organizations, publications, recordVisit, units } from "@synapse/db";
 import { isPubliclyVisible } from "@synapse/domain";
 import { hashIp } from "../lib/auth";
 import { badRequest, notFound } from "../lib/errors";
 import { enqueueWebhookEvent } from "../lib/webhooks";
-import { SlugParams } from "../lib/params";
+import { SlugParams, UnitSlugParams } from "../lib/params";
 import { organizationToContract } from "../lib/mappers";
 import { organizationColumns } from "./admin/organization";
 
@@ -59,6 +59,23 @@ export default async function publicRoutes(app: FastifyInstance, opts: PublicRou
       organization: organizationToContract(app.config, rows[0]!.organization),
       developments: rows.filter((row) => row.development !== null).map(({ organization: _, ...rest }) => rest),
     });
+  });
+
+  app.get("/organizations/:slug/units/:unitSlug", async (request, reply) => {
+    const { slug, unitSlug } = UnitSlugParams.parse(request.params);
+    const rows = await app.db
+      .selectDistinctOn([developments.id], {
+        slug: developments.slug,
+        listsUnit: sql<boolean>`${publications.snapshot}->'units' @> ${JSON.stringify([{ slug: unitSlug }])}::jsonb`,
+      })
+      .from(developments)
+      .innerJoin(organizations, eq(organizations.id, developments.organizationId))
+      .innerJoin(publications, eq(publications.developmentId, developments.id))
+      .where(eq(organizations.slug, slug))
+      .orderBy(asc(developments.id), desc(publications.version));
+
+    reply.header("Cache-Control", "public, max-age=30, stale-while-revalidate=300");
+    return UnitDevelopments.parse({ developments: rows.filter((row) => row.listsUnit).map((row) => row.slug) });
   });
 
   app.post(

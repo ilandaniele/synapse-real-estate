@@ -40,11 +40,15 @@ export function replaceSearchParam(name: string, value: string) {
   window.history.replaceState(window.history.state, "", url);
 }
 
+export function developmentInUrl(): string | null {
+  return new URLSearchParams(window.location.search).get(DEVELOPMENT_PARAM);
+}
+
 /** Makes `?proyecto=<slug>` the active development, so a shared link opens its own project; false until applied. */
 export function useDevelopmentFromUrl(): boolean {
   const [applied, setApplied] = useState(false);
   useEffect(() => {
-    const slug = new URLSearchParams(window.location.search).get(DEVELOPMENT_PARAM);
+    const slug = developmentInUrl();
     if (slug && slug !== getActiveDevelopment()) setActiveDevelopment(slug);
     setApplied(true);
   }, []);

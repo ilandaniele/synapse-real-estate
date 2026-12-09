@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import type SharpFn from "sharp";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { Organization, OrganizationPortfolio } from "@synapse/contracts";
+import { Organization, OrganizationPortfolio, UnitDevelopments } from "@synapse/contracts";
 import { ADMIN, createTestContext, EMAILS, uploadFile, type TestContext } from "./helpers";
 
 const sharp = createRequire(path.resolve(import.meta.dirname, "../../../workers/asset-processing/package.json"))("sharp") as typeof SharpFn;
@@ -97,5 +97,25 @@ describe("organization portfolio (public)", () => {
     expect(body.developments.map((d) => d.development.slug)).toEqual(["dev-a"]);
     expect(body.developments[0]).toMatchObject({ availableUnits: 1, totalUnits: 2 });
     expect(JSON.stringify(body)).not.toContain("dev-b");
+  });
+});
+
+describe("unit lookup (public)", () => {
+  const lookup = async (org: string, unit: string) => {
+    const res = await ctx.app.inject({ method: "GET", url: `/api/v1/public/organizations/${org}/units/${unit}` });
+    expect(res.statusCode).toBe(200);
+    return UnitDevelopments.parse(res.json()).developments;
+  };
+
+  it("names the published development that lists the unit", async () => {
+    await ctx.app.inject({ method: "POST", url: `${ADMIN}/developments/${ctx.fx.devA}/publish`, headers: { cookie: owner } });
+    expect(await lookup("org-a", "villa-v1")).toEqual(["dev-a"]);
+  });
+
+  it("finds nothing for unlisted units, unknown slugs and other organizations", async () => {
+    expect(await lookup("org-a", "villa-v2")).toEqual([]);
+    expect(await lookup("org-a", "no-existe")).toEqual([]);
+    expect(await lookup("org-a", "villa-b1")).toEqual([]);
+    expect(await lookup("no-existe", "villa-v1")).toEqual([]);
   });
 });

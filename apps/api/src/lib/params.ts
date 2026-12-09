@@ -3,6 +3,7 @@ import { Uuid } from "@synapse/contracts";
 
 export const IdParams = z.object({ id: Uuid });
 export const SlugParams = z.object({ slug: z.string().min(1).max(80) });
+export const UnitSlugParams = SlugParams.extend({ unitSlug: z.string().min(1).max(80) });
 
 export function slugify(text: string): string {
   const slug = text
