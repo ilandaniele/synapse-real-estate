@@ -344,6 +344,18 @@ imagen anterior etiquetada `synapse-app:prev-20261209`, build de 62 s y copia a 
 `/tour/duplex-a?proyecto=duplex` abre el tour con localStorage vacío y la URL agrega `scene=`, sin errores
 de consola. Rollback: `docker tag synapse-app:prev-20261209 synapse-app:latest` y `up -d --no-build showroom`.
 
+Hecho el 2026-12-09 en producción (links viejos de unidades y balcones por piso, commits `fdca331` y
+`9174f61`): respaldo `20261209T143334Z`, tar de los dos tours de edificio en
+`~/backups/building-tours-2026-12-09.tar.gz`, imagen anterior etiquetada `synapse-app:prev-20261209b`,
+build de 54 s y copia a la VM de 234 s. Se copiaron 1210 archivos (`app/`, `tour.json` y los tiles
+`balcon-p*` de `tour-edificio-{7,3}-pisos-360`) con dueño `node:node`, en 10 s. `up -d --no-build api
+showroom` y `pnpm seed:typologies --refresh-tours` (primero con `--dry-run`), sin migraciones ni seed.
+Verificado en el navegador: `/tour/departamento-1a?proyecto=edificio-7-pisos` lista los balcones de los
+pisos 1 a 6 y el del piso 5 carga sus tiles (200, sin errores); `/tour/duplex-a` con localStorage vacío pasa
+a `?proyecto=duplex`. Rollback: `docker tag synapse-app:prev-20261209b synapse-app:latest`, `up -d
+--no-build api showroom`, extraer el tar de `~/backups/` sobre el volumen y correr de nuevo
+`--refresh-tours`.
+
 ### Prueba local del stack
 Chrome trata `http://*.localhost` como contexto seguro, así que la cookie `Secure` funciona sin HTTPS. En
 `.env.production`: `SHOWROOM_HOST=http://showroom.localhost`, `ADMIN_HOST=http://admin.localhost` y
