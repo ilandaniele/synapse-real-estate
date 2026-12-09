@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STATUS_META } from "@synapse/domain";
-import { FLOOR_EYE_HEIGHT, TOWER_FLOOR_HEIGHT, TOWER_FOOTPRINT, towerFloorView, towerFloors } from "./tower";
+import { FLOOR_EYE_HEIGHT, TOWER_DEPTH, TOWER_FLOOR_HEIGHT, TOWER_WIDTH, towerFloorView, towerFloors } from "./tower";
 
 const building = { id: "b1", floors: 3 };
 const unit = (floorLevel: number, status: "AVAILABLE" | "SOLD") => ({ buildingId: "b1", floorLevel, status });
@@ -26,10 +26,16 @@ describe("towerFloorView", () => {
   it("stands at eye height on the chosen floor, just outside the facade that faces away from the development", () => {
     const view = towerFloorView([40, 2, 0], 3, [1, 0, 0]);
     expect(view.position[1]).toBeCloseTo(2 + TOWER_FLOOR_HEIGHT * 3 + FLOOR_EYE_HEIGHT);
-    expect(view.position[0]).toBeGreaterThan(40 + TOWER_FOOTPRINT / 2);
+    expect(view.position[0]).toBeGreaterThan(40 + TOWER_WIDTH / 2);
     expect(view.position[2]).toBeCloseTo(0);
     expect(view.target[0]).toBeGreaterThan(view.position[0]);
     expect(view.target[1]).toBe(view.position[1]);
+  });
+
+  it("clears the shallower long facade when looking across the depth of the building", () => {
+    const view = towerFloorView([0, 0, 0], 1, [0, 0, 1]);
+    expect(view.position[2]).toBeGreaterThan(TOWER_DEPTH / 2);
+    expect(view.position[2]).toBeLessThan(TOWER_WIDTH / 2);
   });
 
   it("climbs one floor height per level", () => {

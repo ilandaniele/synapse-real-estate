@@ -323,4 +323,5 @@ def main():
     print(f"SYNAPSE_OUTPUT {json.dumps({'file': destino, 'caras': resumen, 'mitad': [(e - o) / 2, (s - n) / 2]})}", flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()

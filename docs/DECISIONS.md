@@ -262,3 +262,15 @@ Formato corto: contexto, decisión, consecuencias. Estado: Aceptada salvo indica
   GLB viven en `storage/demo`, que no se versiona, y CI sigue con las villas procedurales. Los cuadros con
   coordenadas generadas y el seto con coordenadas de objeto se deforman un poco tras unir mallas. El despliegue
   necesita la migración 0024, los GLB subidos y los tours de Blender recargados.
+
+## ADR-028 Torre de Blender en el masterplan
+- **Contexto**: la torre del masterplan eran cajas de 14 × 14 m que no se parecían al edificio de los tours.
+- **Decisión**: `tools/tour-360/exportar_torre.py` corta `edificio-7-pisos.blend` en tres módulos (planta baja,
+  piso tipo y azotea), cada uno con su base en y = 0, hornea un atlas de 1024 px en Cycles y escribe
+  `apps/showroom/public/models/torre.glb`; `pnpm assets:generate` lo comprime con meshopt (428 KB). El masterplan
+  apila planta baja, un piso tipo por nivel superior y la azotea según `floors` del edificio, y conserva la
+  disponibilidad en una envolvente translúcida por piso que sigue siendo el objetivo del clic. Sin migración.
+- **Consecuencias**: todos los edificios usan el mismo modelo, de 17,7 × 9,7 m y 3,07 m por piso, también para la
+  vista desde el balcón. Para regenerarlo:
+  `blender --background storage/demo/tour-edificio-7-pisos-360/edificio-7-pisos.blend --python-exit-code 1 --python tools/tour-360/exportar_torre.py -- --destino apps/showroom/public/models/torre.glb --lado 1024`
+  y después `pnpm assets:generate` (o solo la compresión).

@@ -5,13 +5,14 @@ import sharp from "sharp";
 import { buildCubeTiles } from "@synapse/cubemap";
 import { buildFloorplanSvg } from "./floorplan";
 import { buildMasterplanGlb } from "./glb";
-import { compressVillaModels } from "./masterplan/blender-villas";
+import { compressBlenderModel, compressVillaModels, villaIO } from "./masterplan/blender-villas";
 import { buildManifest, PANO_HEIGHT, PANO_WIDTH } from "./manifest";
 import { renderJobs, type RenderJob } from "./render-pool";
 import { GALLERY, HERO, MATERIAL_VARIANTS, PANORAMAS, type SceneKey } from "./scenes/index";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..", "..");
+const TOWER_MODEL = path.join(repoRoot, "apps", "showroom", "public", "models", "torre.glb");
 const outDir = path.resolve(process.env.STORAGE_DIR ?? path.join(repoRoot, "storage"), "demo");
 
 /** Quick-iteration knobs: ASSETS_SCALE divides every image dimension, ASSETS_ONLY filters by slug / file stem. */
@@ -93,6 +94,7 @@ async function main(): Promise<void> {
   });
 
   await compressVillaModels(outDir);
+  await compressBlenderModel(await villaIO(), TOWER_MODEL);
   const model = await buildMasterplanGlb(outDir);
   await save("models/masterplan.glb", Buffer.from(model.glb));
   lap(`masterplan.glb ${(model.glb.byteLength / 1024).toFixed(0)} KB`);

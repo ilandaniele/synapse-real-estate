@@ -47,15 +47,19 @@ function exportedVillas(demoDir: string): [string, string][] {
   return [...new Set(Object.values(UNIT_TOURS))].map((tour) => [tour, villaModelPath(demoDir, tour)] as [string, string]).filter(([, file]) => existsSync(file));
 }
 
+/** Meshopt-compresses a Blender GLB in place, once; skips missing files. */
+export async function compressBlenderModel(io: NodeIO, file: string): Promise<void> {
+  if (!existsSync(file)) return;
+  const doc = await io.read(file);
+  if (doc.getRoot().listExtensionsUsed().some((ext) => ext.extensionName === MESHOPT)) return;
+  await doc.transform(meshopt({ encoder: MeshoptEncoder }));
+  await io.write(file, doc);
+}
+
 /** Meshopt-compresses each exported villa.glb in place for the walk; the dense vegetation is most of its weight. */
 export async function compressVillaModels(demoDir: string): Promise<void> {
   const io = await villaIO();
-  for (const [, file] of exportedVillas(demoDir)) {
-    const doc = await io.read(file);
-    if (doc.getRoot().listExtensionsUsed().some((ext) => ext.extensionName === MESHOPT)) continue;
-    await doc.transform(meshopt({ encoder: MeshoptEncoder }));
-    await io.write(file, doc);
-  }
+  for (const [, file] of exportedVillas(demoDir)) await compressBlenderModel(io, file);
 }
 
 /** Merges every exported villa.glb found under demoDir into doc once; units share the meshes. */
