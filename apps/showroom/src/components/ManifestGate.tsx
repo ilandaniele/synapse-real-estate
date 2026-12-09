@@ -4,11 +4,19 @@ import type { ReactNode } from "react";
 import type { DevelopmentManifest } from "@synapse/contracts";
 import { ErrorState, Spinner } from "@synapse/ui";
 import { useI18n } from "@/i18n/I18nProvider";
+import { useDevelopmentFromUrl } from "@/lib/active-development";
 import { ManifestError } from "@/lib/manifest";
 import { useManifest } from "@/lib/query";
 
-/** Resolves the published manifest and renders loading / error (with retry) states around the page. */
-export function ManifestGate({ children }: { children: (manifest: DevelopmentManifest) => ReactNode }) {
+type ManifestChildren = { children: (manifest: DevelopmentManifest) => ReactNode };
+
+/** Applies `?proyecto=` first, then resolves the published manifest with loading / error (with retry) states. */
+export function ManifestGate({ children }: ManifestChildren) {
+  if (!useDevelopmentFromUrl()) return <PageLoading />;
+  return <PublishedManifest>{children}</PublishedManifest>;
+}
+
+function PublishedManifest({ children }: ManifestChildren) {
   const { data, error, isPending, refetch, isFetching } = useManifest();
   const { t } = useI18n();
 

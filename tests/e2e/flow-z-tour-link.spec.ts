@@ -14,6 +14,16 @@ test.describe("Flujo Z — link directo al tour de otro proyecto", () => {
     await other.close();
   });
 
+  test("un link al masterplan con proyecto abre ese proyecto aunque se haya visto otro", async ({ page }) => {
+    await page.goto("/masterplan");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).not.toHaveText("Dúplex Las Acacias");
+
+    await page.goto("/masterplan?proyecto=duplex");
+    await expect(page.getByText("Masterplan no disponible")).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("synapse.activeDevelopment"))).toBe("duplex");
+  });
+
   test("un link viejo sin proyecto encuentra la unidad en el dúplex", async ({ page }) => {
     await page.goto("/tour/duplex-a");
     await expect(page.getByTestId("tour-root")).toBeVisible();

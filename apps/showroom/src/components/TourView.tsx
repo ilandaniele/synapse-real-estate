@@ -9,7 +9,7 @@ import type { DevelopmentManifest, Scene } from "@synapse/contracts";
 import { EmptyState } from "@synapse/ui";
 import { FloorPlanMap, PanoramaViewer, SceneStrip, useTour, type PanoramaViewerHandle, type PanoView } from "@synapse/tour-engine";
 import { useI18n } from "@/i18n/I18nProvider";
-import { keepDevelopmentInUrl, replaceSearchParam, useDevelopmentFromUrl } from "@/lib/active-development";
+import { keepDevelopmentInUrl, replaceSearchParam } from "@/lib/active-development";
 import { trackVisit } from "@/lib/analytics";
 import { sceneVariants, scenesForUnit, withVariant } from "@/lib/manifest";
 import { useShowroomStore } from "@/lib/store";
@@ -311,6 +311,5 @@ function TourLoader({ manifest, slug }: { manifest: DevelopmentManifest; slug: s
 }
 
 export function TourRoute({ slug }: { slug: string }) {
-  if (!useDevelopmentFromUrl()) return null;
   return <ManifestGate>{(manifest) => <TourLoader manifest={manifest} slug={slug} />}</ManifestGate>;
 }
