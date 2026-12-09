@@ -39,13 +39,8 @@ export async function buildMasterplanGlb(demoDir?: string): Promise<MasterplanMo
   doc.getRoot().getAsset().generator = "Synapse demo generator";
   const scene = doc.createScene("Masterplan");
   const palette = createPalette(doc);
-
-  const meshNode = (name: string, parts: Array<[MeshData, Material]>): Node => {
-    const m = doc.createMesh(name);
-    for (const [mesh, material] of parts) if (mesh.indices.length > 0) m.addPrimitive(addPrimitive(doc, mesh, material));
-    return doc.createNode(name).setMesh(m);
-  };
-  const partsNode = (name: string, parts: Parts): Node => meshNode(name, withMaterials(parts, palette));
+  const meshNode = (name: string, parts: Array<[MeshData, Material]>): Node => meshPartsNode(doc, name, parts);
+  const partsNode = (name: string, parts: Parts): Node => partsSceneNode(doc, palette, name, parts);
 
   scene.addChild(
     meshNode("Terrain", [
@@ -100,6 +95,16 @@ function blenderVillaNodes(doc: Document, name: string, villa: BlenderVilla): Vi
   });
   const [hx, hz] = villa.half;
   return { nodes, plot: quadMesh(-hx - LOT_MARGIN, hx + LOT_MARGIN, -hz - LOT_MARGIN, hz + LOT_MARGIN, VILLA_LIFT / 2), height: villa.height };
+}
+
+function meshPartsNode(doc: Document, name: string, parts: Array<[MeshData, Material]>): Node {
+  const m = doc.createMesh(name);
+  for (const [mesh, material] of parts) if (mesh.indices.length > 0) m.addPrimitive(addPrimitive(doc, mesh, material));
+  return doc.createNode(name).setMesh(m);
+}
+
+export function partsSceneNode(doc: Document, palette: Palette, name: string, parts: Parts): Node {
+  return meshPartsNode(doc, name, withMaterials(parts, palette));
 }
 
 function withMaterials(parts: Parts, palette: Palette): Array<[MeshData, Material]> {

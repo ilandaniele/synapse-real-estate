@@ -363,6 +363,12 @@ Verificado en Chrome: la portada muestra `portfolio-logo` cargado (1040 px). Rol
 `update organizations set logo_path = null where slug = 'synapse-demo'`. Reemplazar por el logo real de la
 constructora desde el admin (Mi cuenta → Marca) cuando llegue.
 
+Hecho el 2026-12-09 en producción (torre de Blender en el masterplan, commit `514533e`): respaldo
+`20261209T165650Z`, imagen anterior etiquetada `synapse-app:prev-20261209c`, build de 83 s y copia a la VM
+de 238 s; `up -d --no-build showroom`, sin migraciones ni seed. `/models/torre.glb` responde 200 (428 724 bytes)
+y el masterplan de Lomas del Faro carga sin errores de consola. La torre no se ve todavía: producción no tiene
+filas en `buildings`. Rollback: `docker tag synapse-app:prev-20261209c synapse-app:latest` y `up -d --no-build showroom`.
+
 ### Prueba local del stack
 Chrome trata `http://*.localhost` como contexto seguro, así que la cookie `Secure` funciona sin HTTPS. En
 `.env.production`: `SHOWROOM_HOST=http://showroom.localhost`, `ADMIN_HOST=http://admin.localhost` y

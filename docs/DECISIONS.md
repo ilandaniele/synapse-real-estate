@@ -274,3 +274,14 @@ Formato corto: contexto, decisión, consecuencias. Estado: Aceptada salvo indica
   vista desde el balcón. Para regenerarlo:
   `blender --background storage/demo/tour-edificio-7-pisos-360/edificio-7-pisos.blend --python-exit-code 1 --python tools/tour-360/exportar_torre.py -- --destino apps/showroom/public/models/torre.glb --lado 1024`
   y después `pnpm assets:generate` (o solo la compresión).
+
+## ADR-029 Masterplan propio para un desarrollo de una sola torre
+
+- **Contexto**: el masterplan solo se mostraba si el desarrollo tenía su GLB de villas; una torre sola, como Torre
+  Los Álamos, quedaba sin vista 3D aunque su edificio tuviera posición.
+- **Decisión**: si el desarrollo no tiene modelo propio y al menos un edificio tiene `markerPosition`, el showroom usa
+  `/models/sitio.glb`: un lote de 72 × 72 m con plaza en el origen, calle y árboles, generado por
+  `pnpm assets:generate` (`packages/assets/src/site.ts`, 164 KB). La torre se apila sobre su marcador como en
+  ADR-028. El motor 3D no cambia: con cero unidades de villa encuadra el modelo completo.
+- **Consecuencias**: alcanza con cargar el edificio (pisos y marcador, por ejemplo `[0, 0.05, 0]`) y el piso de cada
+  unidad; no hace falta subir un modelo. Un desarrollo con GLB propio sigue usando el suyo.

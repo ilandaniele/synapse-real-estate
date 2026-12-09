@@ -8,7 +8,7 @@ import { DEFAULT_HOUR, INTL_LOCALE, PUBLIC_STATUSES, STATUS_LABELS, STATUS_META 
 import { EmptyState, Price, Spinner } from "@synapse/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { applyFilters, hasActiveFilters } from "@/lib/filters";
-import { sortUnits, unitHasTour } from "@/lib/manifest";
+import { masterplanModelUrl, sortUnits, unitHasTour } from "@/lib/manifest";
 import { trackVisit } from "@/lib/analytics";
 import { useShowroomStore } from "@/lib/store";
 import { AmenityCard } from "./AmenityCard";
@@ -74,7 +74,8 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
     [units, selectUnit],
   );
 
-  if (!development.modelUrl) {
+  const modelUrl = masterplanModelUrl(development.modelUrl, buildings);
+  if (!modelUrl) {
     return (
       <div className="mx-auto max-w-md py-16">
         <EmptyState title={t.masterplan.unavailableTitle} description={t.masterplan.unavailableText} />
@@ -86,7 +87,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
     <div className="relative h-[calc(100dvh-3.5rem)] w-full overflow-hidden bg-slate-300">
       <Masterplan
         className="absolute inset-0 h-full w-full"
-        modelUrl={development.modelUrl}
+        modelUrl={modelUrl}
         units={units}
         selectedUnitId={selected?.id ?? null}
         hoveredUnitId={hoveredId}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DevelopmentManifest, Scene } from "@synapse/contracts";
-import { localizeManifest, sceneVariants, scenesForUnit, unitHasTour, withVariant } from "./manifest";
+import { localizeManifest, masterplanModelUrl, sceneVariants, scenesForUnit, SITE_MODEL_URL, unitHasTour, withVariant } from "./manifest";
 
 const manifest = {
   version: 1,
@@ -61,5 +61,23 @@ describe("material variants", () => {
 
   it("shows the variant panorama inside the base room", () => {
     expect(withVariant(base, variant)).toMatchObject({ id: "living", slug: "living", hotspots: [{ id: "h1" }], panoramaUrl: "/living-b.jpg", previewUrl: "/b-preview.jpg" });
+  });
+});
+
+describe("masterplanModelUrl", () => {
+  const tower = { markerPosition: [0, 0, 0] as [number, number, number] };
+  const unplaced = { markerPosition: null };
+
+  it("uses the development's own model when it has one", () => {
+    expect(masterplanModelUrl("/storage/masterplan.glb", [tower])).toBe("/storage/masterplan.glb");
+  });
+
+  it("falls back to the plain site when only a placed tower exists", () => {
+    expect(masterplanModelUrl(null, [unplaced, tower])).toBe(SITE_MODEL_URL);
+  });
+
+  it("has no masterplan without a model or a placed tower", () => {
+    expect(masterplanModelUrl(null, [unplaced])).toBeNull();
+    expect(masterplanModelUrl(null, [])).toBeNull();
   });
 });
