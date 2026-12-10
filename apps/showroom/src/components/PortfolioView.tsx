@@ -6,7 +6,9 @@ import type { Organization, PortfolioDevelopment } from "@synapse/contracts";
 import { EmptyState, ErrorState, Spinner } from "@synapse/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { usePortfolio } from "@/lib/portfolio";
+import { WALKTHROUGHS_ENABLED } from "@/lib/walkthroughs";
 import { ProjectRows } from "./projects/ProjectRows";
+import { WalkthroughRow } from "./projects/WalkthroughRow";
 import { BTN_PRIMARY } from "./UnitCard";
 
 function heroImage(developments: readonly PortfolioDevelopment[]): string | null {
@@ -74,6 +76,7 @@ export function PortfolioView({ withHero = false }: { withHero?: boolean }) {
       <div id="proyectos" className="mx-auto max-w-[1600px] scroll-mt-14 px-4 py-14 lg:px-8 lg:py-20">
         <Heading className="mb-10 text-3xl font-semibold lg:text-4xl">{t.portfolio.title}</Heading>
         {developments.length === 0 ? <EmptyState title={t.portfolio.empty} description={t.common.comeBackSoon} /> : <ProjectRows developments={developments} />}
+        {WALKTHROUGHS_ENABLED ? <WalkthroughRow /> : null}
       </div>
     </div>
   );

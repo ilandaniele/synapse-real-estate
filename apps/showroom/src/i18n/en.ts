@@ -131,6 +131,11 @@ export const en: Messages = {
     floors: (n) => (n === 1 ? "1 floor" : `${n} floors`),
     rooms: (min, max) => (min === max ? `${min} rooms` : `${min} to ${max} rooms`),
   },
+  walkthroughs: {
+    title: "3D walkthroughs",
+    open: (name: string) => `Open the 3D walkthrough of ${name}`,
+    kinds: { typicalFloor: "Typical floor · 3D walkthrough", duplex: "Duplex · 3D walkthrough" },
+  },
   project: {
     notFound: "Project not found",
     notFoundText: "It may no longer be published.",

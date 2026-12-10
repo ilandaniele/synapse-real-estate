@@ -9,6 +9,10 @@ import { formatMonth } from "@/lib/format";
 
 const LIVING_ROOM = 1;
 
+export const CARD_LINK =
+  "group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition-[transform,box-shadow] duration-300 ease-[var(--ease-out-strong)] hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.97]";
+export const CARD_IMAGE = "h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out-strong)] group-hover:scale-[1.03]";
+
 export function ProjectCard({ item }: { item: PortfolioDevelopment }) {
   const { t, locale } = useI18n();
   const development = localize(item.development, locale);
@@ -26,7 +30,7 @@ export function ProjectCard({ item }: { item: PortfolioDevelopment }) {
       <Link
         href={`/proyectos/${development.slug}`}
         aria-label={t.portfolio.open(development.name)}
-        className="group flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition-[transform,box-shadow] duration-300 ease-[var(--ease-out-strong)] hover:-translate-y-0.5 hover:shadow-lg active:scale-[0.97]"
+        className={CARD_LINK}
       >
         <div className="relative aspect-[4/3] overflow-hidden bg-slate-200">
           {development.heroImageUrl ? (
@@ -35,7 +39,7 @@ export function ProjectCard({ item }: { item: PortfolioDevelopment }) {
               src={development.heroImageUrl}
               alt=""
               loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-500 ease-[var(--ease-out-strong)] group-hover:scale-[1.03]"
+              className={CARD_IMAGE}
             />
           ) : null}
           {development.constructionStage ? (

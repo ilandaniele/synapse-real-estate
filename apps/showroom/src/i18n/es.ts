@@ -129,6 +129,11 @@ export const es = {
     floors: (n: number) => (n === 1 ? "1 planta" : `${n} plantas`),
     rooms: (min: number, max: number) => (min === max ? `${min} ambientes` : `${min} a ${max} ambientes`),
   },
+  walkthroughs: {
+    title: "Recorridos 3D",
+    open: (name: string) => `Abrir el recorrido 3D de ${name}`,
+    kinds: { typicalFloor: "Planta tipo · recorrido 3D", duplex: "Dúplex · recorrido 3D" },
+  },
   project: {
     notFound: "Proyecto no encontrado",
     notFoundText: "Puede que ya no esté publicado.",
