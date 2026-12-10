@@ -35,6 +35,7 @@ services:
       - "443:443/udp"
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./recorridos:/srv/recorridos:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on: [api, showroom, admin]

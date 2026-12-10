@@ -46,6 +46,8 @@ Caddy sirve cada host con su app y manda `/api/*` y `/media/*` al API **en el mi
 - el API corre con `PUBLIC_API_URL` vacío (URLs de media y de subida relativas);
 - la cookie de sesión y la CSP quedan same-origin; no hace falta un dominio propio.
 
+En el host del showroom, `/recorridos/*` sale de `~/synapse/recorridos` en la VM (montado solo lectura en Caddy, fuera de git): recorridos 3D de un solo HTML hechos desde planos de clientes, con `noindex` y una CSP que solo admite Three.js desde jsDelivr. Se copian con `scp`; no hace falta reiniciar nada.
+
 Los hosts gratuitos salen de [sslip.io](https://sslip.io), que resuelve `showroom.203-0-113-10.sslip.io` a
 `203.0.113.10`. DuckDNS es una alternativa si se prefiere un nombre fijo.
 

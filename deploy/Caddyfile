@@ -13,6 +13,14 @@
 }
 
 {$SHOWROOM_HOST} {
+	handle /recorridos/* {
+		uri strip_prefix /recorridos
+		root * /srv/recorridos
+		header X-Content-Type-Options nosniff
+		header X-Robots-Tag noindex
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://cdn.jsdelivr.net; worker-src blob:; frame-ancestors 'self'"
+		file_server
+	}
 	import app showroom:3000
 }
 
