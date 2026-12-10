@@ -443,3 +443,5 @@ Resultado del 2026-11-15 (Windows 11, Docker Desktop, x86_64):
 
 El API usa Node (Fastify, sharp, sistema de archivos) y no corre en Workers sin cambios; por eso no se
 desplegó en Cloudflare por defecto.
+
+Despliegue del 2026-12-10 de `/recorridos` (commit `f77ff09`): se respaldaron en la VM `deploy/Caddyfile` y `docker-compose.prod.yml` (`*.bak-20261210`), se copiaron los nuevos, `caddy validate` dio «Valid configuration» y `up -d --no-build caddy`. Se subieron `recorridos/h-yrigoyen-270/index.html` (58 KB) y `recorridos/pigue-aguado/index.html` (84 KB). Ambos responden 200 con `X-Robots-Tag: noindex` y la CSP; en Chrome, con el audio suspendido, cargan, pasan la bienvenida y entran en primera persona sin errores de consola. El showroom sigue en 200. No se cambiaron datos ni se tocó la base.
