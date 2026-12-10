@@ -28,7 +28,7 @@ import { buildManifest } from "../lib/manifest";
 import { inEnglish } from "./english";
 import { DEMO_DIR } from "./demo-dir";
 import { seedPassword } from "./guard";
-import { DEMO_BRAND, insertTypologyProjects, LOMAS_PROJECT_FIELDS } from "./projects";
+import { DEMO_BRAND, insertTypologyProjects, LOMAS_PROJECT_FIELDS, typologyImage } from "./projects";
 import { demoTours, insertTour, PanoramaHint } from "./tours";
 
 /**
@@ -166,7 +166,7 @@ async function main() {
   const db = handle.db;
   try {
     await migrate(db);
-    for (const rel of ["hero.jpg", "models/masterplan.glb", "floorplans/villa-6.svg"]) {
+    for (const rel of ["hero.jpg", "brand/logo.png", "models/masterplan.glb", "floorplans/villa-6.svg"]) {
       if (!existsSync(path.join(DEMO_DIR, rel))) console.warn(`warning: storage/demo/${rel} not found; the demo will show a broken media link`);
     }
     await wipe(db);
@@ -211,7 +211,7 @@ async function main() {
             }),
             lat: 36.5101,
             lng: -4.8826,
-            heroImagePath: "demo/hero.jpg",
+            heroImagePath: typologyImage(DEMO_DIR, "lomas-del-faro.jpg") ?? "demo/hero.jpg",
             modelPath: "demo/models/masterplan.glb",
             currency: "EUR",
           },

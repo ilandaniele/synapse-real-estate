@@ -5,6 +5,7 @@ test.describe("Flujo T — portada de la organización con varios proyectos", ()
   test("el visitante ve los proyectos publicados y abre otro distinto al predeterminado", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByTestId("portfolio-name")).toHaveText("Arco Sur Construcciones");
+    await expect(page.getByTestId("portfolio-logo")).toBeVisible();
     await page.getByTestId("nav-proyectos").first().click();
     await expect(page).toHaveURL(/\/proyectos/);
     for (const category of ["MULTIFAMILY", "SINGLE_FAMILY", "TWO_FAMILY", "HOUSING_COMPLEX"]) {

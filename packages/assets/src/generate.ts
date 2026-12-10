@@ -15,6 +15,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, "..", "..", "..");
 const PUBLIC_MODELS = path.join(repoRoot, "apps", "showroom", "public", "models");
 const TOWER_MODEL = path.join(PUBLIC_MODELS, "torre.glb");
+const BRAND_LOGO = path.join(repoRoot, "docs", "marca", "arco-sur-logo.svg");
 const outDir = path.resolve(process.env.STORAGE_DIR ?? path.join(repoRoot, "storage"), "demo");
 
 /** Quick-iteration knobs: ASSETS_SCALE divides every image dimension, ASSETS_ONLY filters by slug / file stem. */
@@ -103,6 +104,7 @@ async function main(): Promise<void> {
   lap(`masterplan.glb ${(model.glb.byteLength / 1024).toFixed(0)} KB`);
 
   await save("floorplans/villa-6.svg", buildFloorplanSvg());
+  await save("brand/logo.png", await sharp(BRAND_LOGO, { density: 288 }).png().toBuffer());
   await save("manifest.json", `${JSON.stringify(buildManifest(model, new Date().toISOString()), null, 2)}\n`);
   lap("floorplan + manifest");
 

@@ -138,7 +138,7 @@ const PROJECTS: ProjectSeed[] = [
 
 const CITY = "Ciudad Jardín";
 
-export const DEMO_BRAND = { name: "Arco Sur Construcciones", tagline: "Construimos viviendas para habitar y para invertir" };
+export const DEMO_BRAND = { name: "Arco Sur Construcciones", tagline: "Construimos viviendas para habitar y para invertir", logoPath: "demo/brand/logo.png" };
 
 export const LOMAS_PROJECT_FIELDS = {
   address: "Camino del Faro s/n",
@@ -150,7 +150,7 @@ export const LOMAS_PROJECT_FIELDS = {
 
 export const TYPOLOGY_SLUGS = PROJECTS.map((p) => p.slug);
 
-function typologyImage(demoDir: string, file: string) {
+export function typologyImage(demoDir: string, file: string) {
   return existsSync(path.join(demoDir, "typologies", file)) ? `demo/typologies/${file}` : null;
 }
 

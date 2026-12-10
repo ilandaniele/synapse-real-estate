@@ -363,6 +363,13 @@ Verificado en Chrome: la portada muestra `portfolio-logo` cargado (1040 px). Rol
 `update organizations set logo_path = null where slug = 'synapse-demo'`. Reemplazar por el logo real de la
 constructora desde el admin (Mi cuenta → Marca) cuando llegue.
 
+Hecho el 2026-12-10 en producción (foto de portada de Lomas del Faro), sin rebuild: respaldo
+`20261210T162413Z`, copia del render Cycles `demo/typologies/lomas-del-faro.jpg` a `synapse_storage`
+(dueño 1000:1000), `developments.hero_image_path` de `lomas-del-faro` pasa de `demo/hero.jpg` a ese archivo y
+publicación v10 por SQL, copia de la v9 con `heroImageUrl`, `version` y `publishedAt` nuevos. Verificado en
+Chrome: la tarjeta de Lomas del Faro en la portada carga la foto nueva (1920 px). Rollback:
+`DELETE FROM publications WHERE version = 10` de ese desarrollo y volver `hero_image_path` a `demo/hero.jpg`.
+
 Hecho el 2026-12-09 en producción (torre de Blender en el masterplan, commit `514533e`): respaldo
 `20261209T165650Z`, imagen anterior etiquetada `synapse-app:prev-20261209c`, build de 83 s y copia a la VM
 de 238 s; `up -d --no-build showroom`, sin migraciones ni seed. `/models/torre.glb` responde 200 (428 724 bytes)
