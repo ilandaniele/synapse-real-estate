@@ -91,15 +91,29 @@ describe("publishing", () => {
     expect((await patch(null)).statusCode).toBe(200);
   });
 
-  it("still parses snapshots published before units had a property type, price visibility or WhatsApp", async () => {
+  it("publishes the development's 3D walkthrough link and rejects unsafe ones", async () => {
+    const patch = (walkthroughUrl: string | null) =>
+      ctx.app.inject({ method: "PATCH", url: `${ADMIN}/developments/${ctx.fx.devA}`, headers: { cookie: owner }, payload: { walkthroughUrl } });
+    for (const invalid of ["javascript:alert(1)", "//evil.example/x", "http://example.com/", "recorridos/x"]) {
+      expect((await patch(invalid)).statusCode, invalid).toBe(400);
+    }
+    expect((await patch("/recorridos/pigue-aguado/")).statusCode).toBe(200);
+    await publish();
+    expect(DevelopmentManifest.parse((await manifest()).json()).development.walkthroughUrl).toBe("/recorridos/pigue-aguado/");
+    expect((await patch(null)).statusCode).toBe(200);
+  });
+
+  it("still parses snapshots published before units had a property type, price visibility, WhatsApp or a walkthrough", async () => {
     const old = (await manifest()).json() as { development: Record<string, unknown>; units: Record<string, unknown>[] };
     delete old.development.whatsappNumber;
+    delete old.development.walkthroughUrl;
     for (const u of old.units) {
       delete u.priceVisible;
       delete u.propertyType;
     }
     const parsed = DevelopmentManifest.parse(old);
     expect(parsed.development.whatsappNumber).toBeNull();
+    expect(parsed.development.walkthroughUrl).toBeNull();
     expect(parsed.units[0]).toMatchObject({ priceVisible: true, propertyType: "SINGLE_HOUSE" });
   });
 

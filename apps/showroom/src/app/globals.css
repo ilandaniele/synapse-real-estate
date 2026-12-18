@@ -1,7 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-system: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-system);
+  --font-heading: var(--font-system);
+  --color-brand: #0b1220;
+  --color-accent: #d9b46a;
   --color-ink: #0b1220;
   --color-sand: #f6f3ec;
   --color-brass: #d9b46a;
@@ -18,6 +22,10 @@ body {
   color: #0f172a;
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+}
+
+:is(h1, h2, h3) {
+  font-family: var(--font-heading);
 }
 
 html[data-kiosk="true"] body {

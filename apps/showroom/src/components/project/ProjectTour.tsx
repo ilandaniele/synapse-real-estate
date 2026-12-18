@@ -22,7 +22,7 @@ export function ProjectTour({ manifest }: { manifest: DevelopmentManifest }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={development.heroImageUrl} alt="" className="h-full w-full object-cover opacity-80" />
         ) : null}
-        <p className="absolute bottom-6 left-6 rounded-full bg-[#0b1220]/75 px-4 py-2 text-sm text-white backdrop-blur">{t.project.noTour}</p>
+        <p className="absolute bottom-6 left-6 rounded-full bg-brand/75 px-4 py-2 text-sm text-white backdrop-blur">{t.project.noTour}</p>
       </div>
     );
   }

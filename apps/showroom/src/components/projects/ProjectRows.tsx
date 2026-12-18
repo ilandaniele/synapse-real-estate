@@ -25,7 +25,7 @@ export function ProjectRows({ developments }: { developments: readonly Portfolio
           <h2 id={`row-${row.category}`} className="mb-5 border-b border-slate-300 pb-3 text-sm font-semibold tracking-[0.2em] text-slate-700 uppercase">
             {row.title}
           </h2>
-          <ul className="m-0 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="m-0 grid list-none grid-cols-1 gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {row.items.map((item) => (
               <ProjectCard key={item.development.id} item={item} />
             ))}

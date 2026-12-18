@@ -20,7 +20,7 @@ export const iso = (d: Date) => d.toISOString();
 
 export function organizationToContract(
   config: Config,
-  { logoPath, ...org }: Pick<Row<"organizations">, "name" | "slug" | "tagline" | "brandColor" | "logoPath">,
+  { logoPath, ...org }: Pick<Row<"organizations">, "name" | "slug" | "tagline" | "about" | "brandColor" | "accentColor" | "headingFont" | "bodyFont" | "whatsappNumber" | "logoPath">,
 ): Organization {
   return { ...org, logoUrl: mediaUrl(config, logoPath) };
 }
@@ -46,6 +46,7 @@ export function developmentToContract(config: Config, d: Row<"developments">): D
     modelUrl: mediaUrl(config, d.modelPath),
     currency: d.currency,
     whatsappNumber: d.whatsappNumber,
+    walkthroughUrl: d.walkthroughUrl,
     translations: d.translations,
     updatedAt: iso(d.updatedAt),
   };

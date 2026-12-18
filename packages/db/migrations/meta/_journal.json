@@ -183,6 +183,13 @@
       "when": 1796737445028,
       "tag": "0025_development_project_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797631172826,
+      "tag": "0026_site_branding_and_walkthrough",
+      "breakpoints": true
     }
   ]
 }

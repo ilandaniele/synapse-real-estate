@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { MapPin } from "lucide-react";
+import { Box, MapPin } from "lucide-react";
 import type { DevelopmentManifest } from "@synapse/contracts";
 import { EmptyState, Spinner } from "@synapse/ui";
 import { Gallery } from "@/components/Gallery";
 import { LocationView } from "@/components/LocationView";
 import { ManifestGate } from "@/components/ManifestGate";
-import { PlanSketch } from "@/components/PlanSketch";
+import { BTN_PRIMARY } from "@/components/UnitCard";
 import { useI18n } from "@/i18n/I18nProvider";
 import { setActiveDevelopment, useActiveDevelopment } from "@/lib/active-development";
 import { commonAreas, ProjectAreas } from "./ProjectAreas";
@@ -29,15 +29,22 @@ function ProjectContent({ manifest }: { manifest: DevelopmentManifest }) {
     <div data-testid="project-page">
       <ProjectTour manifest={manifest} />
       <div className="mx-auto max-w-6xl px-4 lg:px-8">
-        <header className="pt-10">
-          <h1 className="text-4xl font-semibold text-slate-900" data-testid="project-name">
-            {development.name}
-          </h1>
-          {place ? (
-            <p className="mt-2 flex items-center gap-1.5 text-slate-600">
-              <MapPin aria-hidden="true" className="size-4" />
-              {place}
-            </p>
+        <header className="flex flex-col gap-5 pt-10 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="text-4xl font-semibold text-slate-900" data-testid="project-name">
+              {development.name}
+            </h1>
+            {place ? (
+              <p className="mt-2 flex items-center gap-1.5 text-slate-600">
+                <MapPin aria-hidden="true" className="size-4" />
+                {place}
+              </p>
+            ) : null}
+          </div>
+          {development.walkthroughUrl ? (
+            <a href={development.walkthroughUrl} title={t.project.walkthroughHint} className={`${BTN_PRIMARY} gap-2 px-6 active:scale-[0.97]`} data-testid="project-walkthrough">
+              <Box aria-hidden="true" size={18} /> {t.project.walkthrough}
+            </a>
           ) : null}
         </header>
         {floorPlans.length > 0 ? (
@@ -46,7 +53,6 @@ function ProjectContent({ manifest }: { manifest: DevelopmentManifest }) {
           </ProjectSection>
         ) : null}
       </div>
-      {units.filter((u) => u.buildingId === null).length > 1 ? <PlanSketch units={units} /> : null}
       <div className="mx-auto max-w-6xl px-4 lg:px-8">
         {areas.length > 0 ? (
           <ProjectSection id="areas" title={t.project.sections.areas}>

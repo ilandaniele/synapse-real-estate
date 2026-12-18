@@ -37,7 +37,7 @@ describe("organization branding (admin)", () => {
   });
 
   it("validates the color and the lengths (400)", async () => {
-    for (const invalid of [{ brandColor: "red" }, { brandColor: "#12345" }, { name: " " }, { tagline: "x".repeat(161) }]) {
+    for (const invalid of [{ brandColor: "red" }, { brandColor: "#12345" }, { name: " " }, { tagline: "x".repeat(161) }, { accentColor: "gold" }, { headingFont: "comic-sans" }, { bodyFont: "" }, { whatsappNumber: "11 5555-0000" }, { about: "x".repeat(1201) }]) {
       expect((await patch(owner, invalid)).statusCode, JSON.stringify(invalid)).toBe(400);
     }
   });
@@ -48,6 +48,15 @@ describe("organization branding (admin)", () => {
     expect(res.json()).toMatchObject({ slug: "org-a", tagline: "Casas frente al mar", brandColor: "#1d4ed8" });
     const other = await ctx.app.inject({ method: "GET", url: ORG_URL, headers: { cookie: ownerB } });
     expect(other.json()).toMatchObject({ slug: "org-b", tagline: "", brandColor: "#0b1220" });
+  });
+
+  it("saves the site theme, the company text and the WhatsApp number", async () => {
+    const theme = { about: "Más de 20 años construyendo.", accentColor: "#c2410c", headingFont: "playfair", bodyFont: "inter", whatsappNumber: "+5491155550000" };
+    const res = await patch(owner, theme);
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject(theme);
+    expect(Organization.parse((await ctx.app.inject({ method: "GET", url: ORG_URL, headers: { cookie: owner } })).json())).toMatchObject(theme);
+    expect((await patch(owner, { whatsappNumber: null })).json().whatsappNumber).toBeNull();
   });
 });
 

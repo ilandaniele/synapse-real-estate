@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { currentUnitName, whatsappLink } from "./whatsapp";
+import { currentUnitName, isProjectPath, whatsappLink } from "./whatsapp";
 
 describe("whatsappLink", () => {
   it("keeps only the digits of the number and encodes the message", () => {
@@ -29,5 +29,15 @@ describe("currentUnitName", () => {
   it("returns nothing for the units list or an unknown slug", () => {
     expect(currentUnitName(units, "/unidades", "V3")).toBeUndefined();
     expect(currentUnitName(units, "/unidades/villa-99", null)).toBeUndefined();
+  });
+});
+
+describe("isProjectPath", () => {
+  it("treats a project and its unit, tour, reservation and masterplan pages as project pages", () => {
+    for (const path of ["/proyectos/torre", "/unidades/villa-3", "/tour/villa-6", "/reservar/villa-3", "/masterplan"]) expect(isProjectPath(path), path).toBe(true);
+  });
+
+  it("treats the home, the project list and the contact page as company pages", () => {
+    for (const path of ["/", "/proyectos", "/contacto"]) expect(isProjectPath(path), path).toBe(false);
   });
 });

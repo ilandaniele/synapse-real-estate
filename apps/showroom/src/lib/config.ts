@@ -1,6 +1,7 @@
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/+$/, "");
 export const DEVELOPMENT_SLUG = "lomas-del-faro";
 export const ORGANIZATION_SLUG = process.env.NEXT_PUBLIC_ORGANIZATION_SLUG || "synapse-demo";
+export const VENDOR_CONTACT_URL = process.env.NEXT_PUBLIC_VENDOR_CONTACT_URL ?? "";
 export const SHOWROOM_BASE_DOMAIN = process.env.NEXT_PUBLIC_SHOWROOM_BASE_DOMAIN ?? "";
 const manifestPath = (slug: string) => `/api/v1/public/developments/${slug}/manifest`;
 export const manifestUrl = (slug: string) => `${API_URL}${manifestPath(slug)}`;

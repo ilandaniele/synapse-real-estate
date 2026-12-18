@@ -34,6 +34,7 @@ export function DatosTab({ development }: { development: Development }) {
           lng: development.lng,
           currency: development.currency,
           whatsappNumber: development.whatsappNumber,
+          walkthroughUrl: development.walkthroughUrl,
           address: development.address,
           category: development.category,
           constructionStage: development.constructionStage,

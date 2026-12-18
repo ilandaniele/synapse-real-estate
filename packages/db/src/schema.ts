@@ -17,7 +17,7 @@ import {
   unique,
   uuid,
 } from "drizzle-orm/pg-core";
-import { CONSTRUCTION_STAGES, JOB_STATUSES, LEAD_KINDS, PROJECT_CATEGORIES, PROPERTY_TYPES, RESERVATION_STATUSES, ROLES, UNIT_STATUSES, type ContentTranslations, type PropertyType } from "@synapse/domain";
+import { CONSTRUCTION_STAGES, JOB_STATUSES, LEAD_KINDS, PROJECT_CATEGORIES, PROPERTY_TYPES, RESERVATION_STATUSES, ROLES, UNIT_STATUSES, type ContentTranslations, type PropertyType, type SiteFont } from "@synapse/domain";
 
 export const roleEnum = pgEnum("role", ROLES);
 export const unitStatusEnum = pgEnum("unit_status", UNIT_STATUSES);
@@ -59,7 +59,12 @@ export const organizations = pgTable("organizations", {
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
   tagline: text("tagline").notNull().default(""),
+  about: text("about").notNull().default(""),
   brandColor: text("brand_color").notNull().default("#0b1220"),
+  accentColor: text("accent_color").notNull().default("#d9b46a"),
+  headingFont: text("heading_font").$type<SiteFont>().notNull().default("system"),
+  bodyFont: text("body_font").$type<SiteFont>().notNull().default("system"),
+  whatsappNumber: text("whatsapp_number"),
   logoPath: text("logo_path"),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
@@ -145,6 +150,8 @@ export const developments = pgTable(
     currency: text("currency").notNull().default("EUR"),
     /** E.164, e.g. "+5491155550000"; the showroom's WhatsApp button opens a chat with it. */
     whatsappNumber: text("whatsapp_number"),
+    /** Site path ("/recorridos/obra/") or https URL of the 3D walkthrough. */
+    walkthroughUrl: text("walkthrough_url"),
     translations: translations(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

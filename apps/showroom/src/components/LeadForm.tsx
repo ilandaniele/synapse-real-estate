@@ -292,7 +292,7 @@ export function LeadForm({ developmentSlug, units, unitId = null, kind = "CONTAC
           disabled={submitting}
           aria-busy={submitting}
           data-testid="lead-submit"
-          className="inline-flex min-h-11 items-center justify-center rounded-md bg-[#0b1220] px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1b2740] disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-6 text-sm font-semibold text-white transition-colors hover:bg-[#1b2740] disabled:cursor-wait disabled:opacity-60"
         >
           {submitting ? t.lead.sending : isValuation ? t.lead.valuationSubmit : t.lead.submit}
         </button>

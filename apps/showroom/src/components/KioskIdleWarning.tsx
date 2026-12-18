@@ -18,7 +18,7 @@ export function KioskIdleWarning({ secondsLeft, onContinue }: { secondsLeft: num
         type="button"
         onClick={onContinue}
         data-testid="kiosk-idle-continue"
-        className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-md bg-[#d9b46a] px-6 font-semibold text-[#0b1220] hover:bg-[#e6c785]"
+        className="mt-5 inline-flex min-h-12 w-full items-center justify-center rounded-md bg-accent px-6 font-semibold text-brand hover:bg-[#e6c785]"
       >
         {t.kiosk.continue}
       </button>

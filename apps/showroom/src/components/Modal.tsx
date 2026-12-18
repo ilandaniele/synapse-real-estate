@@ -68,7 +68,7 @@ export function Modal({ title, onClose, children, testId, onKeyDown, className }
         aria-label={title}
         data-testid={testId}
         onKeyDown={handleKeyDown}
-        className={`relative flex max-h-full w-full flex-col rounded-xl border border-white/15 bg-[#0b1220]/95 p-4 text-white shadow-2xl ${className ?? "max-w-4xl"}`}
+        className={`relative flex max-h-full w-full flex-col rounded-xl border border-white/15 bg-brand/95 p-4 text-white shadow-2xl ${className ?? "max-w-4xl"}`}
       >
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">{title}</h2>

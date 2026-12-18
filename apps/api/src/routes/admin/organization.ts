@@ -12,7 +12,12 @@ export const organizationColumns = {
   name: organizations.name,
   slug: organizations.slug,
   tagline: organizations.tagline,
+  about: organizations.about,
   brandColor: organizations.brandColor,
+  accentColor: organizations.accentColor,
+  headingFont: organizations.headingFont,
+  bodyFont: organizations.bodyFont,
+  whatsappNumber: organizations.whatsappNumber,
   logoPath: organizations.logoPath,
 };
 

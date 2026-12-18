@@ -15,5 +15,6 @@ export * from "./filters";
 export * from "./reservations";
 export * from "./property-types";
 export * from "./project-categories";
+export * from "./site-fonts";
 export * from "./leads";
 export * from "./daylight";

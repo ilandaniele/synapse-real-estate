@@ -163,7 +163,7 @@ export function LocationView({ development, pois }: { development: Development; 
                 data-testid={`poi-filter-${c}`}
                 onClick={() => setCategory(c)}
                 className={`min-h-11 rounded-full border px-4 text-sm font-medium transition-colors ${
-                  category === c ? "border-[#0b1220] bg-[#0b1220] text-white" : "border-slate-300 bg-white hover:bg-slate-100"
+                  category === c ? "border-brand bg-brand text-white" : "border-slate-300 bg-white hover:bg-slate-100"
                 }`}
               >
                 {c === "ALL" ? t.location.all : t.poi[c]}
@@ -207,7 +207,7 @@ export function LocationView({ development, pois }: { development: Development; 
                       href={directionsUrl(development, poi)}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-11 items-center font-medium text-[#0b1220] underline"
+                      className="inline-flex min-h-11 items-center font-medium text-brand underline"
                       data-testid="poi-directions"
                     >
                       {t.location.directions}
@@ -245,7 +245,7 @@ export function LocationView({ development, pois }: { development: Development; 
                 aria-pressed={mode === m}
                 data-testid={`map-mode-${m}`}
                 onClick={() => setMode(m)}
-                className={`min-h-11 rounded-full px-4 text-sm font-medium ${mode === m ? "bg-[#0b1220] text-white" : "text-slate-800 hover:bg-slate-100"}`}
+                className={`min-h-11 rounded-full px-4 text-sm font-medium ${mode === m ? "bg-brand text-white" : "text-slate-800 hover:bg-slate-100"}`}
               >
                 {m === "2d" ? t.location.mode2d : t.location.mode3d}
               </button>

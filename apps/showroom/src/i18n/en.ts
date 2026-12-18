@@ -69,11 +69,6 @@ export const en: Messages = {
     publishedHomes: "Listed homes",
     available: "Available",
     quickLinks: "Quick links",
-    plan: {
-      title: "The site plan",
-      text: "Every plot with its current sales status. Walk around them in 3D on the masterplan.",
-      cta: "View in 3D",
-    },
     cards: {
       masterplan: { title: "3D masterplan", text: "Pick your villa on the interactive plan." },
       units: { title: "Units", text: "Compare prices, areas and bedrooms." },
@@ -124,12 +119,27 @@ export const en: Messages = {
     current: "You are viewing this project",
     open: (name) => `View ${name}`,
     explore: "See projects",
+    whatsapp: "Message us on WhatsApp",
+    aboutEyebrow: "The company",
+    stats: { projects: "Published projects", available: "Available units" },
     heroAlt: (name) => `A building by ${name}`,
     other: "Other projects",
     from: (price) => `From ${price}`,
     delivery: (date) => `Delivery ${date}`,
     floors: (n) => (n === 1 ? "1 floor" : `${n} floors`),
     rooms: (min, max) => (min === max ? `${min} rooms` : `${min} to ${max} rooms`),
+  },
+  footer: {
+    nav: "Footer",
+    whatsapp: "WhatsApp",
+    privacy: "Privacy",
+    rights: (year, name) => `© ${year} ${name}. All rights reserved.`,
+    vendor: {
+      eyebrow: "Synapse Real Estate",
+      title: "Do you develop or build? Show your projects like this.",
+      text: "This site runs on Synapse Real Estate: 3D showroom, walkable virtual tours, interactive masterplan and enquiry management to sell online and on touch screens.",
+      cta: "I want my 3D showroom",
+    },
   },
   walkthroughs: {
     title: "3D walkthroughs",
@@ -141,6 +151,8 @@ export const en: Messages = {
     notFoundText: "It may no longer be published.",
     backHome: "See all projects",
     noTour: "The virtual tour of this project is coming soon.",
+    walkthrough: "3D walkthrough",
+    walkthroughHint: "Walk through the project in 3D in your browser",
     sections: {
       plan: "Floor plan",
       areas: "Amenities",

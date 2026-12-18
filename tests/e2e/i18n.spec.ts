@@ -5,26 +5,26 @@ test.describe("Idioma del showroom", () => {
   test("cambia a inglés, traduce la interfaz y recuerda la elección tras recargar", async ({ page }) => {
     await page.goto("/unidades");
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
-    await expect(page.getByTestId("nav-proyectos")).toHaveText("Proyectos");
+    await expect(page.getByTestId("nav-contacto")).toHaveText("Contacto");
     await expect(page.getByTestId("unit-count")).toContainText("unidades");
 
     await page.getByTestId("locale-en").click();
     await expect(page.getByTestId("locale-en")).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.getByTestId("nav-proyectos")).toHaveText("Projects");
+    await expect(page.getByTestId("nav-contacto")).toHaveText("Contact");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Units");
     await expect(page.getByTestId("unit-count")).toContainText(" of ");
     await expect(page.getByTestId("filter-status").locator("option[value='AVAILABLE']")).toHaveText("Available");
 
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
-    await expect(page.getByTestId("nav-proyectos")).toHaveText("Projects");
-    await page.goto("/proyectos");
-    await expect(page).toHaveTitle(/^Projects · /);
+    await expect(page.getByTestId("nav-contacto")).toHaveText("Contact");
+    await page.goto("/contacto");
+    await expect(page).toHaveTitle(/^Contact · /);
 
     await page.getByTestId("locale-es").click();
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
-    await expect(page.getByTestId("nav-proyectos")).toHaveText("Proyectos");
+    await expect(page.getByTestId("nav-contacto")).toHaveText("Contacto");
   });
 
   test("sin cookie usa Accept-Language", async ({ browser }) => {

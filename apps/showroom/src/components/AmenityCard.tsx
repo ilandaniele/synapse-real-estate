@@ -11,7 +11,7 @@ export function AmenityCard({ amenity, onClose }: { amenity: Amenity; onClose: (
     <section
       data-testid="masterplan-amenity-card"
       aria-label={amenity.name}
-      className="overflow-hidden rounded-xl border border-white/15 bg-[#0b1220]/90 text-white shadow-2xl backdrop-blur"
+      className="overflow-hidden rounded-xl border border-white/15 bg-brand/90 text-white shadow-2xl backdrop-blur"
     >
       {amenity.imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element

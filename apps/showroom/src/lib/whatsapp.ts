@@ -3,6 +3,11 @@ export function whatsappLink(number: string, message: string): string {
   return `https://wa.me/${number.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }
 
+const PROJECT_PATH = /^\/(?:proyectos\/[^/]+|unidades|tour|reservar|masterplan)/;
+
+/** Whether the page belongs to one project, so the chat should be about it rather than the company. */
+export const isProjectPath = (pathname: string) => PROJECT_PATH.test(pathname);
+
 const UNIT_PATH = /^\/(?:unidades|tour|reservar)\/([^/]+)/;
 
 interface NamedUnit {

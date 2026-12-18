@@ -5,7 +5,7 @@ test.describe("Accesibilidad por teclado", () => {
   test("el menú principal se recorre con Tab y tiene foco visible", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "es");
-    const target = page.getByTestId("nav-proyectos");
+    const target = page.getByTestId("nav-contacto");
     for (let i = 0; i < 15; i++) {
       await page.keyboard.press("Tab");
       if (await target.evaluate((el) => el === document.activeElement)) break;
@@ -17,7 +17,7 @@ test.describe("Accesibilidad por teclado", () => {
     });
     expect(outline).not.toBe("none 0px none");
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/proyectos/);
+    await expect(page).toHaveURL(/\/contacto/);
   });
 
   test("a 390 px el encabezado entra en el ancho y el menú se abre con el botón", async ({ page }) => {
@@ -26,8 +26,8 @@ test.describe("Accesibilidad por teclado", () => {
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
     await page.getByTestId("nav-toggle").click();
-    await page.getByTestId("nav-proyectos").click();
-    await expect(page).toHaveURL(/\/proyectos/);
+    await page.getByTestId("nav-contacto").click();
+    await expect(page).toHaveURL(/\/contacto/);
   });
 
   test("seleccionar una villa con teclado desde el listado", async ({ page }) => {
@@ -65,8 +65,8 @@ test.describe("Táctil @touch", () => {
     test.skip(!isMobile, "mobile project only");
     await page.goto("/");
     await page.getByRole("button", { name: /men[uú]/i }).tap();
-    await page.getByTestId("nav-proyectos").tap();
-    await expect(page).toHaveURL(/\/proyectos/);
+    await page.getByTestId("nav-contacto").tap();
+    await expect(page).toHaveURL(/\/contacto/);
     await page.goto("/masterplan");
     await waitForMasterplan(page);
     await page.getByRole("button", { name: "Unidades y filtros" }).tap();

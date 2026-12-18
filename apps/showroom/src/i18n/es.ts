@@ -67,11 +67,6 @@ export const es = {
     publishedHomes: "Viviendas publicadas",
     available: "Disponibles",
     quickLinks: "Accesos rápidos",
-    plan: {
-      title: "El plano del desarrollo",
-      text: "Cada parcela con su estado comercial actualizado. En el masterplan puedes recorrerlas en 3D.",
-      cta: "Ver en 3D",
-    },
     cards: {
       masterplan: { title: "Masterplan 3D", text: "Elige tu villa sobre el plano interactivo." },
       units: { title: "Unidades", text: "Compara precios, superficies y dormitorios." },
@@ -122,12 +117,27 @@ export const es = {
     current: "Estás viendo este proyecto",
     open: (name: string) => `Ver ${name}`,
     explore: "Ver proyectos",
+    whatsapp: "Escribinos por WhatsApp",
+    aboutEyebrow: "La empresa",
+    stats: { projects: "Proyectos publicados", available: "Unidades disponibles" },
     heroAlt: (name: string) => `Obra de ${name}`,
     other: "Otros proyectos",
     from: (price: string) => `Desde ${price}`,
     delivery: (date: string) => `Entrega ${date}`,
     floors: (n: number) => (n === 1 ? "1 planta" : `${n} plantas`),
     rooms: (min: number, max: number) => (min === max ? `${min} ambientes` : `${min} a ${max} ambientes`),
+  },
+  footer: {
+    nav: "Pie de página",
+    whatsapp: "WhatsApp",
+    privacy: "Privacidad",
+    rights: (year: number, name: string) => `© ${year} ${name}. Todos los derechos reservados.`,
+    vendor: {
+      eyebrow: "Synapse Real Estate",
+      title: "¿Desarrollás o construís? Mostrá tus proyectos así.",
+      text: "Este sitio funciona con Synapse Real Estate: showroom 3D, recorridos virtuales navegables, masterplan interactivo y gestión de consultas para vender desde la web y en pantallas táctiles.",
+      cta: "Quiero mi showroom 3D",
+    },
   },
   walkthroughs: {
     title: "Recorridos 3D",
@@ -139,6 +149,8 @@ export const es = {
     notFoundText: "Puede que ya no esté publicado.",
     backHome: "Ver todos los proyectos",
     noTour: "El recorrido virtual de este proyecto llega pronto.",
+    walkthrough: "Recorrido 3D",
+    walkthroughHint: "Caminá el proyecto en 3D desde el navegador",
     sections: {
       plan: "Plano",
       areas: "Áreas",

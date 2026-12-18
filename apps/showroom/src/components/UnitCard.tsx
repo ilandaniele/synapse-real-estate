@@ -9,7 +9,7 @@ import { useI18n } from "@/i18n/I18nProvider";
 import { formatArea } from "@/lib/format";
 
 export const BTN_PRIMARY =
-  "inline-flex min-h-11 items-center justify-center rounded-md bg-[#d9b46a] px-4 text-sm font-semibold text-[#0b1220] transition-colors hover:bg-[#e6c67f]";
+  "inline-flex min-h-11 items-center justify-center rounded-md bg-accent px-4 text-sm font-semibold text-brand transition-colors hover:brightness-110";
 export const BTN_SECONDARY =
   "inline-flex min-h-11 items-center justify-center rounded-md border border-white/40 px-4 text-sm font-semibold text-white transition-colors hover:bg-white/10";
 
@@ -38,7 +38,7 @@ export function UnitCard({ unit, hasTour, onClose, view = null, onToggleView, vi
       data-testid="unit-card"
       data-unit-code={unit.code}
       aria-label={t.unitCard.summary(unit.name)}
-      className="rounded-xl border border-white/15 bg-[#0b1220]/90 p-4 text-white shadow-2xl backdrop-blur"
+      className="rounded-xl border border-white/15 bg-brand/90 p-4 text-white shadow-2xl backdrop-blur"
     >
       <div className="flex items-start justify-between gap-3">
         <div>

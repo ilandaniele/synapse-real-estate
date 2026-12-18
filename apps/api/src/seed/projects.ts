@@ -138,7 +138,13 @@ const PROJECTS: ProjectSeed[] = [
 
 const CITY = "Ciudad Jardín";
 
-export const DEMO_BRAND = { name: "Arco Sur Construcciones", tagline: "Construimos viviendas para habitar y para invertir", logoPath: "demo/brand/logo.png" };
+export const DEMO_BRAND = {
+  name: "Arco Sur Construcciones",
+  tagline: "Construimos viviendas para habitar y para invertir",
+  about:
+    "Somos una constructora familiar dedicada a proyectar, construir y comercializar viviendas: casas, dúplex, conjuntos y edificios de departamentos. Acompañamos cada obra desde el anteproyecto hasta la entrega de llaves, con precios claros, avance de obra publicado y financiación propia.",
+  logoPath: "demo/brand/logo.png",
+};
 
 export const LOMAS_PROJECT_FIELDS = {
   address: "Camino del Faro s/n",

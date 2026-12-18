@@ -114,7 +114,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
       <ul
         aria-label={t.masterplan.legend}
         data-testid="status-legend"
-        className="pointer-events-none absolute left-3 top-3 z-10 m-0 flex list-none flex-wrap gap-x-3 gap-y-1 rounded-lg bg-[#0b1220]/80 px-3 py-2 text-xs text-white backdrop-blur md:left-auto md:right-4 md:top-4"
+        className="pointer-events-none absolute left-3 top-3 z-10 m-0 flex list-none flex-wrap gap-x-3 gap-y-1 rounded-lg bg-brand/80 px-3 py-2 text-xs text-white backdrop-blur md:left-auto md:right-4 md:top-4"
       >
         {legend.map((s) => (
           <li key={s} className="flex items-center gap-1.5">
@@ -130,7 +130,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
         aria-expanded={panelOpen}
         aria-controls="masterplan-panel"
         data-testid="masterplan-panel-toggle"
-        className="absolute bottom-3 left-3 z-20 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#0b1220]/90 px-4 text-sm font-medium text-white shadow-lg backdrop-blur md:hidden"
+        className="absolute bottom-3 left-3 z-20 inline-flex min-h-11 items-center gap-2 rounded-full bg-brand/90 px-4 text-sm font-medium text-white shadow-lg backdrop-blur md:hidden"
       >
         {panelOpen ? <X aria-hidden="true" size={16} /> : <ListFilter aria-hidden="true" size={16} />}
         {panelOpen ? t.common.close : t.masterplan.openPanel}
@@ -141,7 +141,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
         aria-label={t.masterplan.panel}
         className={`${
           panelOpen ? "flex" : "hidden md:flex"
-        } absolute z-10 flex-col gap-3 overflow-hidden rounded-xl border border-white/15 bg-[#0b1220]/90 p-4 text-white shadow-2xl backdrop-blur max-md:inset-x-3 max-md:bottom-16 max-md:max-h-[70%] md:bottom-4 md:left-4 md:top-4 md:w-80`}
+        } absolute z-10 flex-col gap-3 overflow-hidden rounded-xl border border-white/15 bg-brand/90 p-4 text-white shadow-2xl backdrop-blur max-md:inset-x-3 max-md:bottom-16 max-md:max-h-[70%] md:bottom-4 md:left-4 md:top-4 md:w-80`}
       >
         <h1 className="text-lg font-semibold">{development.name}</h1>
         <UnitFilters currency={development.currency} units={units} dark />
@@ -182,7 +182,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
                       onFocus={() => setHoveredId(u.id)}
                       onBlur={() => setHoveredId(null)}
                       className={`flex min-h-11 w-full items-center gap-3 rounded-md border px-3 py-2 text-left text-sm transition-colors ${
-                        isSelected ? "border-[#d9b46a] bg-white/15" : "border-white/10 hover:bg-white/10"
+                        isSelected ? "border-accent bg-white/15" : "border-white/10 hover:bg-white/10"
                       }`}
                     >
                       <span

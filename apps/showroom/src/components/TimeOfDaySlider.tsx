@@ -12,7 +12,7 @@ export function TimeOfDaySlider({ hour, onChange, className }: { hour: number; o
   const Icon = isNightHour(hour) ? Moon : Sun;
 
   return (
-    <div className={`flex min-h-11 items-center gap-2 rounded-full bg-[#0b1220]/85 px-4 text-sm text-white shadow-lg backdrop-blur ${className ?? ""}`}>
+    <div className={`flex min-h-11 items-center gap-2 rounded-full bg-brand/85 px-4 text-sm text-white shadow-lg backdrop-blur ${className ?? ""}`}>
       <Icon aria-hidden="true" size={16} className="shrink-0 text-[#f0d79a]" />
       <label htmlFor={id} className="sr-only">
         {t.masterplan.timeOfDay}
@@ -27,7 +27,7 @@ export function TimeOfDaySlider({ hour, onChange, className }: { hour: number; o
         aria-valuetext={formatHour(hour)}
         data-testid="time-of-day"
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-11 w-28 cursor-pointer accent-[#d9b46a] md:w-40"
+        className="h-11 w-28 cursor-pointer accent-accent md:w-40"
       />
       <output htmlFor={id} className="w-11 text-right tabular-nums" data-testid="time-of-day-value">
         {formatHour(hour)}

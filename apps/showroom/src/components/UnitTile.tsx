@@ -40,7 +40,7 @@ export function UnitTile({ unit, hasTour }: { unit: Unit; hasTour: boolean }) {
           href={`/unidades/${unit.slug}`}
           data-testid={`unit-link-${unit.code}`}
           onClick={() => selectUnit(unit.code)}
-          className="inline-flex min-h-11 items-center rounded-md bg-[#0b1220] px-4 text-sm font-semibold text-white hover:bg-[#1b2740]"
+          className="inline-flex min-h-11 items-center rounded-md bg-brand px-4 text-sm font-semibold text-white hover:bg-[#1b2740]"
         >
           {t.common.viewSheet}
         </Link>

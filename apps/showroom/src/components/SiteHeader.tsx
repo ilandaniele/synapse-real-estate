@@ -10,7 +10,6 @@ import { usePortfolio } from "@/lib/portfolio";
 
 const NAV = [
   { slug: "inicio", href: "/" },
-  { slug: "proyectos", href: "/proyectos" },
   { slug: "contacto", href: "/contacto" },
 ] as const;
 
@@ -44,10 +43,10 @@ export function SiteHeader() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-40 h-14 border-b border-white/10 bg-[#0b1220]/90 text-white backdrop-blur">
+    <header className="sticky top-0 z-40 h-14 border-b border-white/10 bg-brand/90 text-white backdrop-blur">
       <div className="mx-auto flex h-full max-w-[1920px] items-center justify-between gap-4 px-4 lg:px-8">
         <Link href="/" className="flex min-h-11 items-center gap-2 rounded-md font-semibold tracking-wide" data-testid="site-name">
-          <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full bg-[#d9b46a]" />
+          <span aria-hidden="true" className="inline-block h-2.5 w-2.5 rounded-full bg-accent" />
           <span className="truncate">{data?.organization.name ?? t.header.fallbackName}</span>
         </Link>
 
@@ -68,7 +67,7 @@ export function SiteHeader() {
           aria-label={t.header.mainNav}
           className={
             open
-              ? "absolute inset-x-0 top-14 flex flex-col gap-1 border-b border-white/10 bg-[#0b1220] p-3 shadow-xl md:static md:flex-row md:border-0 md:bg-transparent md:p-0 md:shadow-none"
+              ? "absolute inset-x-0 top-14 flex flex-col gap-1 border-b border-white/10 bg-brand p-3 shadow-xl md:static md:flex-row md:border-0 md:bg-transparent md:p-0 md:shadow-none"
               : "hidden md:flex md:items-center md:gap-1"
           }
         >

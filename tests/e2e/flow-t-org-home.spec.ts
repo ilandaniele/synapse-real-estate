@@ -6,8 +6,8 @@ test.describe("Flujo T — portada de la organización con varios proyectos", ()
     await page.goto("/");
     await expect(page.getByTestId("portfolio-name")).toHaveText("Arco Sur Construcciones");
     await expect(page.getByTestId("portfolio-logo")).toBeVisible();
-    await page.getByTestId("nav-proyectos").first().click();
-    await expect(page).toHaveURL(/\/proyectos/);
+    await expect(page.getByTestId("portfolio-about")).toContainText("La empresa");
+    await expect(page.getByTestId("site-footer")).toContainText("Synapse Real Estate");
     for (const category of ["MULTIFAMILY", "SINGLE_FAMILY", "TWO_FAMILY", "HOUSING_COMPLEX"]) {
       await expect(page.getByTestId(`category-${category}`)).toBeVisible();
     }
@@ -36,6 +36,9 @@ test.describe("Flujo T — portada de la organización con varios proyectos", ()
     const tagline = "Viviendas con vistas al mar y showroom 3D";
     await page.getByTestId("org-brand-tagline").fill(tagline);
     await page.getByTestId("org-brand-color").fill("#1d4ed8");
+    await page.getByTestId("org-brand-accent").fill("#c2410c");
+    await page.getByTestId("org-brand-heading-font").selectOption("playfair");
+    await page.getByTestId("org-brand-whatsapp").fill("+5491155550000");
     await page.getByTestId("org-brand-logo").setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: PNG_1X1 });
     await page.getByTestId("org-brand-save").click();
     await expect(page.getByTestId("org-brand-saved")).toBeVisible();
@@ -43,7 +46,11 @@ test.describe("Flujo T — portada de la organización con varios proyectos", ()
 
     await page.goto("/");
     await expect(page.getByTestId("portfolio-brand")).toContainText(tagline);
-    await expect(page.getByTestId("portfolio")).toHaveAttribute("style", /#1d4ed8/i);
+    await expect(page.locator("html")).toHaveAttribute("style", /--color-brand: #1d4ed8/i);
+    await expect(page.locator("html")).toHaveAttribute("style", /--color-accent: #c2410c/i);
+    await expect(page.getByTestId("portfolio-name")).toHaveCSS("font-family", /Playfair/);
+    await expect(page.getByTestId("hero-whatsapp")).toHaveAttribute("href", /^https:\/\/wa\.me\/5491155550000\?text=/);
+    await expect(page.getByTestId("whatsapp-button")).toBeVisible();
     await expect(page.getByTestId("portfolio-logo")).toBeVisible();
 
     await page.goto(`${ADMIN}/account`);
@@ -51,5 +58,31 @@ test.describe("Flujo T — portada de la organización con varios proyectos", ()
     await expect(page.getByTestId("org-brand-logo-remove")).toHaveCount(0);
     const portfolio = await (await page.request.get(`${API}/api/v1/public/organizations/synapse-demo`)).json();
     expect(portfolio.organization.logoUrl).toBeNull();
+
+    const restore = await page.request.patch(`${API}/api/v1/admin/organization`, {
+      data: { tagline: "Construimos viviendas para habitar y para invertir", brandColor: "#0f4c5c", accentColor: "#d9b46a", headingFont: "system", whatsappNumber: null },
+    });
+    expect(restore.status()).toBe(200);
+  });
+});
+
+test.describe("Flujo T — recorrido 3D del proyecto", () => {
+  test("el proyecto con recorrido cargado muestra el botón en su página", async ({ page }) => {
+    await adminLogin(page);
+    const devs = await (await page.request.get(`${API}/api/v1/admin/developments`)).json();
+    const dev = (Array.isArray(devs) ? devs : devs.items).find((d: { slug: string }) => d.slug === "duplex");
+    const setWalkthrough = async (walkthroughUrl: string | null) => {
+      expect((await page.request.patch(`${API}/api/v1/admin/developments/${dev.id}`, { data: { walkthroughUrl } })).status()).toBe(200);
+      expect((await page.request.post(`${API}/api/v1/admin/developments/${dev.id}/publish`)).status()).toBe(201);
+    };
+
+    await page.goto("/proyectos/edificio-7-pisos");
+    await expect(page.getByTestId("project-name")).toBeVisible();
+    await expect(page.getByTestId("project-walkthrough")).toHaveCount(0);
+
+    await setWalkthrough("/recorridos/pigue-aguado/");
+    await page.goto("/proyectos/duplex");
+    await expect(page.getByTestId("project-walkthrough")).toHaveAttribute("href", "/recorridos/pigue-aguado/");
+    await setWalkthrough(null);
   });
 });

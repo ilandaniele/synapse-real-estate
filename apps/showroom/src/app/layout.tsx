@@ -1,12 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { KioskMode } from "@/components/KioskMode";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
+import { SiteTheme } from "@/components/SiteTheme";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { I18nProvider } from "@/i18n/I18nProvider";
 import { MESSAGES } from "@/i18n/messages";
 import { getLocale } from "@/i18n/server";
 import { SITE_URL } from "@/lib/config";
+import { FONT_VARIABLES } from "@/lib/fonts";
 import { Providers } from "@/lib/query";
 import "./globals.css";
 
@@ -29,7 +32,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale}>
+    <html lang={locale} className={FONT_VARIABLES}>
       <body className="min-h-dvh antialiased">
         <I18nProvider initialLocale={locale}>
           <Providers>
@@ -40,7 +43,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               {MESSAGES[locale].header.skipToContent}
             </a>
             <SiteHeader />
+            <SiteTheme />
             <main id="contenido">{children}</main>
+            <SiteFooter />
             <WhatsAppButton />
             <KioskMode />
           </Providers>

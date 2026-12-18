@@ -55,6 +55,7 @@ export function DevelopmentForm({
   const [lng, setLng] = useState(String(base.lng));
   const [currency, setCurrency] = useState(base.currency);
   const [whatsappNumber, setWhatsappNumber] = useState(base.whatsappNumber ?? "");
+  const [walkthroughUrl, setWalkthroughUrl] = useState(base.walkthroughUrl ?? "");
   const [address, setAddress] = useState(base.address ?? "");
   const [category, setCategory] = useState(base.category ?? "");
   const [constructionStage, setConstructionStage] = useState(base.constructionStage ?? "");
@@ -78,6 +79,7 @@ export function DevelopmentForm({
       lng: parseNumber(lng),
       currency: currency.trim().toUpperCase(),
       whatsappNumber: whatsappNumber.trim() || null,
+      walkthroughUrl: walkthroughUrl.trim() || null,
       address: address.trim(),
       category: (category || null) as ProjectCategory | null,
       constructionStage: (constructionStage || null) as ConstructionStage | null,
@@ -154,6 +156,15 @@ export function DevelopmentForm({
         hint="Formato internacional, p. ej. +5491155550000. Muestra el botón de WhatsApp en el showroom."
         testId="dev-field-whatsapp"
         onChange={(e) => setWhatsappNumber(e.target.value)}
+      />
+      <TextField
+        label="Recorrido 3D (opcional)"
+        value={walkthroughUrl}
+        disabled={disabled}
+        error={errors.walkthroughUrl}
+        hint="Ruta del recorrido, p. ej. /recorridos/mi-obra/, o una URL https://. Muestra el botón «Recorrido 3D» en la página del proyecto."
+        testId="dev-field-walkthrough"
+        onChange={(e) => setWalkthroughUrl(e.target.value)}
       />
       <div className="flex flex-col gap-2 md:col-span-2">
         <ErrorBanner error={error} testId="dev-form-error" />

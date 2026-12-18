@@ -20,7 +20,7 @@ import { Modal } from "./Modal";
 const VillaWalk = dynamic(() => import("@synapse/3d-engine").then((m) => m.VillaWalk), { ssr: false });
 
 const GLASS_BTN =
-  "pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-[#0b1220]/70 px-4 text-sm font-medium text-white backdrop-blur transition-colors hover:bg-[#0b1220]/90";
+  "pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-brand/70 px-4 text-sm font-medium text-white backdrop-blur transition-colors hover:bg-brand/90";
 
 interface PlayerProps {
   unitName: string;
@@ -42,7 +42,7 @@ function MaterialToggle({ options, activeId, onPick }: { options: Scene[]; activ
   const { t } = useI18n();
   const choices = [{ id: null, label: t.tour.original }, ...options.map((v) => ({ id: v.id, label: v.variantLabel ?? v.name }))];
   return (
-    <div role="group" aria-label={t.tour.materials} data-testid="tour-variants" className="pointer-events-auto flex rounded-full border border-white/25 bg-[#0b1220]/70 p-1 backdrop-blur">
+    <div role="group" aria-label={t.tour.materials} data-testid="tour-variants" className="pointer-events-auto flex rounded-full border border-white/25 bg-brand/70 p-1 backdrop-blur">
       {choices.map((choice) => (
         <button
           key={choice.id ?? "original"}
@@ -50,7 +50,7 @@ function MaterialToggle({ options, activeId, onPick }: { options: Scene[]; activ
           aria-pressed={choice.id === activeId}
           data-testid={`tour-variant-${choice.id ?? "original"}`}
           onClick={() => onPick(choice.id)}
-          className={`min-h-9 rounded-full px-3 text-sm font-medium transition-colors ${choice.id === activeId ? "bg-[#d9b46a] text-[#0b1220]" : "text-white hover:bg-white/10"}`}
+          className={`min-h-9 rounded-full px-3 text-sm font-medium transition-colors ${choice.id === activeId ? "bg-accent text-brand" : "text-white hover:bg-white/10"}`}
         >
           {choice.label}
         </button>
@@ -175,7 +175,7 @@ export function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneS
                 <ArrowLeft aria-hidden="true" size={16} /> {t.tour.back}
               </button>
             )}
-            <div className="pointer-events-auto rounded-full bg-[#0b1220]/70 px-4 py-2 text-sm text-white backdrop-blur">
+            <div className="pointer-events-auto rounded-full bg-brand/70 px-4 py-2 text-sm text-white backdrop-blur">
               <span className="text-white/70">{unitName} · </span>
               <span className="font-semibold" data-testid="tour-scene-name" aria-live="polite">
                 {current.name}
@@ -225,7 +225,7 @@ export function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneS
 
       <div className={`pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2 sm:bottom-3 ${walking ? "hidden" : ""}`}>
         <SceneStrip
-          className="pointer-events-auto max-w-full rounded-xl bg-[#0b1220]/70 backdrop-blur"
+          className="pointer-events-auto max-w-full rounded-xl bg-brand/70 backdrop-blur"
           scenes={scenes}
           currentSceneId={current.id}
           onSelect={goTo}

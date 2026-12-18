@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CONSTRUCTION_STAGES, LEAD_KINDS, PROJECT_CATEGORIES, PROPERTY_TYPES, ROLES, UNIT_STATUSES, JOB_KINDS, JOB_STATUSES, RESERVATION_STATUSES, TRANSLATED_LOCALES, isValidDecimalAmount } from "@synapse/domain";
+import { CONSTRUCTION_STAGES, LEAD_KINDS, PROJECT_CATEGORIES, PROPERTY_TYPES, ROLES, UNIT_STATUSES, JOB_KINDS, JOB_STATUSES, RESERVATION_STATUSES, SITE_FONTS, TRANSLATED_LOCALES, isValidDecimalAmount } from "@synapse/domain";
 
 export const Uuid = z.string().uuid();
 /** A point in the masterplan model, in metres. */
@@ -19,6 +19,9 @@ export const LeadKind = z.enum(LEAD_KINDS);
 export type LeadKind = z.infer<typeof LeadKind>;
 /** E.164 with the leading "+", e.g. "+5491155550000". */
 export const WhatsappNumber = z.string().trim().regex(/^\+[1-9]\d{7,14}$/, "Expected an international number like +5491155550000");
+/** A site-relative path like "/recorridos/obra/" or an https URL. */
+export const WalkthroughUrl = z.string().trim().max(300).regex(/^(\/(?!\/)\S*|https:\/\/\S+)$/, "Ruta que empiece con / o URL https://");
+export const SiteFont = z.enum(SITE_FONTS);
 export const JobKind = z.enum(JOB_KINDS);
 export const JobStatus = z.enum(JOB_STATUSES);
 
@@ -224,6 +227,7 @@ export const Development = z.object({
   modelUrl: z.string().nullable(),
   currency: Currency,
   whatsappNumber: z.string().nullable().default(null),
+  walkthroughUrl: z.string().nullable().default(null),
   translations: DevelopmentTranslations.default({}),
   updatedAt: IsoDate,
 });
@@ -251,7 +255,12 @@ export const BrandColor = z.string().regex(/^#[0-9a-f]{6}$/i, "Color hexadecimal
 export const OrganizationBranding = z.object({
   name: z.string().trim().min(1).max(80),
   tagline: z.string().trim().max(160),
+  about: z.string().trim().max(1200).default(""),
   brandColor: BrandColor,
+  accentColor: BrandColor.default("#d9b46a"),
+  headingFont: SiteFont.default("system"),
+  bodyFont: SiteFont.default("system"),
+  whatsappNumber: WhatsappNumber.nullable().default(null),
 });
 export type OrganizationBranding = z.infer<typeof OrganizationBranding>;
 export const OrganizationBrandingPatch = OrganizationBranding.partial().extend({ logoAssetId: Uuid.nullable().optional() });
@@ -389,7 +398,7 @@ export const DevelopmentInput = Development.pick({
   category: ProjectCategory.nullable().optional(),
   constructionStage: ConstructionStage.nullable().optional(),
   deliveryDate: YearMonth.nullable().optional(),
-  floors: z.number().int().min(1).max(200).nullable().optional(), whatsappNumber: WhatsappNumber.nullable().optional(), translations: DevelopmentTranslations.optional() });
+  floors: z.number().int().min(1).max(200).nullable().optional(), whatsappNumber: WhatsappNumber.nullable().optional(), walkthroughUrl: WalkthroughUrl.nullable().optional(), translations: DevelopmentTranslations.optional() });
 
 const SceneFields = z.object({
   unitId: Uuid.nullable(),
