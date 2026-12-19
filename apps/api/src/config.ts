@@ -21,6 +21,8 @@ const Env = z.object({
   // smtp:// or smtps:// URL. Empty: emails are logged outside production and disabled in production.
   SMTP_URL: z.union([z.literal(""), z.string().regex(/^smtps?:\/\//)]).default(""),
   MAIL_FROM: z.string().min(3).default("Synapse <no-reply@synapse.local>"),
+  // Where the Synapse Real Estate site's demo and quote requests are emailed. Empty: they are only stored.
+  SALES_INBOX_EMAIL: z.union([z.literal(""), z.string().email()]).default(""),
   // Base of the links sent by email (invitations, password reset).
   ADMIN_PUBLIC_URL: z.union([z.literal(""), z.string().url()]).default(""),
   // Logins, invitation accepts and password resets per IP per minute.
@@ -52,6 +54,7 @@ export interface Config {
   metricsToken?: string;
   smtpUrl?: string;
   mailFrom: string;
+  salesInboxEmail?: string;
   adminPublicUrl: string;
   loginRateLimit: number;
   leadRateLimit: number;
@@ -108,6 +111,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, warn: (message:
     metricsToken: e.METRICS_TOKEN || undefined,
     smtpUrl: e.SMTP_URL || undefined,
     mailFrom: e.MAIL_FROM,
+    salesInboxEmail: e.SALES_INBOX_EMAIL || undefined,
     adminPublicUrl: (e.ADMIN_PUBLIC_URL || "http://localhost:3001").replace(/\/+$/, ""),
     loginRateLimit: e.LOGIN_RATE_LIMIT,
     leadRateLimit: e.LEAD_RATE_LIMIT,

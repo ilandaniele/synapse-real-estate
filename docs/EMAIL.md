@@ -20,6 +20,7 @@ sha256 hash of each token.
 | `SMTP_URL` | empty | `smtp://` or `smtps://user:password@host:port`. Empty: emails are written to the API log (development only) |
 | `MAIL_FROM` | `Synapse <no-reply@synapse.local>` | Sender |
 | `ADMIN_PUBLIC_URL` | `http://localhost:3001` | Base of the links. Required in production when `SMTP_URL` is set |
+| `SALES_INBOX_EMAIL` | empty | Receives each demo or quote request sent from the Synapse Real Estate site. Empty: requests are only stored in `sales_inquiries` |
 
 In production without `SMTP_URL`:
 - Inviting still works. The response carries `inviteLink` once, and the admin shows it with a Copy button so

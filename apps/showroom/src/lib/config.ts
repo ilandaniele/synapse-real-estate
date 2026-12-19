@@ -9,6 +9,7 @@ export const SERVER_MANIFEST_URL = `${(process.env.API_INTERNAL_URL || API_URL).
 export const portfolioUrl = (organizationSlug: string) => `${API_URL}/api/v1/public/organizations/${organizationSlug}`;
 export const unitDevelopmentsUrl = (organizationSlug: string, unitSlug: string) => `${portfolioUrl(organizationSlug)}/units/${unitSlug}`;
 export const LEADS_URL = `${API_URL}/api/v1/public/leads`;
+export const SALES_INQUIRIES_URL = `${API_URL}/api/v1/public/sales-inquiries`;
 export const RESERVATIONS_URL = `${API_URL}/api/v1/public/reservations`;
 export const VISITS_URL = `${API_URL}/api/v1/public/visits`;
 export const BUYER_URL = `${API_URL}/api/v1/buyer`;

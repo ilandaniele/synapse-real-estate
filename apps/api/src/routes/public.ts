@@ -5,6 +5,7 @@ import { DevelopmentManifest, LeadInput, OrganizationPortfolio, UnitDevelopments
 import { developments, leads, organizations, publications, recordVisit, units } from "@synapse/db";
 import { isPubliclyVisible } from "@synapse/domain";
 import { hashIp } from "../lib/auth";
+import { isHoneypotFilled } from "../lib/honeypot";
 import { badRequest, notFound } from "../lib/errors";
 import { enqueueWebhookEvent } from "../lib/webhooks";
 import { SlugParams, UnitSlugParams } from "../lib/params";
@@ -82,11 +83,7 @@ export default async function publicRoutes(app: FastifyInstance, opts: PublicRou
     "/leads",
     { config: { rateLimit: { max: opts.leadRateLimit, timeWindow: "1 minute" } } },
     async (request, reply) => {
-      // Honeypot is checked before validation so bots get no signal: silently accept, store nothing.
-      const raw = request.body as { website?: unknown } | null;
-      if (raw && typeof raw === "object" && typeof raw.website === "string" && raw.website.length > 0) {
-        return reply.status(202).send({ accepted: true });
-      }
+      if (isHoneypotFilled(request.body)) return reply.status(202).send({ accepted: true });
       const input = LeadInput.parse(request.body);
 
       const [development] = await app.db

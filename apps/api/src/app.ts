@@ -24,6 +24,7 @@ import healthRoutes from "./routes/health";
 import invitationAcceptRoutes from "./routes/invitations";
 import passwordResetRoutes from "./routes/password-reset";
 import publicRoutes from "./routes/public";
+import salesInquiryRoutes from "./routes/sales-inquiries";
 import reservationRoutes from "./routes/reservations";
 import reservationAdminRoutes from "./routes/admin/reservations";
 import { assetAdminRoutes, uploadRoutes } from "./routes/admin/assets";
@@ -191,6 +192,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       await api.register(invitationAcceptRoutes, { prefix: "/auth", credentialRateLimit: limits.login });
       await api.register(passwordResetRoutes, { prefix: "/auth", credentialRateLimit: limits.login });
       await api.register(publicRoutes, { prefix: "/public", leadRateLimit: limits.leads, visitRateLimit: limits.visits });
+      await api.register(salesInquiryRoutes, { prefix: "/public/sales-inquiries", rateLimit: limits.leads });
       await api.register(reservationRoutes, { prefix: "/public/reservations", createRateLimit: limits.leads, paymentRateLimit: limits.payments, statusRateLimit: limits.visits });
       await api.register(uploadRoutes);
       await api.register(

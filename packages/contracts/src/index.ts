@@ -299,17 +299,17 @@ export const LeadValuation = z.object({
 });
 export type LeadValuation = z.infer<typeof LeadValuation>;
 
+const PhoneNumber = z
+  .string()
+  .trim()
+  .regex(/^[+0-9 ()-]{6,25}$/);
+
 const LeadFields = z.object({
   developmentSlug: Slug,
   unitId: Uuid.nullable().optional(),
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().email().max(254),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^[+0-9 ()-]{6,25}$/)
-    .optional()
-    .or(z.literal("")),
+  phone: PhoneNumber.optional().or(z.literal("")),
   message: z.string().trim().max(2000).optional(),
   consent: z.literal(true, { message: "Consent is required" }),
   website: z.string().max(0).optional(),
@@ -321,6 +321,21 @@ export const LeadInput = LeadFields.refine((lead) => (lead.kind === "VALUATION")
   path: ["valuation"],
 });
 export type LeadInput = z.infer<typeof LeadInput>;
+
+export const SALES_PROFILES = ["Inmobiliaria", "Estudio de arquitectura o ingeniería", "Desarrolladora", "Otro"] as const;
+
+/** A real-estate company asking Synapse Real Estate for a demo or a quote. */
+export const SalesInquiryInput = z.object({
+  name: z.string().trim().min(2).max(120),
+  company: z.string().trim().min(2).max(160),
+  email: z.string().trim().email().max(254),
+  phone: PhoneNumber,
+  profile: z.enum(SALES_PROFILES).optional(),
+  message: z.string().trim().max(2000).optional(),
+  consent: z.literal(true, { message: "Consent is required" }),
+  website: z.string().max(0).optional(),
+});
+export type SalesInquiryInput = z.infer<typeof SalesInquiryInput>;
 
 export const Lead = z.object({
   id: Uuid,

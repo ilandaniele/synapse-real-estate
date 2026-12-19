@@ -543,6 +543,25 @@ export const leads = pgTable(
   ],
 );
 
+/** Demo and quote requests from the Synapse Real Estate site; they belong to no organization. */
+export const salesInquiries = pgTable(
+  "sales_inquiries",
+  {
+    id: id(),
+    name: text("name").notNull(),
+    company: text("company").notNull(),
+    email: text("email").notNull(),
+    phone: text("phone").notNull(),
+    profile: text("profile"),
+    message: text("message"),
+    ipHash: text("ip_hash"),
+    userAgent: text("user_agent"),
+    consentAt: timestamp("consent_at", { withTimezone: true, mode: "date" }).notNull().defaultNow(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("sales_inquiries_created_idx").on(t.createdAt)],
+);
+
 const jobColumns = () => ({
   id: id(),
   organizationId: orgId(),
