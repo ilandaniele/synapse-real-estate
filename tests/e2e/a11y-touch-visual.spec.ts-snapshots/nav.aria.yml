@@ -1,5 +1,7 @@
 - navigation "Principal":
   - link "Inicio":
     - /url: /
+  - link "Proyectos":
+    - /url: /proyectos
   - link "Contacto":
     - /url: /contacto

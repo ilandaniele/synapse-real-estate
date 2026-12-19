@@ -151,7 +151,7 @@ export function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneS
       ref={containerRef}
       data-testid="tour-root"
       data-fullscreen={isFs ? "true" : "false"}
-      className={`bg-black ${pseudoFullscreen ? "fixed inset-0 z-50" : embedded ? "relative h-[78svh] w-full" : "relative h-[calc(100dvh-3.5rem)] w-full"} overflow-hidden`}
+      className={`bg-black ${pseudoFullscreen ? "fixed inset-0 z-50" : embedded ? "relative h-[78svh] w-full" : "relative h-[calc(100dvh-4rem)] w-full"} overflow-hidden`}
     >
       {walking && plan?.modelUrl ? (
         <VillaWalk modelUrl={plan.modelUrl} locale={locale} />

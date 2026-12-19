@@ -10,9 +10,9 @@ import { CompanyAbout } from "./home/CompanyAbout";
 import { ProjectRows } from "./projects/ProjectRows";
 import { WalkthroughRow } from "./projects/WalkthroughRow";
 
-function heroImage(developments: readonly PortfolioDevelopment[]): string | null {
+function featuredProject(developments: readonly PortfolioDevelopment[]) {
   const building = developments.find((item) => item.development.category === "MULTIFAMILY" && item.development.heroImageUrl);
-  return (building ?? developments.find((item) => item.development.heroImageUrl))?.development.heroImageUrl ?? null;
+  return (building ?? developments.find((item) => item.development.heroImageUrl))?.development ?? null;
 }
 
 export function PortfolioView({ withHero = false }: { withHero?: boolean }) {
@@ -41,11 +41,11 @@ export function PortfolioView({ withHero = false }: { withHero?: boolean }) {
     <div data-testid="portfolio">
       {withHero ? (
         <>
-          <BrandHero organization={organization} imageUrl={heroImage(developments)} />
+          <BrandHero organization={organization} featured={featuredProject(developments)} />
           <CompanyAbout organization={organization} developments={developments} />
         </>
       ) : null}
-      <div id="proyectos" className="mx-auto max-w-[1600px] scroll-mt-14 px-4 py-14 lg:px-8 lg:py-20">
+      <div id="proyectos" className="mx-auto max-w-[1600px] scroll-mt-16 px-4 py-14 lg:px-8 lg:py-20">
         <Heading className="mb-10 text-3xl font-semibold lg:text-4xl">{t.portfolio.title}</Heading>
         {developments.length === 0 ? <EmptyState title={t.portfolio.empty} description={t.common.comeBackSoon} /> : <ProjectRows developments={developments} />}
         {WALKTHROUGHS_ENABLED ? <WalkthroughRow /> : null}

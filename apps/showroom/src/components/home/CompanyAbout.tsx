@@ -13,7 +13,7 @@ export function CompanyAbout({ organization, developments }: { organization: Org
   ];
 
   return (
-    <section id="empresa" aria-labelledby="empresa-title" className="scroll-mt-14 bg-white" data-testid="portfolio-about">
+    <section id="empresa" aria-labelledby="empresa-title" className="scroll-mt-16 bg-white" data-testid="portfolio-about">
       <div className="mx-auto grid max-w-[1600px] gap-10 px-4 py-16 lg:grid-cols-[2fr_3fr] lg:gap-20 lg:px-8 lg:py-24">
         <div>
           <p className="text-sm font-semibold tracking-[0.2em] text-slate-500 uppercase">{t.portfolio.aboutEyebrow}</p>

@@ -11,7 +11,7 @@ import { getLocale } from "@/i18n/server";
 import { SITE_URL } from "@/lib/config";
 import { FONT_VARIABLES } from "@/lib/fonts";
 import { Providers } from "@/lib/query";
-import "./globals.css";
+import "../globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { meta } = MESSAGES[await getLocale()];

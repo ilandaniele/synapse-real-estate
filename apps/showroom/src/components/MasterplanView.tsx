@@ -84,7 +84,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
   }
 
   return (
-    <div className="relative h-[calc(100dvh-3.5rem)] w-full overflow-hidden bg-slate-300">
+    <div className="relative h-[calc(100dvh-4rem)] w-full overflow-hidden bg-slate-300">
       <Masterplan
         className="absolute inset-0 h-full w-full"
         modelUrl={modelUrl}

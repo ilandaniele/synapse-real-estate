@@ -129,6 +129,17 @@ export const en: Messages = {
     floors: (n) => (n === 1 ? "1 floor" : `${n} floors`),
     rooms: (min, max) => (min === max ? `${min} rooms` : `${min} to ${max} rooms`),
   },
+  search: {
+    open: "Search the site",
+    title: "Search",
+    label: "What are you looking for",
+    placeholder: "Project, area, type of home…",
+    empty: "No results for that search.",
+    page: "Page",
+    contactText: "Enquiries, visits and contact form",
+    valuation: "Value your property",
+    valuationText: "Valuation and sale of your property",
+  },
   footer: {
     nav: "Footer",
     whatsapp: "WhatsApp",

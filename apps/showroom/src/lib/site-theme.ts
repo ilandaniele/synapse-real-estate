@@ -8,6 +8,7 @@ const FONT_STACKS: Record<SiteFont, string> = {
   poppins: "var(--font-poppins), var(--font-system)",
   playfair: "var(--font-playfair), Georgia, serif",
   lora: "var(--font-lora), Georgia, serif",
+  verdana: "Verdana, Geneva, Tahoma, sans-serif",
 };
 
 /** CSS custom properties that apply the organization's colors and fonts to the whole site. */

@@ -127,6 +127,17 @@ export const es = {
     floors: (n: number) => (n === 1 ? "1 planta" : `${n} plantas`),
     rooms: (min: number, max: number) => (min === max ? `${min} ambientes` : `${min} a ${max} ambientes`),
   },
+  search: {
+    open: "Buscar en el sitio",
+    title: "Buscar",
+    label: "Qué buscás",
+    placeholder: "Proyecto, barrio, tipo de vivienda…",
+    empty: "No encontramos resultados para esa búsqueda.",
+    page: "Página",
+    contactText: "Consultas, visitas y formulario de contacto",
+    valuation: "Cotizá tu propiedad",
+    valuationText: "Tasación y venta de tu propiedad",
+  },
   footer: {
     nav: "Pie de página",
     whatsapp: "WhatsApp",

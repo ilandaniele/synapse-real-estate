@@ -64,6 +64,11 @@ export function SiteFooter() {
                 </Link>
               </li>
               <li>
+                <Link href="/proyectos" className={LINK}>
+                  {t.header.nav.proyectos}
+                </Link>
+              </li>
+              <li>
                 <Link href="/contacto" className={LINK}>
                   {t.header.nav.contacto}
                 </Link>
@@ -78,6 +83,11 @@ export function SiteFooter() {
               <li>
                 <Link href="/privacidad" className={LINK}>
                   {t.footer.privacy}
+                </Link>
+              </li>
+              <li>
+                <Link href="/cuenta" className={LINK} data-testid="nav-account">
+                  {t.account.headerLink}
                 </Link>
               </li>
             </ul>

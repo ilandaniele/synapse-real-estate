@@ -5,7 +5,7 @@ test.describe("Flujo T — portada de la organización con varios proyectos", ()
   test("el visitante ve los proyectos publicados y abre otro distinto al predeterminado", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByTestId("portfolio-name")).toHaveText("Arco Sur Construcciones");
-    await expect(page.getByTestId("portfolio-logo")).toBeVisible();
+    await expect(page.getByTestId("site-logo")).toBeVisible();
     await expect(page.getByTestId("portfolio-about")).toContainText("La empresa");
     await expect(page.getByTestId("site-footer")).toContainText("Synapse Real Estate");
     for (const category of ["MULTIFAMILY", "SINGLE_FAMILY", "TWO_FAMILY", "HOUSING_COMPLEX"]) {
@@ -18,7 +18,7 @@ test.describe("Flujo T — portada de la organización con varios proyectos", ()
     await expect(page).toHaveURL(/\/proyectos\/edificio-7-pisos(\?scene=[\w-]+)?$/);
     await expect(page.getByTestId("project-name")).toHaveText("Torre Los Álamos");
     await expect(page.getByTestId("project-precio")).toBeVisible();
-    await expect(page.getByTestId("site-name")).toContainText("Arco Sur Construcciones");
+    await expect(page.getByTestId("site-name")).toHaveAccessibleName(/Arco Sur Construcciones/);
 
     await page.goto("/proyectos/no-existe");
     await expect(page.getByText(/no encontrado|no existe/i).first()).toBeVisible();
@@ -38,6 +38,7 @@ test.describe("Flujo T — portada de la organización con varios proyectos", ()
     await page.getByTestId("org-brand-color").fill("#1d4ed8");
     await page.getByTestId("org-brand-accent").fill("#c2410c");
     await page.getByTestId("org-brand-heading-font").selectOption("playfair");
+    await page.getByTestId("org-brand-body-font").selectOption("verdana");
     await page.getByTestId("org-brand-whatsapp").fill("+5491155550000");
     await page.getByTestId("org-brand-logo").setInputFiles({ name: "logo.png", mimeType: "image/png", buffer: PNG_1X1 });
     await page.getByTestId("org-brand-save").click();
@@ -49,9 +50,10 @@ test.describe("Flujo T — portada de la organización con varios proyectos", ()
     await expect(page.locator("html")).toHaveAttribute("style", /--color-brand: #1d4ed8/i);
     await expect(page.locator("html")).toHaveAttribute("style", /--color-accent: #c2410c/i);
     await expect(page.getByTestId("portfolio-name")).toHaveCSS("font-family", /Playfair/);
+    await expect(page.locator("body")).toHaveCSS("font-family", /^Verdana/);
     await expect(page.getByTestId("hero-whatsapp")).toHaveAttribute("href", /^https:\/\/wa\.me\/5491155550000\?text=/);
     await expect(page.getByTestId("whatsapp-button")).toBeVisible();
-    await expect(page.getByTestId("portfolio-logo")).toBeVisible();
+    await expect(page.getByTestId("site-logo")).toBeVisible();
 
     await page.goto(`${ADMIN}/account`);
     await page.getByTestId("org-brand-logo-remove").click();
@@ -60,7 +62,7 @@ test.describe("Flujo T — portada de la organización con varios proyectos", ()
     expect(portfolio.organization.logoUrl).toBeNull();
 
     const restore = await page.request.patch(`${API}/api/v1/admin/organization`, {
-      data: { tagline: "Construimos viviendas para habitar y para invertir", brandColor: "#0f4c5c", accentColor: "#d9b46a", headingFont: "system", whatsappNumber: null },
+      data: { tagline: "Construimos viviendas para habitar y para invertir", brandColor: "#0f4c5c", accentColor: "#d9b46a", headingFont: "system", bodyFont: "system", whatsappNumber: null },
     });
     expect(restore.status()).toBe(200);
   });

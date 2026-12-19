@@ -51,7 +51,7 @@ describe("organization branding (admin)", () => {
   });
 
   it("saves the site theme, the company text and the WhatsApp number", async () => {
-    const theme = { about: "Más de 20 años construyendo.", accentColor: "#c2410c", headingFont: "playfair", bodyFont: "inter", whatsappNumber: "+5491155550000" };
+    const theme = { about: "Más de 20 años construyendo.", accentColor: "#c2410c", headingFont: "playfair", bodyFont: "verdana", whatsappNumber: "+5491155550000" };
     const res = await patch(owner, theme);
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject(theme);

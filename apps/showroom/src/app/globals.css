@@ -67,7 +67,7 @@ textarea {
 
 html:has([data-scroll-snap]) {
   scroll-snap-type: y proximity;
-  scroll-padding-top: 3.5rem;
+  scroll-padding-top: 4rem;
 }
 
 @keyframes plan-draw {

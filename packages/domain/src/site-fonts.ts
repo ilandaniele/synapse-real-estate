@@ -1,4 +1,4 @@
-export const SITE_FONTS = ["system", "inter", "montserrat", "poppins", "playfair", "lora"] as const;
+export const SITE_FONTS = ["system", "inter", "montserrat", "poppins", "playfair", "lora", "verdana"] as const;
 export type SiteFont = (typeof SITE_FONTS)[number];
 
 export const SITE_FONT_LABELS: Record<SiteFont, string> = {
@@ -8,4 +8,5 @@ export const SITE_FONT_LABELS: Record<SiteFont, string> = {
   poppins: "Poppins",
   playfair: "Playfair Display",
   lora: "Lora",
+  verdana: "Verdana",
 };
