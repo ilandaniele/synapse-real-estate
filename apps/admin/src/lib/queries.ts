@@ -20,6 +20,14 @@ export interface Paged<T> {
 }
 
 export type LeadsPage = Paged<Lead>;
+export interface LeadGroup {
+  developmentId: string;
+  unitId: string | null;
+  unitCode: string | null;
+  total: number;
+  lastAt: string;
+}
+export const NO_UNIT = "none";
 export type ReservationsPage = Paged<Reservation>;
 
 export const ACTIVE_JOB_STATUSES: readonly JobStatus[] = ["PENDING", "PROCESSING"];
@@ -47,6 +55,7 @@ export const keys = {
   hotspots: (sceneId: string) => ["scenes", sceneId, "hotspots"] as const,
   leads: (filters: unknown) => ["leads", filters] as const,
   lead: (id: string) => ["leads", "detail", id] as const,
+  leadSummary: ["leads", "summary"] as const,
   reservations: (filters: unknown) => ["reservations", filters] as const,
   assets: ["assets"] as const,
   jobs: ["jobs"] as const,
@@ -129,3 +138,8 @@ export const useJob = (id: string | null) =>
     retry,
     refetchInterval: (query) => (query.state.data && isActiveJob(query.state.data) ? 3000 : false),
   });
+export const useLeadSummary = () => useQuery({ queryKey: keys.leadSummary, queryFn: () => api<LeadGroup[]>("/admin/leads/summary"), retry });
+export const useGroupLeads = (developmentId: string, unitId: string | null) => {
+  const filters = { developmentId, unitId: unitId ?? NO_UNIT, pageSize: "100" };
+  return useQuery({ queryKey: keys.leads(filters), queryFn: () => api<LeadsPage>(`/admin/leads?${new URLSearchParams(filters)}`), retry });
+};

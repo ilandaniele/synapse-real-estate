@@ -117,6 +117,33 @@ describe("lead admin and CSV export", () => {
   });
 });
 
+describe("messages grouped by property", () => {
+  type Group = { developmentId: string; unitId: string | null; unitCode: string | null; total: number; lastAt: string };
+
+  it("counts every lead once, grouped by development and unit, and filters the leads without a unit", async () => {
+    expect((await post(body({ email: "general@example.com" }))).statusCode).toBe(201);
+    const cookie = await ctx.login(EMAILS.sales);
+    const res = await ctx.app.inject({ method: "GET", url: `${ADMIN}/leads/summary`, headers: { cookie } });
+    expect(res.statusCode).toBe(200);
+    const groups = res.json() as Group[];
+    const all = (await ctx.app.inject({ method: "GET", url: `${ADMIN}/leads`, headers: { cookie } })).json() as { total: number };
+    expect(groups.reduce((sum, g) => sum + g.total, 0)).toBe(all.total);
+    const general = groups.find((g) => g.unitId === null)!;
+    expect(general.unitCode).toBeNull();
+    const unitless = (await ctx.app.inject({ method: "GET", url: `${ADMIN}/leads?developmentId=${general.developmentId}&unitId=none`, headers: { cookie } })).json() as { total: number; items: { unitId: string | null }[] };
+    expect(unitless.total).toBe(general.total);
+    expect(unitless.items.every((l) => l.unitId === null)).toBe(true);
+  });
+
+  it("requires a session and keeps each organization's messages apart", async () => {
+    expect((await ctx.app.inject({ method: "GET", url: `${ADMIN}/leads/summary` })).statusCode).toBe(401);
+    const cookie = await ctx.login(EMAILS.ownerB);
+    const groups = (await ctx.app.inject({ method: "GET", url: `${ADMIN}/leads/summary`, headers: { cookie } })).json() as Group[];
+    const mine = (await ctx.app.inject({ method: "GET", url: `${ADMIN}/leads`, headers: { cookie } })).json() as { total: number };
+    expect(groups.reduce((sum, g) => sum + g.total, 0)).toBe(mine.total);
+  });
+});
+
 describe("«Cotizá tu propiedad» valuation leads", () => {
   const valuation = { address: "Av. del Libertador 1234, Buenos Aires", propertyType: "BUILDING_UNIT", area: 85, bedrooms: 2 };
 

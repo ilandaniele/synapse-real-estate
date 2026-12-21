@@ -1,3 +1,7 @@
+import type { LeadKind } from "@synapse/domain";
+
+export const LEAD_KIND_LABELS: Record<LeadKind, string> = { CONTACT: "Contacto", VALUATION: "Cotización" };
+
 export const formatDateTime = (iso: string): string =>
   new Date(iso).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" });
 

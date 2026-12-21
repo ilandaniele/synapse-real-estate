@@ -9,6 +9,7 @@ import { useCan } from "@/lib/session";
 import { formatDateTime } from "@/lib/format";
 import { Button, Card, ErrorBanner, Modal, QueryBoundary, TableShell, TD, TH } from "../ui";
 import { PublicationDiffView } from "./PublicationDiffView";
+import { usePublish } from "./usePublish";
 
 type Dialog = { kind: "diff" | "restore"; version: number; latest: number };
 
@@ -22,10 +23,7 @@ export function PublishTab({ developmentId }: { developmentId: string }) {
     void queryClient.invalidateQueries({ queryKey: keys.publications(developmentId) });
     void queryClient.invalidateQueries({ queryKey: keys.dashboard });
   };
-  const publish = useMutation({
-    mutationFn: () => api<Publication>(`/admin/developments/${developmentId}/publish`, { method: "POST" }),
-    onSuccess: refreshHistory,
-  });
+  const publish = usePublish(developmentId);
   const restore = useMutation({
     mutationFn: (version: number) => api<Publication>(`/admin/developments/${developmentId}/publications/${version}/restore`, { method: "POST" }),
     onSuccess: () => {

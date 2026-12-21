@@ -1,4 +1,4 @@
-import { and, count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, isNull, max } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { LeadKind, Uuid } from "@synapse/contracts";
@@ -9,9 +9,11 @@ import { IdParams } from "../../lib/params";
 import { session } from "../../lib/auth";
 import { leadToContract } from "../../lib/mappers";
 
+export const NO_UNIT = "none";
+
 const LeadQuery = z.object({
   developmentId: Uuid.optional(),
-  unitId: Uuid.optional(),
+  unitId: z.union([Uuid, z.literal(NO_UNIT)]).optional(),
   kind: LeadKind.optional(),
   page: z.coerce.number().int().min(1).default(1),
   pageSize: z.coerce.number().int().min(1).max(100).default(25),
@@ -33,7 +35,7 @@ export default async function leadRoutes(app: FastifyInstance) {
     and(
       eq(leads.organizationId, organizationId),
       q.developmentId ? eq(leads.developmentId, q.developmentId) : undefined,
-      q.unitId ? eq(leads.unitId, q.unitId) : undefined,
+      q.unitId === NO_UNIT ? isNull(leads.unitId) : q.unitId ? eq(leads.unitId, q.unitId) : undefined,
       q.kind ? eq(leads.kind, q.kind) : undefined,
     );
 
@@ -58,6 +60,18 @@ export default async function leadRoutes(app: FastifyInstance) {
       page: q.page,
       pageSize: q.pageSize,
     };
+  });
+
+  app.get("/leads/summary", { preHandler: app.requireAuth("lead:read") }, async (request) => {
+    const { organizationId } = session(request);
+    const rows = await app.db
+      .select({ developmentId: leads.developmentId, unitId: leads.unitId, unitCode: units.code, total: count(), lastAt: max(leads.createdAt) })
+      .from(leads)
+      .leftJoin(units, eq(units.id, leads.unitId))
+      .where(eq(leads.organizationId, organizationId))
+      .groupBy(leads.developmentId, leads.unitId, units.code)
+      .orderBy(desc(max(leads.createdAt)));
+    return rows.map((r) => ({ ...r, lastAt: new Date(r.lastAt!).toISOString() }));
   });
 
   app.get("/leads/:id", { preHandler: app.requireAuth("lead:read") }, async (request) => {

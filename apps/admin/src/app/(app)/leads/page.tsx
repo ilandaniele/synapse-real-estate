@@ -3,17 +3,15 @@
 import { useState } from "react";
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import type { Lead } from "@synapse/contracts";
-import { PROPERTY_TYPE_LABELS, type LeadKind } from "@synapse/domain";
+import { PROPERTY_TYPE_LABELS } from "@synapse/domain";
 import { EmptyState } from "@synapse/ui";
 import { api, downloadFile } from "@/lib/api";
 import { keys, useDevelopments, useUnits, type LeadsPage } from "@/lib/queries";
 import { useCan } from "@/lib/session";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, LEAD_KIND_LABELS as KIND_LABELS } from "@/lib/format";
 import { Button, ErrorBanner, PageHeader, QueryBoundary, SelectField, TableShell, TD, TH } from "@/components/ui";
 
 const PAGE_SIZE = 20;
-
-const KIND_LABELS: Record<LeadKind, string> = { CONTACT: "Contacto", VALUATION: "Cotización" };
 
 export default function LeadsPage() {
   const canRead = useCan("lead:read");

@@ -10,11 +10,14 @@ import { api, ApiRequestError, errorMessage } from "@/lib/api";
 import { useMe } from "@/lib/queries";
 import { SessionProvider, useUser } from "@/lib/session";
 import { ROLE_LABELS } from "@/lib/format";
+import { salesSiteUrl } from "@/lib/site";
 import { Button } from "@/components/ui";
 
 const NAV = [
   { slug: "dashboard", href: "/", label: "Resumen" },
+  { slug: "properties", href: "/properties", label: "Propiedades" },
   { slug: "developments", href: "/developments", label: "Desarrollos" },
+  { slug: "messages", href: "/messages", label: "Mensajes" },
   { slug: "leads", href: "/leads", label: "Leads" },
   { slug: "reservations", href: "/reservations", label: "Reservas" },
   { slug: "analytics", href: "/analytics", label: "Analítica" },
@@ -22,9 +25,10 @@ const NAV = [
   { slug: "jobs", href: "/jobs", label: "Procesos" },
   { slug: "members", href: "/members", label: "Miembros" },
   { slug: "integrations", href: "/integrations", label: "Integraciones" },
+  { slug: "appearance", href: "/account", label: "Colores y fuentes" },
 ] as const;
 
-const NAV_PERMISSIONS: Partial<Record<(typeof NAV)[number]["slug"], Action>> = { leads: "lead:read", reservations: "lead:read", members: "member:manage", integrations: "integration:manage" };
+const NAV_PERMISSIONS: Partial<Record<(typeof NAV)[number]["slug"], Action>> = { messages: "lead:read", leads: "lead:read", reservations: "lead:read", members: "member:manage", integrations: "integration:manage" };
 
 export default function AppLayout({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -105,6 +109,9 @@ function Shell({ children }: { children: ReactNode }) {
                 <span data-testid="user-role">{ROLE_LABELS[user.role]}</span> · <span data-testid="user-org">{user.organizationName}</span>
               </div>
             </div>
+            <a href={salesSiteUrl(window.location.origin)} target="_blank" rel="noopener" data-testid="nav-sales-site" className="rounded-md bg-blue-700 px-3 py-1.5 font-medium text-white hover:bg-blue-800">
+              Ver sitio de ventas ↗
+            </a>
             <Link href="/account" data-testid="nav-account" aria-current={pathname.startsWith("/account") ? "page" : undefined} className="rounded-md px-3 py-1.5 font-medium text-gray-700 hover:bg-gray-100">
               Mi cuenta
             </Link>
