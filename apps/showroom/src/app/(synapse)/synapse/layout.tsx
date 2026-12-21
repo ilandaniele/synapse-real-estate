@@ -17,7 +17,7 @@ export default function SynapseLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es" className={SYNAPSE_FONTS}>
       <body className="antialiased">
-        <div style={HEADING_FONT} className="min-h-dvh bg-[#28292a] font-[family-name:var(--font-synapse-sans)] text-white selection:bg-[#a7cbe4] selection:text-[#222324]">{children}</div>
+        <div style={HEADING_FONT} className="min-h-dvh bg-syn-base font-[family-name:var(--font-synapse-sans)] text-white selection:bg-syn-ice selection:text-syn-deep">{children}</div>
       </body>
     </html>
   );

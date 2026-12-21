@@ -5,12 +5,12 @@ import { SYNAPSE_NAV } from "./nav";
 import { BTN_SECONDARY } from "./styles";
 
 const HEADING = "font-[family-name:var(--font-heading)] text-sm font-bold text-white";
-const LINK = "inline-flex min-h-9 items-center transition-colors hover:text-[#a7cbe4]";
+const LINK = "inline-flex min-h-9 items-center transition-colors hover:text-syn-ice";
 
 export function SynapseFooter({ adminUrl }: { adminUrl: string }) {
   const cities = SYNAPSE_OFFICES.map((office) => office.city).join(" · ");
   return (
-    <footer className="border-t border-white/10 bg-[#1e2022] text-white/60" data-testid="synapse-footer">
+    <footer className="border-t border-white/10 bg-syn-night text-syn-fog" data-testid="synapse-footer">
       <div className="mx-auto max-w-7xl px-5 py-14 lg:px-8">
         <div className="grid gap-10 border-b border-white/10 pb-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-4">
@@ -35,14 +35,14 @@ export function SynapseFooter({ adminUrl }: { adminUrl: string }) {
             <h2 className={HEADING}>Contacto y sedes</h2>
             <ul className="mt-4 flex list-none flex-col gap-2 p-0 text-sm">
               <li className="flex items-center gap-2 text-white/85">
-                <Phone aria-hidden="true" size={15} className="text-[#a7cbe4]" />
+                <Phone aria-hidden="true" size={15} className="text-syn-ice" />
                 <a href={`tel:${SYNAPSE_WHATSAPP}`} className={`${LINK} font-mono`}>
                   {SYNAPSE_WHATSAPP_LABEL}
                 </a>
               </li>
               {SYNAPSE_OFFICES.map((office) => (
                 <li key={office.city} className="flex items-center gap-2">
-                  <MapPin aria-hidden="true" size={15} className="text-[#a7cbe4]" />
+                  <MapPin aria-hidden="true" size={15} className="text-syn-ice" />
                   {office.city} ({office.region.split(", ").at(-1)})
                 </li>
               ))}
@@ -51,7 +51,7 @@ export function SynapseFooter({ adminUrl }: { adminUrl: string }) {
           <div>
             <h2 className={HEADING}>Clientes registrados</h2>
             <p className="mt-4 text-sm text-white/55">Administrá tus proyectos 3D, cargá planos y actualizá el estado de las unidades.</p>
-            <a href={adminUrl} className={`${BTN_SECONDARY} mt-4 min-h-11 w-full text-xs hover:bg-[#a7cbe4] hover:text-[#222324]`}>
+            <a href={adminUrl} className={`${BTN_SECONDARY} mt-4 min-h-11 w-full text-xs hover:bg-syn-ice hover:text-syn-deep`}>
               <LogIn aria-hidden="true" size={16} /> Ingresar al portal para usuarios
             </a>
           </div>

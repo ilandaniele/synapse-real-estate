@@ -33,7 +33,7 @@ const SEGMENTS: { tag: string; icon: LucideIcon; title: string; text: string; po
 
 export function SynapseFeatures() {
   return (
-    <section id="plataforma" className={`scroll-mt-20 border-b border-white/10 bg-[#222324] py-20 lg:py-28 ${GRID_DARK}`} data-testid="synapse-platform">
+    <section id="plataforma" className={`scroll-mt-20 border-b border-white/10 bg-syn-deep py-20 lg:py-28 ${GRID_DARK}`} data-testid="synapse-platform">
       <div className={SECTION}>
         <div className="mx-auto max-w-3xl text-center">
           <p className={EYEBROW}>Plataforma integral</p>
@@ -45,11 +45,11 @@ export function SynapseFeatures() {
         <ul className="mt-14 grid list-none gap-6 p-0 md:grid-cols-3">
           {PILLARS.map(({ icon: Icon, title, text }) => (
             <li key={title} className={`${CARD} p-8`}>
-              <span className="inline-flex size-12 items-center justify-center rounded-xl border border-white/10 bg-[#222324] text-[#a7cbe4]">
+              <span className="inline-flex size-12 items-center justify-center rounded-xl border border-white/10 bg-syn-deep text-syn-ice">
                 <Icon aria-hidden="true" size={22} />
               </span>
               <h3 className="mt-6 font-[family-name:var(--font-heading)] text-xl font-bold">{title}</h3>
-              <p className="mt-3 text-sm leading-relaxed text-white/70">{text}</p>
+              <p className="mt-3 text-sm leading-relaxed text-syn-fog">{text}</p>
             </li>
           ))}
         </ul>
@@ -63,7 +63,7 @@ export function SynapseFeatures() {
         <div id="segmentos" className="mt-24 scroll-mt-24 border-t border-white/10 pt-16" data-testid="synapse-segments">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
             <div>
-              <p className="text-xs font-semibold tracking-[0.18em] text-[#a7cbe4] uppercase">Soluciones por rubro</p>
+              <p className="text-xs font-semibold tracking-[0.18em] text-syn-ice uppercase">Soluciones por rubro</p>
               <h2 className="mt-2 font-[family-name:var(--font-heading)] text-2xl font-extrabold sm:text-3xl">Diseñado para los protagonistas del sector</h2>
             </div>
             <p className="max-w-md text-sm text-white/65">Adaptamos la presentación técnica y comercial a la forma de trabajar de cada equipo.</p>
@@ -73,16 +73,16 @@ export function SynapseFeatures() {
               <li key={title} className={`${CARD} flex flex-col justify-between p-8`}>
                 <div>
                   <div className="mb-6 flex items-center justify-between">
-                    <span className="rounded-lg border border-[#a7cbe4]/25 bg-[#a7cbe4]/10 px-3 py-1 font-mono text-xs text-[#a7cbe4] uppercase">{tag}</span>
-                    <Icon aria-hidden="true" size={24} className="text-[#a7cbe4]" />
+                    <span className="rounded-lg border border-syn-ice/25 bg-syn-ice/10 px-3 py-1 font-mono text-xs text-syn-ice uppercase">{tag}</span>
+                    <Icon aria-hidden="true" size={24} className="text-syn-ice" />
                   </div>
                   <h3 className="font-[family-name:var(--font-heading)] text-2xl font-bold">{title}</h3>
-                  <p className="mt-3 mb-6 text-sm leading-relaxed text-white/70">{text}</p>
+                  <p className="mt-3 mb-6 text-sm leading-relaxed text-syn-fog">{text}</p>
                 </div>
                 <ul className="flex list-none flex-col gap-2.5 border-t border-white/10 p-0 pt-5 text-sm text-white/80">
                   {points.map((point) => (
                     <li key={point} className="flex items-start gap-2">
-                      <CheckCircle2 aria-hidden="true" size={17} className="mt-0.5 shrink-0 text-[#a7cbe4]" />
+                      <CheckCircle2 aria-hidden="true" size={17} className="mt-0.5 shrink-0 text-syn-ice" />
                       {point}
                     </li>
                   ))}

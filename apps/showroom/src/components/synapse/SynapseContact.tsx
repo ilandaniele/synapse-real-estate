@@ -10,7 +10,7 @@ import { WhatsAppIcon } from "../WhatsAppIcon";
 import { BTN_PRIMARY, EYEBROW, GRID_CHARCOAL, H2, LEAD, SECTION } from "./styles";
 
 type Status = "idle" | "sending" | "sent" | "error";
-const FIELD = "mt-2 min-h-12 w-full rounded-xl border border-white/15 bg-[#222324] px-4 text-base text-white placeholder:text-white/35 focus:border-[#a7cbe4] focus:ring-2 focus:ring-[#a7cbe4]/20 focus:outline-none";
+const FIELD = "mt-2 min-h-12 w-full rounded-xl border border-white/15 bg-syn-deep px-4 text-base text-white placeholder:text-white/35 focus:border-syn-ice focus:ring-2 focus:ring-syn-ice/20 focus:outline-none";
 const LABEL = "text-xs font-bold tracking-wider text-white/75 uppercase";
 const WHATSAPP_HELLO = "Hola, quiero coordinar una demostración de Synapse Real Estate.";
 
@@ -42,9 +42,9 @@ export function SynapseContact({ message, onMessageChange }: { message: string; 
             <h2 className={H2}>Hablemos de tu próximo proyecto</h2>
             <p className={LEAD}>Coordiná una demostración y descubrí cómo digitalizar y acelerar la venta de tus desarrollos.</p>
           </div>
-          <div className="rounded-2xl border border-white/15 bg-[#222324] p-6 shadow-lg">
+          <div className="rounded-2xl border border-white/15 bg-syn-deep p-6 shadow-lg">
             <div className="flex items-center gap-4">
-              <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-[#a7cbe4]/30 bg-[#a7cbe4]/15 text-[#a7cbe4]">
+              <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl border border-syn-ice/30 bg-syn-ice/15 text-syn-ice">
                 <WhatsAppIcon className="size-6" />
               </span>
               <div>
@@ -53,16 +53,16 @@ export function SynapseContact({ message, onMessageChange }: { message: string; 
                   href={whatsappLink(SYNAPSE_WHATSAPP, WHATSAPP_HELLO)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="font-mono text-xl font-bold transition-colors hover:text-[#a7cbe4] sm:text-2xl"
+                  className="font-mono text-xl font-bold transition-colors hover:text-syn-ice sm:text-2xl"
                   data-testid="synapse-whatsapp"
                 >
                   {SYNAPSE_WHATSAPP_LABEL}
                 </a>
               </div>
             </div>
-            <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-white/60">
+            <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-4 text-xs text-syn-fog">
               <span>Atención directa en Argentina y Uruguay</span>
-              <a href={`tel:${SYNAPSE_WHATSAPP}`} className="inline-flex min-h-11 items-center font-semibold text-[#a7cbe4] hover:underline">
+              <a href={`tel:${SYNAPSE_WHATSAPP}`} className="inline-flex min-h-11 items-center font-semibold text-syn-ice hover:underline">
                 Llamar ahora →
               </a>
             </div>
@@ -71,13 +71,13 @@ export function SynapseContact({ message, onMessageChange }: { message: string; 
             <h3 className="font-mono text-xs font-bold tracking-wider text-white/55 uppercase">Ubicación y cobertura</h3>
             <ul className="mt-4 grid list-none gap-3 p-0 sm:grid-cols-3 lg:grid-cols-1" data-testid="synapse-offices">
               {SYNAPSE_OFFICES.map((office) => (
-                <li key={office.city} className="flex items-center gap-3.5 rounded-xl border border-white/10 bg-[#222324] p-4">
-                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-[#a7cbe4]/15 text-[#a7cbe4]">
+                <li key={office.city} className="flex items-center gap-3.5 rounded-xl border border-white/10 bg-syn-deep p-4">
+                  <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-syn-ice/15 text-syn-ice">
                     <MapPin aria-hidden="true" size={18} />
                   </span>
                   <span>
                     <span className="block text-sm font-bold">{office.city}</span>
-                    <span className="text-xs text-white/60">{office.region}</span>
+                    <span className="text-xs text-syn-fog">{office.region}</span>
                   </span>
                 </li>
               ))}
@@ -86,15 +86,15 @@ export function SynapseContact({ message, onMessageChange }: { message: string; 
         </div>
         <div className="lg:col-span-7">
           {status === "sent" ? (
-            <div className="flex h-full flex-col items-start justify-center gap-4 rounded-2xl border border-[#a7cbe4]/35 bg-[#222324] p-8" role="status" data-testid="synapse-contact-success">
-              <CheckCircle2 aria-hidden="true" size={36} className="text-[#a7cbe4]" />
+            <div className="flex h-full flex-col items-start justify-center gap-4 rounded-2xl border border-syn-ice/35 bg-syn-deep p-8" role="status" data-testid="synapse-contact-success">
+              <CheckCircle2 aria-hidden="true" size={36} className="text-syn-ice" />
               <h3 className="font-[family-name:var(--font-heading)] text-2xl font-bold">¡Consulta registrada!</h3>
-              <p className="text-white/70">
-                Un especialista de Synapse Real Estate te contacta a la brevedad. Para respuesta inmediata escribinos al <strong className="text-[#a7cbe4]">{SYNAPSE_WHATSAPP_LABEL}</strong>.
+              <p className="text-syn-fog">
+                Un especialista de Synapse Real Estate te contacta a la brevedad. Para respuesta inmediata escribinos al <strong className="text-syn-ice">{SYNAPSE_WHATSAPP_LABEL}</strong>.
               </p>
             </div>
           ) : (
-            <form onSubmit={submit} className="grid gap-5 rounded-2xl border border-white/10 bg-[#28292a] p-6 shadow-xl sm:grid-cols-2 sm:p-10" data-testid="synapse-contact-form">
+            <form onSubmit={submit} className="grid gap-5 rounded-2xl border border-white/10 bg-syn-base p-6 shadow-xl sm:grid-cols-2 sm:p-10" data-testid="synapse-contact-form">
               <div className="sm:col-span-2">
                 <h3 className="font-[family-name:var(--font-heading)] text-xl font-bold">Solicitar información o demostración</h3>
                 <p className="mt-2 text-sm text-white/65">Completá tus datos y te contactamos a la brevedad.</p>
@@ -137,8 +137,8 @@ export function SynapseContact({ message, onMessageChange }: { message: string; 
                 />
               </label>
               <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-              <label className="flex items-start gap-3 text-sm text-white/70 sm:col-span-2">
-                <input name="consent" type="checkbox" required className="mt-1 size-4 accent-[#a7cbe4]" />
+              <label className="flex items-start gap-3 text-sm text-syn-fog sm:col-span-2">
+                <input name="consent" type="checkbox" required className="mt-1 size-4 accent-syn-ice" />
                 Acepto que Synapse Real Estate use estos datos para responder mi consulta.
               </label>
               <div className="flex flex-col gap-3 sm:col-span-2">

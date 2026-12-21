@@ -14,7 +14,7 @@ export function SynapseLogo() {
       <SynapseMark className="size-10 shrink-0" />
       <span className="flex flex-col font-[family-name:var(--font-heading)] leading-none">
         <span className="text-lg font-bold tracking-[0.22em] sm:text-xl">SYNAPSE</span>
-        <span className="mt-1.5 text-[10px] font-medium tracking-[0.28em] text-[#a7cbe4]">REAL ESTATE</span>
+        <span className="mt-1.5 text-[10px] font-medium tracking-[0.28em] text-syn-ice">REAL ESTATE</span>
       </span>
     </span>
   );
