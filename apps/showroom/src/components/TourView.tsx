@@ -42,7 +42,7 @@ function MaterialToggle({ options, activeId, onPick }: { options: Scene[]; activ
   const { t } = useI18n();
   const choices = [{ id: null, label: t.tour.original }, ...options.map((v) => ({ id: v.id, label: v.variantLabel ?? v.name }))];
   return (
-    <div role="group" aria-label={t.tour.materials} data-testid="tour-variants" className="pointer-events-auto flex rounded-full border border-white/25 bg-brand/70 p-1 backdrop-blur">
+    <div role="group" aria-label={t.tour.materials} data-testid="tour-variants" className="pointer-events-auto flex flex-wrap justify-center rounded-3xl border border-white/25 bg-brand/70 p-1 backdrop-blur">
       {choices.map((choice) => (
         <button
           key={choice.id ?? "original"}

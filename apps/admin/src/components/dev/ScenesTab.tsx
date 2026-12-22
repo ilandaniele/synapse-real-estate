@@ -10,8 +10,10 @@ import { keys, useAssets, useScenes, useUnits } from "@/lib/queries";
 import { useCan } from "@/lib/session";
 import { apiFieldErrors, parseNumber, zodFieldErrors, type FieldErrors } from "@/lib/forms";
 import { slugifyText } from "@/lib/format";
+import { maskUrls } from "@/lib/recolor";
 import { Button, ErrorBanner, Modal, QueryBoundary, SelectField, TableShell, TD, TextField, TH } from "../ui";
 import { EnglishFields, useEnglishText } from "../EnglishFields";
+import { MaterialEditor } from "./MaterialEditor";
 
 type EditTarget = { mode: "create" } | { mode: "edit"; scene: Scene };
 
@@ -23,6 +25,7 @@ export function ScenesTab({ developmentId }: { developmentId: string }) {
   const units = useUnits(developmentId);
   const canWrite = useCan("scene:write");
   const [target, setTarget] = useState<EditTarget | null>(null);
+  const [painting, setPainting] = useState<{ scene: Scene; masks: string[] } | null>(null);
   const unitById = new Map((units.data ?? []).map((u) => [u.id, u]));
 
   const createButton = canWrite ? (
@@ -63,7 +66,8 @@ export function ScenesTab({ developmentId }: { developmentId: string }) {
             <tbody>
               {[...items]
                 .sort((a, b) => a.sortOrder - b.sortOrder)
-                .map((scene) => (
+                .map((scene) => ({ scene, masks: scene.variantOf ? null : maskUrls(scene.panoramaUrl) }))
+                .map(({ scene, masks }) => (
                   <tr key={scene.id} data-testid={`scene-row-${scene.slug}`}>
                     <td className={TD}>
                       {scene.thumbnailUrl ? (
@@ -94,6 +98,11 @@ export function ScenesTab({ developmentId }: { developmentId: string }) {
                             Editar
                           </Button>
                         ) : null}
+                        {canWrite && masks ? (
+                          <Button onClick={() => setPainting({ scene, masks })} data-testid={`scene-materials-${scene.slug}`}>
+                            Cambiar materiales
+                          </Button>
+                        ) : null}
                       </div>
                     </td>
                   </tr>
@@ -102,6 +111,9 @@ export function ScenesTab({ developmentId }: { developmentId: string }) {
           </TableShell>
         )}
       </QueryBoundary>
+      {painting ? (
+        <MaterialEditor {...painting} existingSlugs={(scenes.data ?? []).map((s) => s.slug)} onClose={() => setPainting(null)} />
+      ) : null}
       {target ? (
         <SceneDialog
           key={target.mode === "edit" ? target.scene.id : "new"}

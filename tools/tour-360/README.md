@@ -60,6 +60,12 @@ blender --background $D/$S.blend --python-exit-code 1 --python tools/tour-360/re
 pnpm exec tsx tools/tour-360/exportar_app.mts $D
 ```
 
+Para que el admin pueda cambiar el color del sillón, el piso o las paredes (Escenas → «Cambiar materiales»), generá también las zonas; vale igual para las villas:
+
+```sh
+blender --background $D/$S.blend --python-exit-code 1 --python tools/tour-360/render_mascaras.py
+```
+
 `build_tiles` saltea las escenas que ya tienen `tiles/calido-dia/<escena>/preview.jpg`. Si volvés a renderizar un panorama con `--only <escena>`, borrá antes `$D/tiles/calido-dia/<escena>`. Cualquier cambio de cámara o conexión exige volver a correr `generar_tipologia` y `build_scene`.
 
 Portada (1920×1080, hora dorada) e interior (1200×800) en `storage/demo/typologies/`. Coordenadas: x este, z sur y altura absoluta. En edificios, la altura del interior es `h` del nivel más 1,5 m. Un valor negativo va con `=`:
