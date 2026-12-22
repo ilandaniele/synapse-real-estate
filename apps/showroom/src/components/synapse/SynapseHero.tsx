@@ -14,7 +14,7 @@ export function SynapseHero({ showroomUrl }: { showroomUrl: string }) {
             <strong className="font-semibold text-white">Synapse Real Estate</strong> reúne la información técnica, los planos, la disponibilidad de unidades y el recorrido
             virtual en un único enlace. Pensado para <span className="font-medium text-syn-ice">inmobiliarias, estudios de arquitectura e ingeniería y desarrolladoras</span>.
           </p>
-          <div className="mt-9 flex flex-col gap-4 sm:flex-row">
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <a href="#contacto" className={BTN_PRIMARY} data-testid="synapse-cta-demo">
               <CalendarCheck aria-hidden="true" size={19} /> Solicitar demostración
             </a>

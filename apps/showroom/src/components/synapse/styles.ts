@@ -5,7 +5,7 @@ export const EYEBROW = "inline-block rounded-full border border-syn-ice/25 bg-sy
 export const H2 = "mt-4 font-[family-name:var(--font-heading)] text-3xl font-extrabold tracking-tight text-balance sm:text-4xl";
 export const LEAD = "mt-4 text-base leading-relaxed text-pretty text-syn-fog sm:text-lg";
 const BTN =
-  "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-6 text-sm font-bold transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-[0.97]";
+  "inline-flex min-h-12 items-center justify-center gap-2 rounded-xl px-5 text-sm whitespace-nowrap font-bold transition-[transform,background-color,border-color,color] duration-150 ease-out active:scale-[0.97]";
 export const BTN_PRIMARY = `${BTN} bg-syn-ice text-syn-deep shadow-lg shadow-black/25 hover:bg-syn-steel hover:text-white`;
 export const BTN_SECONDARY = `${BTN} border border-white/15 bg-syn-surface text-white hover:border-syn-ice hover:bg-syn-raised`;
 export const CARD = "rounded-2xl border border-white/10 bg-syn-base transition-colors hover:border-syn-ice/50";
