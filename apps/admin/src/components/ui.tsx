@@ -211,7 +211,7 @@ export function QueryBoundary<T>({
 
 export function TableShell({ children, testId, caption }: { children: ReactNode; testId?: string; caption: string }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-gray-200 bg-white">
+    <div className="relative overflow-x-auto rounded-lg border border-gray-200 bg-white">
       <table data-testid={testId} className="w-full text-left text-sm">
         <caption className="sr-only">{caption}</caption>
         {children}
