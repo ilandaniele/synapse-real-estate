@@ -58,6 +58,14 @@ describe("organization branding (admin)", () => {
     expect(Organization.parse((await ctx.app.inject({ method: "GET", url: ORG_URL, headers: { cookie: owner } })).json())).toMatchObject(theme);
     expect((await patch(owner, { whatsappNumber: null })).json().whatsappNumber).toBeNull();
   });
+
+  it("a partial change keeps the fields it does not send", async () => {
+    const theme = { about: "Obras con entrega en plazo.", accentColor: "#0f766e", headingFont: "playfair", bodyFont: "verdana", whatsappNumber: "+5491155550001" };
+    expect((await patch(owner, theme)).statusCode).toBe(200);
+    const res = await patch(owner, { logoAssetId: null });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject(theme);
+  });
 });
 
 describe("organization logo", () => {

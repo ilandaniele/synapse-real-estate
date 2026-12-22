@@ -252,18 +252,25 @@ export type DevelopmentManifest = z.infer<typeof DevelopmentManifest>;
 
 export const BrandColor = z.string().regex(/^#[0-9a-f]{6}$/i, "Color hexadecimal, p. ej. #0b1220");
 
-export const OrganizationBranding = z.object({
+const OrganizationBrandingFields = z.object({
   name: z.string().trim().min(1).max(80),
   tagline: z.string().trim().max(160),
-  about: z.string().trim().max(1200).default(""),
+  about: z.string().trim().max(1200),
   brandColor: BrandColor,
+  accentColor: BrandColor,
+  headingFont: SiteFont,
+  bodyFont: SiteFont,
+  whatsappNumber: WhatsappNumber.nullable(),
+});
+export const OrganizationBranding = OrganizationBrandingFields.extend({
+  about: OrganizationBrandingFields.shape.about.default(""),
   accentColor: BrandColor.default("#d9b46a"),
   headingFont: SiteFont.default("system"),
   bodyFont: SiteFont.default("system"),
-  whatsappNumber: WhatsappNumber.nullable().default(null),
+  whatsappNumber: OrganizationBrandingFields.shape.whatsappNumber.default(null),
 });
 export type OrganizationBranding = z.infer<typeof OrganizationBranding>;
-export const OrganizationBrandingPatch = OrganizationBranding.partial().extend({ logoAssetId: Uuid.nullable().optional() });
+export const OrganizationBrandingPatch = OrganizationBrandingFields.partial().extend({ logoAssetId: Uuid.nullable().optional() });
 export type OrganizationBrandingPatch = z.infer<typeof OrganizationBrandingPatch>;
 
 export const Organization = OrganizationBranding.extend({ slug: Slug, logoUrl: z.string().nullable().default(null) });
