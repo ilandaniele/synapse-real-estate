@@ -1,5 +1,8 @@
+import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { adminLogin, ADMIN, API, PNG_1X1 } from "./helpers";
+
+const SEED_LOGO = path.resolve(import.meta.dirname, "../../storage/demo/brand/logo.png");
 
 test.describe("Flujo T — portada de la organización con varios proyectos", () => {
   test("el visitante ve los proyectos publicados y abre otro distinto al predeterminado", async ({ page }) => {
@@ -60,6 +63,10 @@ test.describe("Flujo T — portada de la organización con varios proyectos", ()
     await expect(page.getByTestId("org-brand-logo-remove")).toHaveCount(0);
     const portfolio = await (await page.request.get(`${API}/api/v1/public/organizations/synapse-demo`)).json();
     expect(portfolio.organization.logoUrl).toBeNull();
+
+    await page.getByTestId("org-brand-logo").setInputFiles(SEED_LOGO);
+    await page.getByTestId("org-brand-save").click();
+    await expect(page.getByTestId("org-brand-logo-remove")).toBeVisible();
 
     const restore = await page.request.patch(`${API}/api/v1/admin/organization`, {
       data: { tagline: "Construimos viviendas para habitar y para invertir", brandColor: "#0f4c5c", accentColor: "#d9b46a", headingFont: "system", bodyFont: "system", whatsappNumber: null },
