@@ -18,7 +18,7 @@ test.describe("Flujo Y — portal para usuarios", () => {
     const lomas = page.getByTestId("properties-lomas-del-faro");
     if (!(await lomas.evaluate((d) => (d as HTMLDetailsElement).open))) await lomas.locator("summary").click();
     await expect(lomas.getByTestId("unit-row-V7")).toBeVisible();
-    await expect(page.getByTestId("properties-sync-lomas-del-faro")).toContainText("se publican solos");
+    await expect(page.getByTestId("auto-publish-lomas-del-faro")).toContainText("se publican solos");
 
     const unitStatus = async (code: string) => {
       const manifest = await (await request.get(`${API}/api/v1/public/developments/lomas-del-faro/manifest`)).json();
@@ -31,7 +31,7 @@ test.describe("Flujo Y — portal para usuarios", () => {
       await page.getByTestId("unit-status-save").click();
       await expect(page.getByTestId("unit-status-ok")).toBeVisible();
       await page.keyboard.press("Escape");
-      await expect(page.getByTestId("properties-published-lomas-del-faro")).toBeVisible();
+      await expect(page.getByTestId("auto-published-lomas-del-faro")).toBeVisible();
       await expect.poll(() => unitStatus(code)).toBe(status);
     }
 

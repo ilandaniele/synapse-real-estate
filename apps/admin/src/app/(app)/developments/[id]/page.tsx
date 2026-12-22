@@ -4,6 +4,7 @@ import { useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useDevelopment } from "@/lib/queries";
+import { AutoPublish } from "@/components/dev/AutoPublish";
 import { DatosTab } from "@/components/dev/DatosTab";
 import { FloorPlanTab } from "@/components/dev/FloorPlanTab";
 import { GalleryTab } from "@/components/dev/GalleryTab";
@@ -93,6 +94,9 @@ export default function DevelopmentDetailPage() {
               {tab === "pagos" ? <PaymentPlansTab developmentId={dev.id} /> : null}
               {tab === "edificios" ? <BuildingsTab developmentId={dev.id} /> : null}
               {tab === "publicar" ? <PublishTab developmentId={dev.id} /> : null}
+            </div>
+            <div className="mt-6">
+              <AutoPublish developmentId={dev.id} slug={dev.slug} />
             </div>
           </>
         )}

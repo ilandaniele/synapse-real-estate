@@ -8,6 +8,7 @@ import { keys } from "@/lib/queries";
 export function usePublish(developmentId: string) {
   const queryClient = useQueryClient();
   return useMutation({
+    scope: { id: `publish-${developmentId}` },
     mutationFn: () => api<Publication>(`/admin/developments/${developmentId}/publish`, { method: "POST" }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: keys.publications(developmentId) });

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ADMIN, adminLogin } from "./helpers";
+import { ADMIN, API, adminLogin } from "./helpers";
 
 test.describe("Flujo C — admin crea unidad, publica y el público lo ve", () => {
   test("crear villa V9, publicar, verla en /unidades y restaurar la versión anterior", async ({ page, browser }) => {
@@ -22,9 +22,7 @@ test.describe("Flujo C — admin crea unidad, publica y el público lo ve", () =
     await form.getByTestId("unit-save").click();
     await expect(page.getByTestId("unit-row-V9")).toBeVisible();
 
-    await page.getByTestId("tab-publicar").click();
-    await page.getByTestId("publish-button").click();
-    await expect(page.getByTestId("publish-result")).toContainText(/versi[oó]n\s*2/i);
+    await expect(page.getByTestId("auto-published-lomas-del-faro")).toContainText(/versi[oó]n\s*2/i);
 
     await page.goto("/unidades");
     await expect(page.getByTestId("unit-row-V9")).toBeVisible();
@@ -59,6 +57,35 @@ test.describe("Flujo C — admin crea unidad, publica y el público lo ve", () =
     await page.getByTestId("unit-delete").click();
     await page.getByTestId("unit-delete-confirm").click();
     await expect(page.getByTestId("unit-row-V9")).toHaveCount(0);
+    await expect(page.getByTestId("auto-published-lomas-del-faro")).toContainText(/versi[oó]n\s*4/i);
+  });
+
+  test("un proyecto sin publicar no sale al sitio hasta que alguien lo publica", async ({ page, request }) => {
+    await adminLogin(page);
+    const created = await page.request.post(`${API}/api/v1/admin/developments`, {
+      headers: { origin: ADMIN },
+      data: { name: "Borrador E2E", tagline: "", description: "", slug: "borrador-e2e", city: "Montevideo", country: "UY", currency: "USD", lat: -34.9, lng: -56.1 },
+    });
+    expect(created.status(), await created.text()).toBe(201);
+    const { id } = await created.json();
+    const publicStatus = async () => (await request.get(`${API}/api/v1/public/developments/borrador-e2e/manifest`)).status();
+
+    await page.goto(`${ADMIN}/developments/${id}`);
+    await page.getByTestId("tab-unidades").click();
+    await page.getByTestId("unit-create-open").first().click();
+    const form = page.getByTestId("unit-form");
+    for (const [field, value] of Object.entries({ code: "B1", name: "Casa 1", price: "100000.00", interiorArea: "80", plotArea: "200", bedrooms: "2", bathrooms: "1" })) {
+      await form.getByTestId(`unit-field-${field}`).fill(value);
+    }
+    await form.getByTestId("unit-save").click();
+    await expect(page.getByTestId("unit-row-B1")).toBeVisible();
+    await expect(page.getByTestId("auto-publish-borrador-e2e")).toContainText("todavía no está en el sitio");
+    expect(await publicStatus()).toBe(404);
+
+    await page.getByTestId("auto-publish-first-borrador-e2e").click();
+    await expect(page.getByTestId("auto-published-borrador-e2e")).toContainText(/versi[oó]n\s*1/i);
+    expect(await publicStatus()).toBe(200);
+    expect((await page.request.delete(`${API}/api/v1/admin/developments/${id}`, { headers: { origin: ADMIN } })).status()).toBe(204);
   });
 
   test("VIEWER no ve acciones de escritura; login inválido muestra error", async ({ page }) => {
