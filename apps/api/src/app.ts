@@ -115,6 +115,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     trustProxy: false,
     mailFrom: "Synapse <no-reply@synapse.local>",
     adminPublicUrl: "http://localhost:3001",
+    globalRateLimit: 300,
     loginRateLimit: 10,
     leadRateLimit: 5,
     paymentProvider: "mock",
@@ -123,7 +124,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     ...options.config,
     storageDir: options.storageDir,
   };
-  const limits = { global: 300, login: config.loginRateLimit, leads: config.leadRateLimit, visits: 120, payments: 10, ...options.rateLimit };
+  const limits = { global: config.globalRateLimit, login: config.loginRateLimit, leads: config.leadRateLimit, visits: 120, payments: 10, ...options.rateLimit };
 
   const app = Fastify({
     logger: options.logger ? { serializers: { req: redactedRequest } } : false,

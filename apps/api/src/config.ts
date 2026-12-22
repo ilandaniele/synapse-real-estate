@@ -25,6 +25,8 @@ const Env = z.object({
   SALES_INBOX_EMAIL: z.union([z.literal(""), z.string().email()]).default(""),
   // Base of the links sent by email (invitations, password reset).
   ADMIN_PUBLIC_URL: z.union([z.literal(""), z.string().url()]).default(""),
+  // Any request per IP per minute, media aside.
+  GLOBAL_RATE_LIMIT: z.coerce.number().int().min(1).max(10_000).default(300),
   // Logins, invitation accepts and password resets per IP per minute.
   LOGIN_RATE_LIMIT: z.coerce.number().int().min(1).max(1000).default(10),
   LEAD_RATE_LIMIT: z.coerce.number().int().min(1).max(1000).default(5),
@@ -56,6 +58,7 @@ export interface Config {
   mailFrom: string;
   salesInboxEmail?: string;
   adminPublicUrl: string;
+  globalRateLimit: number;
   loginRateLimit: number;
   leadRateLimit: number;
   paymentProvider: PaymentProvider;
@@ -113,6 +116,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, warn: (message:
     mailFrom: e.MAIL_FROM,
     salesInboxEmail: e.SALES_INBOX_EMAIL || undefined,
     adminPublicUrl: (e.ADMIN_PUBLIC_URL || "http://localhost:3001").replace(/\/+$/, ""),
+    globalRateLimit: e.GLOBAL_RATE_LIMIT,
     loginRateLimit: e.LOGIN_RATE_LIMIT,
     leadRateLimit: e.LEAD_RATE_LIMIT,
     paymentProvider,

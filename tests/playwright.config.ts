@@ -50,6 +50,7 @@ export default defineConfig({
         CORS_ORIGINS: `${SHOWROOM},${ADMIN}`,
         SMTP_URL: process.env.E2E_SMTP_URL ?? "",
         ADMIN_PUBLIC_URL: ADMIN,
+        GLOBAL_RATE_LIMIT: "3000",
         LOGIN_RATE_LIMIT: "60",
         LEAD_RATE_LIMIT: "60",
         PAYMENT_PROVIDER: "mock",
