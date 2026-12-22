@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type { Development } from "@synapse/contracts";
-import { useDevelopments } from "@/lib/queries";
+import { useDevelopments, useUnits } from "@/lib/queries";
 import { useCan } from "@/lib/session";
 import { UnitsTab } from "@/components/dev/UnitsTab";
 import { usePublish } from "@/components/dev/usePublish";
@@ -15,7 +15,7 @@ export default function PropertiesPage() {
     <>
       <PageHeader
         title="Propiedades"
-        description="Todas las unidades de cada proyecto: estado (disponible, reservada, vendida), precio, altas y bajas. Los cambios se ven en el sitio de ventas al publicar."
+        description="Todas las unidades de cada proyecto: estado (disponible, reservada, vendida), precio, altas y bajas. Los cambios se publican solos en el sitio de ventas."
         actions={
           <Link href="/developments" className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-50" data-testid="properties-new-project">
             Agregar proyecto
@@ -56,28 +56,48 @@ function DevelopmentProperties({ development, initiallyOpen }: { development: De
       {open ? (
         <div className="flex flex-col gap-4 border-t border-gray-200 p-4">
           <UnitsTab developmentId={development.id} currency={development.currency} />
-          <PublishChanges developmentId={development.id} slug={development.slug} />
+          <AutoPublish developmentId={development.id} slug={development.slug} />
         </div>
       ) : null}
     </details>
   );
 }
 
-function PublishChanges({ developmentId, slug }: { developmentId: string; slug: string }) {
+function AutoPublish({ developmentId, slug }: { developmentId: string; slug: string }) {
   const canPublish = useCan("development:publish");
+  const units = useUnits(developmentId);
   const publish = usePublish(developmentId);
-  if (!canPublish) return null;
+  const { mutate } = publish;
+  const lastSeen = useRef(units.data);
+
+  useEffect(() => {
+    if (!units.data || lastSeen.current === units.data) return;
+    const changed = lastSeen.current !== undefined;
+    lastSeen.current = units.data;
+    if (changed && canPublish) mutate();
+  }, [units.data, canPublish, mutate]);
+
+  if (!canPublish) {
+    return <p className="border-t border-gray-100 pt-3 text-sm text-gray-600">Tus cambios se verán en el sitio cuando alguien con permiso de publicación los publique.</p>;
+  }
   return (
-    <div className="flex flex-wrap items-center gap-3 border-t border-gray-100 pt-3">
-      <Button variant="primary" disabled={publish.isPending} onClick={() => publish.mutate()} data-testid={`properties-publish-${slug}`}>
-        {publish.isPending ? "Publicando…" : "Publicar cambios en el sitio"}
-      </Button>
-      {publish.isSuccess ? (
-        <span role="status" className="text-sm text-green-800" data-testid={`properties-published-${slug}`}>
-          Publicado (versión {publish.data.version}).
+    <div className="flex flex-wrap items-center gap-3 border-t border-gray-100 pt-3 text-sm" role="status" data-testid={`properties-sync-${slug}`}>
+      {publish.isPending ? (
+        <span className="text-gray-700">Publicando en el sitio…</span>
+      ) : publish.isSuccess ? (
+        <span className="text-green-800" data-testid={`properties-published-${slug}`}>
+          Cambios publicados en el sitio (versión {publish.data.version}).
         </span>
-      ) : null}
-      <ErrorBanner error={publish.error} />
+      ) : publish.isError ? (
+        <>
+          <ErrorBanner error={publish.error} />
+          <Button onClick={() => mutate()} data-testid={`properties-publish-${slug}`}>
+            Reintentar publicación
+          </Button>
+        </>
+      ) : (
+        <span className="text-gray-600">Los cambios de estado y precio se publican solos en el sitio.</span>
+      )}
     </div>
   );
 }
