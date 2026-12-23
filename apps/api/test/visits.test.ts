@@ -63,6 +63,14 @@ describe("GET /admin/developments/:id/analytics", () => {
     expect(VisitAnalytics.parse((await analytics()).json())).toEqual({ days: 30, units: [], scenes: [] });
   });
 
+  it("returns empty lists when every visited unit or scene was deleted", async () => {
+    const day = new Date().toISOString().slice(0, 10);
+    await ctx.db.insert(visitStats).values({ organizationId: ctx.fx.orgA, developmentId: ctx.fx.devA, day, kind: "UNIT", targetId: "00000000-0000-4000-8000-000000000000", views: 2 });
+    const res = await analytics();
+    expect(res.statusCode).toBe(200);
+    expect(VisitAnalytics.parse(res.json())).toEqual({ days: 30, units: [], scenes: [] });
+  });
+
   it("only counts days inside the range", async () => {
     await visit("UNIT", ctx.fx.unitA1);
     const old = new Date(Date.now() - 10 * 24 * 3_600_000).toISOString().slice(0, 10);

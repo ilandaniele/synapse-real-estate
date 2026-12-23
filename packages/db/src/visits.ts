@@ -41,6 +41,7 @@ export interface VisitTotalRow {
 /**
  * Views per unit and scene over the last `days` days (UTC dates), most viewed first. Returns no rows when the
  * development is not in the organization, and one row with a null `kind` when it is but has no visits.
+ * Visits to units or scenes deleted since then come with null names.
  */
 export async function visitTotals(db: Db, organizationId: string, developmentId: string, days: number): Promise<VisitTotalRow[]> {
   const sceneUnit = alias(units, "scene_unit");
@@ -65,8 +66,5 @@ export async function visitTotals(db: Db, organizationId: string, developmentId:
     .leftJoin(sceneUnit, eq(sceneUnit.id, scenes.unitId))
     .where(and(eq(developments.id, developmentId), eq(developments.organizationId, organizationId)))
     .groupBy(visitStats.kind, visitStats.targetId, units.code, units.name, scenes.name, sceneUnit.code)
-    .orderBy(desc(views), units.code, scenes.name)
-    .then((rows) => rows.filter((row) => row.kind === null || isKnownTarget(row)));
+    .orderBy(desc(views), units.code, scenes.name);
 }
-
-const isKnownTarget = (row: VisitTotalRow) => (row.kind === "UNIT" ? row.unitCode !== null : row.sceneName !== null);

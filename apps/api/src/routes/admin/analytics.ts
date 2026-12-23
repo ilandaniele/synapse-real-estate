@@ -7,10 +7,15 @@ import { IdParams } from "../../lib/params";
 
 const TOP_LIMIT = 20;
 
+type KnownRow = VisitTotalRow & { targetId: string };
+
+const isKnown = (row: VisitTotalRow): row is KnownRow => (row.kind === "UNIT" ? row.unitCode : row.sceneName) !== null;
+
 function toAnalytics(days: number, rows: VisitTotalRow[]): VisitAnalytics {
-  const top = <T>(kind: VisitTotalRow["kind"], map: (row: VisitTotalRow & { targetId: string }) => T) =>
+  const top = <T>(kind: VisitTotalRow["kind"], map: (row: KnownRow) => T) =>
     rows
-      .filter((row): row is VisitTotalRow & { targetId: string } => row.kind === kind && row.targetId !== null)
+      .filter(isKnown)
+      .filter((row) => row.kind === kind)
       .slice(0, TOP_LIMIT)
       .map(map);
   return {
