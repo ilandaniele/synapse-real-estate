@@ -1,10 +1,19 @@
-import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from "jose";
+import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey, type RemoteJWKSet } from "jose";
 
 const GOOGLE_JWKS_URL = new URL("https://www.googleapis.com/oauth2/v3/certs");
 const GOOGLE_ISSUERS = ["https://accounts.google.com", "accounts.google.com"];
 
-/** Google's signing keys, fetched on demand and cached by jose. */
-export const googleSigningKeys = (): JWTVerifyGetKey => createRemoteJWKSet(GOOGLE_JWKS_URL, { timeoutDuration: 5000 });
+const KEYS_MAX_AGE_MS = 6 * 60 * 60 * 1000;
+
+export type GoogleKeys = JWTVerifyGetKey & Partial<Pick<RemoteJWKSet, "fresh" | "reload">>;
+
+/** Google's signing keys, cached by jose; a token signed with an unknown key refetches them. */
+export const googleSigningKeys = (): GoogleKeys => createRemoteJWKSet(GOOGLE_JWKS_URL, { timeoutDuration: 5000, cacheMaxAge: KEYS_MAX_AGE_MS });
+
+/** Fetches the keys while the visitor is still on the login page, so signing in does not wait for them. */
+export function warmUpGoogleKeys(keys: GoogleKeys): void {
+  if (!keys.fresh) keys.reload?.().catch(() => undefined);
+}
 
 export interface GoogleProfile {
   email: string;

@@ -1,19 +1,17 @@
 import { and, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import type { JWTVerifyGetKey } from "jose";
 import { GoogleLoginInput, LoginInput, PasswordChangeInput, type AuthProviders, type SessionUser } from "@synapse/contracts";
 import { organizationMemberships, organizations, users } from "@synapse/db";
 import { audit } from "../lib/audit";
 import { SESSION_COOKIE, sessionCookieOptions, session, signSession } from "../lib/auth";
 import { badRequest, unauthorized } from "../lib/errors";
-import { googleSigningKeys, verifiedGoogleEmail } from "../lib/google";
+import { verifiedGoogleEmail, warmUpGoogleKeys, type GoogleKeys } from "../lib/google";
 import { DUMMY_PASSWORD_HASH, hashPassword, verifyPassword } from "../lib/passwords";
 import { findSignInCandidate, isMember, startSession } from "../lib/sign-in";
 
 export interface AuthRouteOptions {
   loginRateLimit: number;
-  /** Google's signing keys; tests pass local ones. */
-  googleKeys?: JWTVerifyGetKey;
+  googleKeys: GoogleKeys;
 }
 
 export default async function authRoutes(app: FastifyInstance, opts: AuthRouteOptions) {
@@ -28,16 +26,16 @@ export default async function authRoutes(app: FastifyInstance, opts: AuthRouteOp
   });
 
   app.get("/providers", async () => {
+    if (app.config.googleClientId) warmUpGoogleKeys(opts.googleKeys);
     const providers: AuthProviders = { google: app.config.googleClientId ? { clientId: app.config.googleClientId } : null };
     return providers;
   });
 
   const googleClientId = app.config.googleClientId;
   if (googleClientId) {
-    const keys = opts.googleKeys ?? googleSigningKeys();
     app.post("/google", { config: credentialRateLimit }, async (request, reply) => {
       const { credential } = GoogleLoginInput.parse(request.body);
-      const email = await verifiedGoogleEmail(credential, googleClientId, keys);
+      const email = await verifiedGoogleEmail(credential, googleClientId, opts.googleKeys);
       const candidate = email ? await findSignInCandidate(app, email) : undefined;
       if (!isMember(candidate)) throw unauthorized("This Google account has no access");
       return startSession(app, reply, candidate);

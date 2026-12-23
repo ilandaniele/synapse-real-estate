@@ -6,7 +6,6 @@ import fastifyStatic from "@fastify/static";
 import swagger from "@fastify/swagger";
 import swaggerUi from "@fastify/swagger-ui";
 import Fastify, { type FastifyInstance, type FastifyRequest } from "fastify";
-import type { JWTVerifyGetKey } from "jose";
 import type { Db } from "@synapse/db";
 import { LocalStorage, type ObjectStorage } from "@synapse/storage";
 import { defaultMediaBaseUrl, loadConfig, type Config } from "./config";
@@ -14,6 +13,7 @@ import { decorateAuth } from "./lib/auth";
 import { isAllowedOrigin } from "./lib/origins";
 import { decorateBuyerAuth } from "./lib/buyer-auth";
 import { errorHandler, forbidden, notFoundHandler } from "./lib/errors";
+import { googleSigningKeys, type GoogleKeys } from "./lib/google";
 import { logMailer, smtpMailer, type Mailer } from "./lib/mailer";
 import { registerMetrics } from "./lib/metrics";
 import { stripeGateway, type PaymentGateway } from "./lib/stripe";
@@ -59,7 +59,7 @@ export interface BuildAppOptions {
   /** Defaults to Stripe Checkout when `paymentProvider` is "stripe"; tests inject a fake. */
   paymentGateway?: PaymentGateway;
   /** Defaults to Google's published keys; tests pass local ones. */
-  googleKeys?: JWTVerifyGetKey;
+  googleKeys?: GoogleKeys;
   /** Per-IP requests/minute. Defaults: global 300, login 10, leads 5. */
   rateLimit?: { global?: number; login?: number; leads?: number; visits?: number; payments?: number };
   logger?: boolean;
@@ -183,13 +183,15 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
 
   if (storage instanceof LocalStorage) await registerLocalMedia(app, storage.root);
 
+  const googleKeys = options.googleKeys ?? googleSigningKeys();
+
   await app.register(healthRoutes);
   registerMetrics(app, config.metricsToken);
 
   await app.register(
     async (api) => {
-      await api.register(authRoutes, { prefix: "/auth", loginRateLimit: limits.login, googleKeys: options.googleKeys });
-      await api.register(buyerRoutes, { prefix: "/buyer", loginRateLimit: limits.login, googleKeys: options.googleKeys });
+      await api.register(authRoutes, { prefix: "/auth", loginRateLimit: limits.login, googleKeys });
+      await api.register(buyerRoutes, { prefix: "/buyer", loginRateLimit: limits.login, googleKeys });
       await api.register(invitationAcceptRoutes, { prefix: "/auth", credentialRateLimit: limits.login });
       await api.register(passwordResetRoutes, { prefix: "/auth", credentialRateLimit: limits.login });
       await api.register(publicRoutes, { prefix: "/public", leadRateLimit: limits.leads, visitRateLimit: limits.visits });

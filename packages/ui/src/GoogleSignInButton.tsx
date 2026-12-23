@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Spinner } from "./Spinner";
 
 const GSI_SCRIPT = "https://accounts.google.com/gsi/client";
 
@@ -41,11 +42,14 @@ export interface GoogleSignInButtonProps {
   clientId: string;
   onCredential: (credential: string) => void;
   onError: () => void;
+  /** While the server checks the account: hides the button, so nobody presses it twice. */
+  pending?: boolean;
+  pendingLabel?: string;
   locale?: string;
   testId?: string;
 }
 
-export function GoogleSignInButton({ clientId, onCredential, onError, locale = "es", testId = "login-google" }: GoogleSignInButtonProps) {
+export function GoogleSignInButton({ clientId, onCredential, onError, pending = false, pendingLabel = "Entrando con Google…", locale = "es", testId = "login-google" }: GoogleSignInButtonProps) {
   const container = useRef<HTMLDivElement>(null);
   const handlers = useRef({ onCredential, onError });
   useEffect(() => {
@@ -66,5 +70,15 @@ export function GoogleSignInButton({ clientId, onCredential, onError, locale = "
     };
   }, [clientId, locale]);
 
-  return <div ref={container} className="flex min-h-10 justify-center" data-testid={testId} />;
+  return (
+    <>
+      {pending ? (
+        <p role="status" className="flex min-h-10 items-center justify-center gap-2 text-sm" data-testid={`${testId}-pending`}>
+          <Spinner size={18} label={pendingLabel} />
+          {pendingLabel}
+        </p>
+      ) : null}
+      <div ref={container} className={pending ? "hidden" : "flex min-h-10 justify-center"} data-testid={testId} />
+    </>
+  );
 }

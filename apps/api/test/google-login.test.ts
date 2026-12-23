@@ -1,6 +1,7 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type JWTPayload } from "jose";
 import { ApiError } from "@synapse/contracts";
+import { warmUpGoogleKeys } from "../src/lib/google";
 import { createTestContext, EMAILS, type TestContext } from "./helpers";
 
 const CLIENT_ID = "test-client.apps.googleusercontent.com";
@@ -27,6 +28,22 @@ beforeAll(async () => {
   ctx = await createTestContext({ config: { googleClientId: CLIENT_ID }, googleKeys: createLocalJWKSet({ keys: [jwk] }) });
 });
 afterAll(() => ctx.close());
+
+describe("warmUpGoogleKeys", () => {
+  const keys = (fresh: boolean, reload = vi.fn().mockRejectedValue(new Error("offline"))) => Object.assign(vi.fn(), { fresh, reload });
+
+  it("fetches missing or stale keys and never fails the request", async () => {
+    const stale = keys(false);
+    expect(() => warmUpGoogleKeys(stale)).not.toThrow();
+    expect(stale.reload).toHaveBeenCalledOnce();
+  });
+
+  it("leaves fresh keys alone", () => {
+    const fresh = keys(true);
+    warmUpGoogleKeys(fresh);
+    expect(fresh.reload).not.toHaveBeenCalled();
+  });
+});
 
 describe("Google sign-in", () => {
   it("advertises the Google client id", async () => {

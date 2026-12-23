@@ -1,19 +1,18 @@
 import { and, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import type { JWTVerifyGetKey } from "jose";
 import { z } from "zod";
 import { BuyerRegisterInput, GoogleLoginInput, LoginInput, Uuid, type BuyerProfile } from "@synapse/contracts";
 import { buyerFavorites, buyers } from "@synapse/db";
 import { BUYER_COOKIE, currentBuyer, startBuyerSession } from "../lib/buyer-auth";
 import { favoriteUnitIds, isPublishedUnit, listFavorites } from "../lib/buyer-favorites";
 import { conflict, notFound, unauthorized } from "../lib/errors";
-import { googleSigningKeys, verifiedGoogleProfile } from "../lib/google";
+import { verifiedGoogleProfile, type GoogleKeys } from "../lib/google";
 import { DUMMY_PASSWORD_HASH, hashPassword, verifyPassword } from "../lib/passwords";
 
 export interface BuyerRouteOptions {
   loginRateLimit: number;
   /** Google's signing keys; tests pass local ones. */
-  googleKeys?: JWTVerifyGetKey;
+  googleKeys: GoogleKeys;
 }
 
 const UnitParams = z.object({ unitId: Uuid });
@@ -47,10 +46,9 @@ export default async function buyerRoutes(app: FastifyInstance, opts: BuyerRoute
 
   const googleClientId = app.config.googleClientId;
   if (googleClientId) {
-    const keys = opts.googleKeys ?? googleSigningKeys();
     app.post("/google", { config: credentialRateLimit }, async (request, reply) => {
       const { credential } = GoogleLoginInput.parse(request.body);
-      const profile = await verifiedGoogleProfile(credential, googleClientId, keys);
+      const profile = await verifiedGoogleProfile(credential, googleClientId, opts.googleKeys);
       if (!profile) throw unauthorized("Invalid Google credential");
       const [account] = await app.db
         .insert(buyers)
