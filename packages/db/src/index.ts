@@ -1,4 +1,5 @@
 export * from "./client";
+export * from "./pause";
 export * from "./jobs";
 export * from "./visits";
 export * from "./webhooks";

@@ -1,4 +1,4 @@
-import { claimJob, type Db } from "@synapse/db";
+import { claimJob, pause, type Db } from "@synapse/db";
 import { processRenderJob } from "./process";
 
 export const POLL_INTERVAL_MS = 2_000;
@@ -19,9 +19,6 @@ export async function runRenderWorker(db: Db, signal: AbortSignal, intervalMs = 
     } catch (error) {
       console.error("[render-worker] loop error", error);
     }
-    await new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, intervalMs);
-      signal.addEventListener("abort", () => (clearTimeout(timer), resolve()), { once: true });
-    });
+    await pause(intervalMs, signal);
   }
 }

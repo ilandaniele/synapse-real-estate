@@ -1,4 +1,4 @@
-import { claimJob, type Db } from "@synapse/db";
+import { claimJob, pause, type Db } from "@synapse/db";
 import type { ObjectStorage } from "@synapse/storage";
 import { processJob } from "./process";
 
@@ -21,9 +21,6 @@ export async function runAssetWorker(db: Db, storage: ObjectStorage, signal: Abo
     } catch (error) {
       console.error("[asset-worker] loop error", error);
     }
-    await new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, intervalMs);
-      signal.addEventListener("abort", () => (clearTimeout(timer), resolve()), { once: true });
-    });
+    await pause(intervalMs, signal);
   }
 }

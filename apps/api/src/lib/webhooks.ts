@@ -3,7 +3,7 @@ import { lookup } from "node:dns/promises";
 import { BlockList, isIP } from "node:net";
 import { eq } from "drizzle-orm";
 import type { WEBHOOK_EVENTS } from "@synapse/contracts";
-import { claimWebhookDelivery, webhookDeliveries, webhookEndpoints, type ClaimedWebhookDelivery, type Db } from "@synapse/db";
+import { claimWebhookDelivery, pause, webhookDeliveries, webhookEndpoints, type ClaimedWebhookDelivery, type Db } from "@synapse/db";
 import type { Executor } from "./audit";
 
 export type WebhookEvent = (typeof WEBHOOK_EVENTS)[number];
@@ -131,9 +131,6 @@ export async function runWebhookWorker(db: Db, signal: AbortSignal, isProd: bool
     } catch (error) {
       console.error("[webhook-worker] loop error", error);
     }
-    await new Promise<void>((resolve) => {
-      const timer = setTimeout(resolve, POLL_INTERVAL_MS);
-      signal.addEventListener("abort", () => (clearTimeout(timer), resolve()), { once: true });
-    });
+    await pause(POLL_INTERVAL_MS, signal);
   }
 }
