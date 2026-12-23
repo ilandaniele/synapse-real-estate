@@ -33,7 +33,7 @@ export function AmenitiesTab({ developmentId }: { developmentId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-gray-600">Espacios y servicios comunes del desarrollo, con render opcional; se publican en «Áreas».</p>
+        <p className="text-sm text-ink-muted">Espacios y servicios comunes del desarrollo, con render opcional; se publican en «Áreas».</p>
         {createButton}
       </div>
       <QueryBoundary

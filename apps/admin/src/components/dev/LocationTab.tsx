@@ -37,7 +37,7 @@ export function LocationTab({ developmentId }: { developmentId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-gray-600">Puntos de interés que se muestran en el mapa de ubicación.</p>
+        <p className="text-sm text-ink-muted">Puntos de interés que se muestran en el mapa de ubicación.</p>
         {createButton}
       </div>
       <QueryBoundary

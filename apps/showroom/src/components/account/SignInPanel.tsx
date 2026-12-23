@@ -155,6 +155,8 @@ export function SignInPanel() {
             testId="buyer-google"
             onCredential={onGoogleCredential}
             onError={() => setErrorKey("googleUnavailable")}
+            pending={signIn.isPending && signIn.variables.kind === "google"}
+            pendingLabel={t.account.submittingGoogle}
           />
         </div>
       ) : null}

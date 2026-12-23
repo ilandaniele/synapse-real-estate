@@ -45,7 +45,7 @@ export default function ForgotPasswordPage() {
           </Button>
         </form>
       )}
-      <Link href="/login" className="mt-3 inline-block text-sm text-blue-700 hover:underline">
+      <Link href="/login" className="mt-3 inline-block text-sm text-syn-ice hover:underline">
         Volver a entrar
       </Link>
     </AuthCard>

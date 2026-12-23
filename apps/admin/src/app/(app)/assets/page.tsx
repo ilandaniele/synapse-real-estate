@@ -68,7 +68,7 @@ export default function AssetsPage() {
   return (
     <>
       <PageHeader title="Activos" description="Modelos GLB/glTF y panoramas equirrectangulares del showroom." />
-      <div role="note" data-testid="asset-notice" className="mb-4 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+      <div role="note" data-testid="asset-notice" className="mb-4 rounded-md border border-warning/40 bg-warning/10 p-3 text-sm text-warning">
         DWG, FBX y OBJ no se convierten automáticamente: exporte a GLB/glTF o panorama equirectangular 2:1. Los IFC se convierten a volúmenes simples sin texturas y esperan revisión. Los DXF solo se inspeccionan como referencia y no se generan renders fotorrealistas
         automáticos; todo resultado pasa por revisión manual.
       </div>
@@ -77,7 +77,7 @@ export default function AssetsPage() {
           {canUpload ? (
             <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3" data-testid="asset-upload-form">
               <div className="flex flex-col gap-1">
-                <label htmlFor="asset-file" className="text-sm font-medium text-gray-800">
+                <label htmlFor="asset-file" className="text-sm font-medium text-ink">
                   Archivo
                 </label>
                 <input
@@ -95,22 +95,22 @@ export default function AssetsPage() {
                     setValidationError(selected ? (validateFileForUpload(selected).message ?? null) : null);
                   }}
                 />
-                <span className="text-xs text-gray-500">Formatos: {ACCEPTED_EXTENSIONS.replaceAll(",", " ")}. El límite de tamaño depende del tipo de archivo.</span>
+                <span className="text-xs text-ink-muted">Formatos: {ACCEPTED_EXTENSIONS.replaceAll(",", " ")}. El límite de tamaño depende del tipo de archivo.</span>
               </div>
               {validationError ? (
-                <p role="alert" data-testid="asset-validation-error" className="text-sm text-red-700">
+                <p role="alert" data-testid="asset-validation-error" className="text-sm text-danger">
                   {validationError}
                 </p>
               ) : null}
               {progress !== null ? (
                 <div>
                   <progress value={progress} max={1} aria-label="Progreso de subida" data-testid="asset-progress" className="w-full" />
-                  <span className="text-xs text-gray-600">{Math.round(progress * 100)} %</span>
+                  <span className="text-xs text-ink-muted">{Math.round(progress * 100)} %</span>
                 </div>
               ) : null}
               <ErrorBanner error={upload.error} testId="asset-upload-error" />
               {uploaded ? (
-                <p role="status" data-testid="asset-upload-ok" className="text-sm text-green-800">
+                <p role="status" data-testid="asset-upload-ok" className="text-sm text-success">
                   «{uploaded}» subido correctamente. Ya puedes procesarlo.
                 </p>
               ) : null}
@@ -121,7 +121,7 @@ export default function AssetsPage() {
               </div>
             </form>
           ) : (
-            <p className="text-sm text-gray-600">Tu rol no puede subir archivos.</p>
+            <p className="text-sm text-ink-muted">Tu rol no puede subir archivos.</p>
           )}
         </Card>
         <Card title="Archivos">
@@ -144,7 +144,7 @@ export default function AssetsPage() {
           ) : null}
           <ErrorBanner error={process.error} testId="asset-process-error" />
           {process.isSuccess ? (
-            <p role="status" data-testid="asset-process-ok" className="mb-2 text-sm text-green-800">
+            <p role="status" data-testid="asset-process-ok" className="mb-2 text-sm text-success">
               Proceso de importación creado.{" "}
               <Link href="/jobs" className="underline">
                 Ver procesos
@@ -173,8 +173,8 @@ export default function AssetsPage() {
                       <td className={TD}>{asset.kind ?? "—"}</td>
                       <td className={TD}>{formatBytes(asset.size)}</td>
                       <td className={TD}>
-                        <span className={asset.status === "REJECTED" ? "font-medium text-red-700" : ""}>{ASSET_STATUS_LABELS[asset.status]}</span>
-                        {asset.rejectionReason ? <div className="text-xs text-red-700">{asset.rejectionReason}</div> : null}
+                        <span className={asset.status === "REJECTED" ? "font-medium text-danger" : ""}>{ASSET_STATUS_LABELS[asset.status]}</span>
+                        {asset.rejectionReason ? <div className="text-xs text-danger">{asset.rejectionReason}</div> : null}
                       </td>
                       <td className={TD}>{formatDateTime(asset.createdAt)}</td>
                       <td className={TD}>

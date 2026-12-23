@@ -43,9 +43,9 @@ export function CameraRouteEditor({ developmentId, plan, canWrite }: { developme
   return (
     <Card
       title="Ruta de cámara"
-      actions={<span className="text-xs text-gray-600" data-testid="route-count">{points.length} puntos</span>}
+      actions={<span className="text-xs text-ink-muted" data-testid="route-count">{points.length} puntos</span>}
     >
-      <p className="mb-2 text-xs text-gray-600">
+      <p className="mb-2 text-xs text-ink-muted">
         {canWrite
           ? "Hacé clic en el plano para marcar el recorrido en orden. El script de Blender la usa para el video guía."
           : "Solo lectura: tu rol no puede editar la ruta."}

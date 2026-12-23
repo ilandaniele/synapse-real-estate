@@ -41,7 +41,7 @@ export function MarkerField({
   const error = Object.entries(errors).find(([key]) => key.startsWith("markerPosition"))?.[1];
   return (
     <fieldset className="md:col-span-full" data-testid={testId}>
-      <legend className="text-sm font-medium text-slate-800">{legend}</legend>
+      <legend className="text-sm font-medium text-ink">{legend}</legend>
       <div className="mt-1 grid grid-cols-3 gap-3">
         {AXES.map((axis, i) => (
           <TextField
@@ -54,7 +54,7 @@ export function MarkerField({
           />
         ))}
       </div>
-      <p className={`mt-1 text-xs ${error ? "text-red-700" : "text-slate-600"}`}>
+      <p className={`mt-1 text-xs ${error ? "text-danger" : "text-ink-muted"}`}>
         {error ?? "Coordenadas del modelo 3D en metros (Y es la altura). Dejá los tres vacíos para no mostrarlo."}
       </p>
       {modelUrl ? (
@@ -64,12 +64,12 @@ export function MarkerField({
           </Button>
           {picking ? (
             <>
-              <p className="mt-2 text-xs text-slate-600">Arrastrá para girar y hacé clic donde va la etiqueta.</p>
+              <p className="mt-2 text-xs text-ink-muted">Arrastrá para girar y hacé clic donde va la etiqueta.</p>
               <ModelPointPicker
                 modelUrl={modelUrl}
                 value={asPosition(values)}
                 onPick={(position) => setValues(position.map(String))}
-                className="mt-1 h-80 overflow-hidden rounded-md border border-slate-300 bg-slate-100"
+                className="mt-1 h-80 overflow-hidden rounded-md border border-line-strong bg-syn-surface"
               />
             </>
           ) : null}

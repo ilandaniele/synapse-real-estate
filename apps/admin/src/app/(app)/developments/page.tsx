@@ -62,9 +62,9 @@ export default function DevelopmentsPage() {
             </thead>
             <tbody>
               {items.map((dev) => (
-                <tr key={dev.id} data-testid={`dev-row-${dev.slug}`} onClick={() => router.push(`/developments/${dev.id}`)} className="cursor-pointer hover:bg-gray-50">
+                <tr key={dev.id} data-testid={`dev-row-${dev.slug}`} onClick={() => router.push(`/developments/${dev.id}`)} className="cursor-pointer hover:bg-syn-surface">
                   <td className={TD}>
-                    <Link href={`/developments/${dev.id}`} className="font-medium text-blue-700 underline">
+                    <Link href={`/developments/${dev.id}`} className="font-medium text-syn-ice underline">
                       {dev.name}
                     </Link>
                   </td>

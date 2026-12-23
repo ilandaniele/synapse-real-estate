@@ -32,7 +32,7 @@ export function ProgressTab({ developmentId }: { developmentId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-gray-600">Hitos de la obra con fecha, porcentaje y foto opcional; se publican como línea de tiempo.</p>
+        <p className="text-sm text-ink-muted">Hitos de la obra con fecha, porcentaje y foto opcional; se publican como línea de tiempo.</p>
         {createButton}
       </div>
       <QueryBoundary

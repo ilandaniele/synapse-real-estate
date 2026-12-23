@@ -32,7 +32,7 @@ export function PaymentPlansTab({ developmentId }: { developmentId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-gray-600">Anticipo y cuotas que se calculan en la ficha de cada unidad con precio visible.</p>
+        <p className="text-sm text-ink-muted">Anticipo y cuotas que se calculan en la ficha de cada unidad con precio visible.</p>
         {createButton}
       </div>
       <QueryBoundary

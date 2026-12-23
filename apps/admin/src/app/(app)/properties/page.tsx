@@ -16,7 +16,7 @@ export default function PropertiesPage() {
         title="Propiedades"
         description="Todas las unidades de cada proyecto: estado (disponible, reservada, vendida), precio, altas y bajas. En los proyectos publicados, los cambios salen solos en el sitio de ventas."
         actions={
-          <Link href="/developments" className="rounded-md border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-800 hover:bg-gray-50" data-testid="properties-new-project">
+          <Link href="/developments" className="rounded-md border border-line-strong px-3 py-1.5 text-sm font-medium text-ink hover:bg-syn-surface" data-testid="properties-new-project">
             Agregar proyecto
           </Link>
         }
@@ -40,20 +40,20 @@ function DevelopmentProperties({ development, initiallyOpen }: { development: De
     <details
       open={open}
       onToggle={(e) => setOpen(e.currentTarget.open)}
-      className="rounded-lg border border-gray-200 bg-white"
+      className="rounded-lg border border-line bg-syn-base"
       data-testid={`properties-${development.slug}`}
     >
       <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 px-4 py-3">
         <span className="font-semibold">
           {development.name}
-          <span className="ml-2 text-sm font-normal text-gray-600">{development.city}</span>
+          <span className="ml-2 text-sm font-normal text-ink-muted">{development.city}</span>
         </span>
-        <Link href={`/developments/${development.id}`} className="text-sm text-blue-700 underline">
+        <Link href={`/developments/${development.id}`} className="text-sm text-syn-ice underline">
           Ficha completa
         </Link>
       </summary>
       {open ? (
-        <div className="flex flex-col gap-4 border-t border-gray-200 p-4">
+        <div className="flex flex-col gap-4 border-t border-line p-4">
           <UnitsTab developmentId={development.id} currency={development.currency} />
           <AutoPublish developmentId={development.id} slug={development.slug} />
         </div>

@@ -1,11 +1,11 @@
 /** Parts painted by tools/tour-360/render_mascaras.py: each one is an RGB channel of `<vista>-1.png` or `<vista>-2.png`. */
 export const PARTS = [
-  { id: "sofa", label: "Sillón", mask: 0, channel: 0 },
-  { id: "armchairs", label: "Butacas", mask: 1, channel: 2 },
-  { id: "floor", label: "Piso", mask: 0, channel: 1 },
-  { id: "walls", label: "Paredes y techo", mask: 0, channel: 2 },
-  { id: "wood", label: "Madera de muebles y puertas", mask: 1, channel: 0 },
-  { id: "textiles", label: "Alfombras y ropa de cama", mask: 1, channel: 1 },
+  { id: "sofa", mask: 0, channel: 0 },
+  { id: "armchairs", mask: 1, channel: 2 },
+  { id: "floor", mask: 0, channel: 1 },
+  { id: "walls", mask: 0, channel: 2 },
+  { id: "wood", mask: 1, channel: 0 },
+  { id: "textiles", mask: 1, channel: 1 },
 ] as const;
 export type Part = (typeof PARTS)[number];
 export type PartColors = Partial<Record<Part["id"], string>>;

@@ -68,10 +68,10 @@ export default function ResetPasswordPage() {
         </form>
       )}
       <div className="mt-3 flex gap-4 text-sm">
-        <Link href="/login" className="text-blue-700 hover:underline">
+        <Link href="/login" className="text-syn-ice hover:underline">
           Entrar
         </Link>
-        <Link href="/forgot-password" className="text-blue-700 hover:underline">
+        <Link href="/forgot-password" className="text-syn-ice hover:underline">
           Pedir otro enlace
         </Link>
       </div>

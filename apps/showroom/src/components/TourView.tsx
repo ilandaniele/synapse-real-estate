@@ -4,10 +4,10 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Expand, Footprints, Map as MapIcon, Orbit, Shrink } from "lucide-react";
+import { ArrowLeft, Expand, Footprints, Map as MapIcon, Orbit, Palette, Shrink } from "lucide-react";
 import type { DevelopmentManifest, Scene } from "@synapse/contracts";
 import { EmptyState } from "@synapse/ui";
-import { FloorPlanMap, PanoramaViewer, SceneStrip, useTour, type PanoramaViewerHandle, type PanoView } from "@synapse/tour-engine";
+import { FloorPlanMap, hasColors, maskUrls, PanoramaViewer, SceneStrip, useTour, type PanoView, type PartColors } from "@synapse/tour-engine";
 import { useI18n } from "@/i18n/I18nProvider";
 import { keepDevelopmentInUrl, replaceSearchParam } from "@/lib/active-development";
 import { trackVisit } from "@/lib/analytics";
@@ -16,11 +16,12 @@ import { useShowroomStore } from "@/lib/store";
 import { ManifestGate, PageLoading } from "./ManifestGate";
 import { useUnitDevelopmentFallback } from "@/lib/unit-lookup";
 import { Modal } from "./Modal";
+import { TourMaterialsPanel, usePaintedScene } from "./TourMaterials";
 
 const VillaWalk = dynamic(() => import("@synapse/3d-engine").then((m) => m.VillaWalk), { ssr: false });
 
 const GLASS_BTN =
-  "pointer-events-auto inline-flex min-h-11 items-center gap-2 rounded-full border border-white/25 bg-brand/70 px-4 text-sm font-medium text-white backdrop-blur transition-colors hover:bg-brand/90";
+  "pointer-events-auto inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full border border-white/25 bg-brand/70 px-3.5 sm:px-4 text-sm font-medium text-white backdrop-blur transition-colors hover:bg-brand/90";
 
 interface PlayerProps {
   unitName: string;
@@ -35,10 +36,9 @@ interface PlayerProps {
 interface MaterialChoice {
   baseId: string;
   variantId: string | null;
-  view: PanoView | undefined;
 }
 
-function MaterialToggle({ options, activeId, onPick }: { options: Scene[]; activeId: string | null; onPick: (variantId: string | null) => void }) {
+function MaterialToggle({ options, activeId, onPick }: { options: Scene[]; activeId: string | null | undefined; onPick: (variantId: string | null) => void }) {
   const { t } = useI18n();
   const choices = [{ id: null, label: t.tour.original }, ...options.map((v) => ({ id: v.id, label: v.variantLabel ?? v.name }))];
   return (
@@ -65,7 +65,12 @@ export function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneS
   const { current, goTo } = useTour(scenes, initialSceneSlug);
   const { locale, t } = useI18n();
   const containerRef = useRef<HTMLDivElement>(null);
-  const viewerRef = useRef<PanoramaViewerHandle>(null);
+  const lastView = useRef<{ sceneId: string; view: PanoView } | null>(null);
+  const [colors, setColors] = useState<PartColors>({});
+  const [colorsOpen, setColorsOpen] = useState(false);
+  const closeColors = useCallback(() => setColorsOpen(false), []);
+  const masks = current ? maskUrls(current.panoramaUrl) : null;
+  const room = usePaintedScene(current ?? null, masks, colors, colorsOpen || hasColors(colors));
   const [material, setMaterial] = useState<MaterialChoice | null>(null);
   const [materialScene, setMaterialScene] = useState(current?.id);
   if (materialScene !== current?.id) {
@@ -144,7 +149,14 @@ export function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneS
   const options = sceneVariants(variants, current.id);
   const choice = material?.baseId === current.id ? material : null;
   const shown = options.find((v) => v.id === choice?.variantId);
-  const pickMaterial = (variantId: string | null) => setMaterial({ baseId: current.id, variantId, view: viewerRef.current?.getView() ?? undefined });
+  const pickMaterial = (variantId: string | null) => {
+    setMaterial({ baseId: current.id, variantId });
+    setColors({});
+  };
+  const pickColors = (next: PartColors) => {
+    setMaterial(null);
+    setColors(next);
+  };
 
   return (
     <div
@@ -157,18 +169,20 @@ export function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneS
         <VillaWalk modelUrl={plan.modelUrl} locale={locale} />
       ) : (
         <PanoramaViewer
-          ref={viewerRef}
           className="absolute inset-0 h-full w-full"
-          scene={shown ? withVariant(current, shown) : current}
-          initialView={choice?.view}
+          scene={shown ? withVariant(current, shown) : (room.painted ?? current)}
+          initialView={lastView.current?.sceneId === current.id ? lastView.current.view : undefined}
+          onViewChange={(view) => {
+            lastView.current = { sceneId: current.id, view };
+          }}
           hotspots={current.hotspots}
           onNavigate={goTo}
           locale={locale}
         />
       )}
 
-      <div className="pointer-events-none absolute inset-0 flex flex-col justify-between p-3 sm:p-4">
-        <div className="flex items-start justify-between gap-2">
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-start gap-2 p-3 sm:p-4">
+        <div className="flex w-full items-start justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             {embedded ? null : (
               <button type="button" onClick={goBack} data-testid="tour-back" className={GLASS_BTN}>
@@ -181,19 +195,31 @@ export function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneS
                 {current.name}
               </span>
             </div>
-            {options.length > 0 && !walking ? <MaterialToggle options={options} activeId={shown?.id ?? null} onPick={pickMaterial} /> : null}
           </div>
-          <div className="flex gap-2">
+          <div className="flex shrink-0 gap-1.5 sm:gap-2">
+            {masks && !walking ? (
+              <button
+                type="button"
+                onClick={() => setColorsOpen((open) => !open)}
+                aria-expanded={colorsOpen}
+                aria-label={t.tour.changeColors}
+                data-testid="tour-colors-button"
+                className={GLASS_BTN}
+              >
+                <Palette aria-hidden="true" size={16} /> <span className="hidden sm:inline">{t.tour.changeColors}</span>
+              </button>
+            ) : null}
             {plan?.modelUrl ? (
               <button
                 type="button"
                 onClick={() => setWalking((on) => !on)}
                 aria-pressed={walking}
+                aria-label={walking ? t.tour.back360 : t.tour.walk}
                 data-testid="tour-walk-toggle"
                 className={GLASS_BTN}
               >
                 {walking ? <Orbit aria-hidden="true" size={16} /> : <Footprints aria-hidden="true" size={16} />}
-                {walking ? t.tour.back360 : t.tour.walk}
+                <span className="hidden sm:inline">{walking ? t.tour.back360 : t.tour.walk}</span>
               </button>
             ) : null}
             {plan && !walking ? (
@@ -201,10 +227,11 @@ export function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneS
                 type="button"
                 onClick={() => setPlanOpen(true)}
                 aria-haspopup="dialog"
+                aria-label={t.tour.plan}
                 data-testid="tour-floorplan-button"
                 className={GLASS_BTN}
               >
-                <MapIcon aria-hidden="true" size={16} /> {t.tour.plan}
+                <MapIcon aria-hidden="true" size={16} /> <span className="hidden sm:inline">{t.tour.plan}</span>
               </button>
             ) : null}
             <button
@@ -220,7 +247,9 @@ export function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneS
             </button>
           </div>
         </div>
-
+        {options.length > 0 && !walking ? (
+          <MaterialToggle options={options} activeId={hasColors(colors) ? undefined : (shown?.id ?? null)} onPick={pickMaterial} />
+        ) : null}
       </div>
 
       <div className={`pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2 sm:bottom-3 ${walking ? "hidden" : ""}`}>
@@ -232,6 +261,8 @@ export function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneS
           locale={locale}
         />
       </div>
+
+      {colorsOpen && masks && !walking ? <TourMaterialsPanel room={room} colors={colors} onChange={pickColors} onClose={closeColors} /> : null}
 
       {planOpen && plan ? (
         <Modal title={t.tour.goToPoint} onClose={() => setPlanOpen(false)} testId="floorplan-modal" className="max-w-3xl">

@@ -49,11 +49,11 @@ export function DatosTab({ development }: { development: Development }) {
         onSubmit={(values) => save.mutate(values)}
       />
       {save.isSuccess ? (
-        <p role="status" data-testid="dev-saved" className="mt-3 text-sm text-green-800">
+        <p role="status" data-testid="dev-saved" className="mt-3 text-sm text-success">
           Cambios guardados.
         </p>
       ) : null}
-      {!canWrite ? <p className="mt-3 text-sm text-gray-600">Solo lectura: tu rol no puede editar el desarrollo.</p> : null}
+      {!canWrite ? <p className="mt-3 text-sm text-ink-muted">Solo lectura: tu rol no puede editar el desarrollo.</p> : null}
     </Card>
   );
 }

@@ -14,7 +14,7 @@ async function serveRender(page: Page) {
 }
 
 test.describe("Flujo ZA — cambiar materiales de una vista 360", () => {
-  test("el admin pinta el sillón, lo publica y el comprador lo elige en el recorrido", async ({ page }) => {
+  test("el admin pinta el sillón, lo publica y el comprador prueba colores propios y elige la variante", async ({ page }) => {
     test.setTimeout(180_000);
     await serveRender(page);
     await adminLogin(page);
@@ -55,6 +55,18 @@ test.describe("Flujo ZA — cambiar materiales de una vista 360", () => {
 
     await page.goto("/tour/villa-6?scene=sala-e2e");
     await waitForPanorama(page, "sala-e2e");
+    await page.getByTestId("tour-colors-button").click();
+    const colors = page.getByTestId("tour-colors-panel");
+    await expect(colors.getByTestId("tour-part-floor")).toHaveCount(0);
+    await colors.getByTestId("tour-part-sofa").click();
+    await colors.getByTestId("tour-swatch-olive").click();
+    await expect(colors.getByRole("status")).toContainText("Aplicando");
+    await expect(colors.getByRole("status")).toContainText("solo vos", { timeout: 30_000 });
+    await waitForPanorama(page, "sala-e2e");
+    await expect(colors.getByTestId("tour-colors-reset")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(colors).toHaveCount(0);
+
     const painted = page.waitForRequest(/\/media\/processed\/.*-tiles\//);
     await page.getByTestId("tour-variants").getByRole("button", { name: "Sillón azul" }).click();
     await painted;

@@ -27,7 +27,7 @@ export function BuildingsTab({ developmentId }: { developmentId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-gray-600">Torres o bloques con pisos. Asigna cada unidad a un edificio y a un piso desde la pestaña Unidades.</p>
+        <p className="text-sm text-ink-muted">Torres o bloques con pisos. Asigna cada unidad a un edificio y a un piso desde la pestaña Unidades.</p>
         {createButton}
       </div>
       <QueryBoundary

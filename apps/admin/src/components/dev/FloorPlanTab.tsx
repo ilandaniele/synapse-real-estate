@@ -91,7 +91,7 @@ function PlanEditor({ developmentId, plans, scenes }: { developmentId: string; p
           ) : (
             <p className="mb-3 text-sm font-medium">{plan.name}</p>
           )}
-          <p className="mb-2 text-xs text-gray-600">
+          <p className="mb-2 text-xs text-ink-muted">
             {canWrite ? "Elige una escena y haz clic en el plano para ubicarla, o arrastra su marcador." : "Solo lectura: tu rol no puede mover escenas."}
           </p>
           <ul className="flex flex-col gap-1" data-testid="plan-scene-list">
@@ -102,10 +102,10 @@ function PlanEditor({ developmentId, plans, scenes }: { developmentId: string; p
                   aria-pressed={current?.id === scene.id}
                   data-testid={`plan-scene-${scene.slug}`}
                   onClick={() => setCurrentId(scene.id)}
-                  className={`flex w-full min-h-10 items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-left text-sm ${current?.id === scene.id ? "border-blue-600 bg-blue-50" : "border-gray-200 bg-white hover:bg-gray-50"}`}
+                  className={`flex w-full min-h-10 items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-left text-sm ${current?.id === scene.id ? "border-syn-ice bg-syn-ice/15" : "border-line bg-syn-base hover:bg-syn-surface"}`}
                 >
                   <span>{scene.name}</span>
-                  <span className="text-xs text-gray-600">{scene.floorPlanPoint ? "ubicada" : "sin ubicar"}</span>
+                  <span className="text-xs text-ink-muted">{scene.floorPlanPoint ? "ubicada" : "sin ubicar"}</span>
                 </button>
                 {canWrite && scene.floorPlanPoint ? (
                   <Button variant="ghost" className="min-h-8 text-xs" onClick={() => setPoint(scene.id, null)} data-testid={`plan-clear-${scene.slug}`}>
@@ -116,7 +116,7 @@ function PlanEditor({ developmentId, plans, scenes }: { developmentId: string; p
             ))}
           </ul>
         </Card>
-        <Card title="Plano" actions={savedAt ? <span role="status" data-testid="plan-saved" className="text-xs text-green-800">Guardado {savedAt}</span> : undefined}>
+        <Card title="Plano" actions={savedAt ? <span role="status" data-testid="plan-saved" className="text-xs text-success">Guardado {savedAt}</span> : undefined}>
           <ErrorBanner error={save.error} testId="plan-error" />
           <div className="mx-auto max-w-[900px]" data-testid="plan-editor">
             <FloorPlanMap

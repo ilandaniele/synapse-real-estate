@@ -23,7 +23,7 @@ export function StatusBadge({ status, locale = DEFAULT_LOCALE, className }: Stat
         padding: "2px 10px",
         fontSize: 12,
         fontWeight: 600,
-        color: "#111827",
+        color: "var(--status-badge-ink, #111827)",
         background: `${meta.color}26`,
         border: `1px solid ${meta.color}`,
       }}

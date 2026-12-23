@@ -1,6 +1,6 @@
 import { LogIn, MapPin, Phone } from "lucide-react";
 import { SYNAPSE_OFFICES, SYNAPSE_WHATSAPP, SYNAPSE_WHATSAPP_LABEL } from "@/lib/synapse-site";
-import { SynapseLogo } from "./SynapseLogo";
+import { SynapseLogo } from "@synapse/ui";
 import { SYNAPSE_NAV } from "./nav";
 import { BTN_SECONDARY } from "./styles";
 

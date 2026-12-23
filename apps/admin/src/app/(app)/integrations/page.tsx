@@ -95,8 +95,8 @@ function CreateWebhookDialog({ onClose, onCreated }: { onClose: () => void; onCr
   if (create.data) {
     return (
       <Modal title="Webhook creado" onClose={onClose} testId="webhook-dialog">
-        <p className="text-sm text-gray-700">Copia el secreto ahora: no se volverá a mostrar. Úsalo para verificar la cabecera X-Synapse-Signature.</p>
-        <code className="mt-3 block break-all rounded-md bg-gray-100 p-3 text-sm" data-testid="webhook-secret">
+        <p className="text-sm text-ink-soft">Copia el secreto ahora: no se volverá a mostrar. Úsalo para verificar la cabecera X-Synapse-Signature.</p>
+        <code className="mt-3 block break-all rounded-md bg-syn-surface p-3 text-sm" data-testid="webhook-secret">
           {create.data.secret}
         </code>
         <div className="mt-4">

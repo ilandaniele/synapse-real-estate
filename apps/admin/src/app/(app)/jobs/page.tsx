@@ -11,11 +11,11 @@ import { formatDateTime, JOB_STATUS_LABELS } from "@/lib/format";
 import { Button, Card, ErrorBanner, PageHeader, QueryBoundary, TableShell, TD, TextAreaField, TH } from "@/components/ui";
 
 const BADGE: Record<JobStatus, string> = {
-  PENDING: "bg-gray-100 text-gray-800 border-gray-300",
-  PROCESSING: "bg-blue-100 text-blue-900 border-blue-300",
-  REQUIRES_REVIEW: "bg-amber-100 text-amber-900 border-amber-300",
-  COMPLETED: "bg-green-100 text-green-900 border-green-300",
-  FAILED: "bg-red-100 text-red-900 border-red-300",
+  PENDING: "bg-syn-surface text-ink border-line-strong",
+  PROCESSING: "bg-syn-ice/15 text-syn-ice border-syn-ice",
+  REQUIRES_REVIEW: "bg-warning/10 text-warning border-warning/40",
+  COMPLETED: "bg-success/10 text-success border-success/40",
+  FAILED: "bg-danger/10 text-danger border-danger/40",
 };
 
 function JobBadge({ status }: { status: JobStatus }) {
@@ -54,7 +54,7 @@ export default function JobsPage() {
     <>
       <PageHeader title="Procesos" description="Importaciones de GLB y panoramas. Los resultados con mapeos sugeridos requieren revisión manual." />
       {polling ? (
-        <p role="status" data-testid="jobs-polling" className="mb-3 text-sm text-gray-600">
+        <p role="status" data-testid="jobs-polling" className="mb-3 text-sm text-ink-muted">
           Hay procesos activos: la lista se actualiza cada 3 segundos.
         </p>
       ) : null}
@@ -76,7 +76,7 @@ export default function JobsPage() {
               </thead>
               <tbody>
                 {items.map((job, i) => (
-                  <tr key={job.id} data-testid={`job-row-${i}`} data-status={job.status} className={selectedId === job.id ? "bg-blue-50" : undefined}>
+                  <tr key={job.id} data-testid={`job-row-${i}`} data-status={job.status} className={selectedId === job.id ? "bg-syn-ice/15" : undefined}>
                     <td className={TD}>{job.kind}</td>
                     <td className={TD}>{job.assetId ? (filenameById.get(job.assetId) ?? job.assetId.slice(0, 8)) : "—"}</td>
                     <td className={TD}>
@@ -127,21 +127,21 @@ function JobDetail({ id }: { id: string }) {
             <div className="flex flex-col gap-3 text-sm" data-testid="job-detail">
               <div className="flex items-center justify-between gap-2">
                 <JobBadge status={j.status} />
-                <span className="text-xs text-gray-600">
+                <span className="text-xs text-ink-muted">
                   Intentos {j.attempts}/{MAX_JOB_ATTEMPTS}
                 </span>
               </div>
               {j.error ? (
-                <p role="alert" data-testid="job-error" className="rounded-md border border-red-300 bg-red-50 p-2 text-red-900">
+                <p role="alert" data-testid="job-error" className="rounded-md border border-danger/40 bg-danger/10 p-2 text-danger">
                   {j.error}
                 </p>
               ) : null}
               {j.logs.length > 0 ? (
                 <div>
                   <h3 className="mb-1 font-semibold">Registros</h3>
-                  <ul className="max-h-48 overflow-y-auto rounded-md border border-gray-200 bg-gray-50 p-2 font-mono text-xs" data-testid="job-logs">
+                  <ul className="max-h-48 overflow-y-auto rounded-md border border-line bg-syn-surface p-2 font-mono text-xs" data-testid="job-logs">
                     {j.logs.map((log, i) => (
-                      <li key={i} className={log.level === "error" ? "text-red-800" : log.level === "warn" ? "text-amber-800" : ""}>
+                      <li key={i} className={log.level === "error" ? "text-danger" : log.level === "warn" ? "text-warning" : ""}>
                         {new Date(log.at).toLocaleTimeString("es-ES")} [{log.level}] {log.message}
                       </li>
                     ))}
@@ -171,20 +171,20 @@ function JobDetail({ id }: { id: string }) {
                       ))}
                     </tbody>
                   </TableShell>
-                  <p className="mt-1 text-xs text-gray-600">Al aprobar solo se guardan las mallas con unidad coincidente.</p>
+                  <p className="mt-1 text-xs text-ink-muted">Al aprobar solo se guardan las mallas con unidad coincidente.</p>
                 </div>
               ) : null}
               {j.result ? (
                 <details>
                   <summary className="cursor-pointer font-semibold">Resultado (JSON)</summary>
-                  <pre data-testid="job-result" className="mt-1 max-h-64 overflow-auto rounded-md bg-gray-50 p-2 text-xs">
+                  <pre data-testid="job-result" className="mt-1 max-h-64 overflow-auto rounded-md bg-syn-surface p-2 text-xs">
                     {JSON.stringify(j.result, null, 2)}
                   </pre>
                 </details>
               ) : null}
               <ErrorBanner error={retry.error ?? review.error} testId="job-action-error" />
               {j.status === "REQUIRES_REVIEW" && canCreate ? (
-                <div className="flex flex-col gap-2 border-t border-gray-200 pt-3" data-testid="job-review">
+                <div className="flex flex-col gap-2 border-t border-line pt-3" data-testid="job-review">
                   <TextAreaField label="Nota de revisión (opcional)" maxLength={500} value={note} testId="job-review-note" onChange={(e) => setNote(e.target.value)} />
                   <div className="flex gap-2">
                     <Button variant="primary" disabled={review.isPending} onClick={() => review.mutate("approve")} data-testid="job-approve">
@@ -203,7 +203,7 @@ function JobDetail({ id }: { id: string }) {
                   </Button>
                 </div>
               ) : null}
-              {j.status === "FAILED" && !canRetry(j.status, j.attempts) ? <p className="text-xs text-gray-600">Sin reintentos disponibles: sube de nuevo el archivo corregido.</p> : null}
+              {j.status === "FAILED" && !canRetry(j.status, j.attempts) ? <p className="text-xs text-ink-muted">Sin reintentos disponibles: sube de nuevo el archivo corregido.</p> : null}
             </div>
           );
         }}

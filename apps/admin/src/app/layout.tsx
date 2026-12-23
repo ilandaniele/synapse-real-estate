@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { SYNAPSE_FONTS } from "./fonts";
 import { Providers } from "./providers";
 import "./globals.css";
 
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="es" className={SYNAPSE_FONTS}>
       <body>
         <Providers>{children}</Providers>
       </body>

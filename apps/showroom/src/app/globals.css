@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "../../../../packages/ui/src/synapse-palette.css";
+@source "../../../../packages/ui/src";
 
 @theme {
   --font-system: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
@@ -9,14 +11,6 @@
   --color-ink: #0b1220;
   --color-sand: #f6f3ec;
   --color-brass: #d9b46a;
-  --color-syn-base: #28292a;
-  --color-syn-deep: #222324;
-  --color-syn-night: #1c1d1e;
-  --color-syn-surface: #353739;
-  --color-syn-raised: #404245;
-  --color-syn-fog: #9ba3ab;
-  --color-syn-ice: #a7cbe4;
-  --color-syn-steel: #4e7a9b;
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }
 

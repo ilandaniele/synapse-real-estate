@@ -17,8 +17,8 @@ export default function DashboardPage() {
             <Card title="Unidades por estado">
               <ul className="grid grid-cols-2 gap-3">
                 {UNIT_STATUSES.map((status) => (
-                  <li key={status} className="rounded-md border border-gray-200 p-3" data-testid={`dash-units-${status}`}>
-                    <div className="flex items-center gap-2 text-sm text-gray-700">
+                  <li key={status} className="rounded-md border border-line p-3" data-testid={`dash-units-${status}`}>
+                    <div className="flex items-center gap-2 text-sm text-ink-soft">
                       <span aria-hidden="true" className="inline-block size-2.5 rounded-full" style={{ background: STATUS_META[status].color }} />
                       {STATUS_META[status].label}
                     </div>
@@ -31,7 +31,7 @@ export default function DashboardPage() {
               <div className="text-4xl font-semibold" data-testid="dash-leads">
                 {data.leadsLast30Days}
               </div>
-              <Link href="/leads" className="mt-2 inline-block text-sm text-blue-700 underline">
+              <Link href="/leads" className="mt-2 inline-block text-sm text-syn-ice underline">
                 Ver leads
               </Link>
             </Card>
@@ -40,12 +40,12 @@ export default function DashboardPage() {
                 <p data-testid="dash-publication">
                   <strong>{data.lastPublication.developmentName}</strong> · versión {data.lastPublication.version}
                   <br />
-                  <span className="text-sm text-gray-600">
+                  <span className="text-sm text-ink-muted">
                     {formatDateTime(data.lastPublication.publishedAt)} por {data.lastPublication.publishedBy}
                   </span>
                 </p>
               ) : (
-                <p className="text-sm text-gray-600" data-testid="dash-publication">
+                <p className="text-sm text-ink-muted" data-testid="dash-publication">
                   Todavía no se ha publicado ningún desarrollo.
                 </p>
               )}
@@ -53,13 +53,13 @@ export default function DashboardPage() {
             <Card title="Procesos por estado">
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {JOB_STATUSES.map((status) => (
-                  <li key={status} className="rounded-md border border-gray-200 p-3" data-testid={`dash-jobs-${status}`}>
-                    <div className="text-sm text-gray-700">{JOB_STATUS_LABELS[status]}</div>
+                  <li key={status} className="rounded-md border border-line p-3" data-testid={`dash-jobs-${status}`}>
+                    <div className="text-sm text-ink-soft">{JOB_STATUS_LABELS[status]}</div>
                     <div className="text-2xl font-semibold">{data.jobsByStatus[status] ?? 0}</div>
                   </li>
                 ))}
               </ul>
-              <Link href="/jobs" className="mt-2 inline-block text-sm text-blue-700 underline">
+              <Link href="/jobs" className="mt-2 inline-block text-sm text-syn-ice underline">
                 Ver procesos
               </Link>
             </Card>

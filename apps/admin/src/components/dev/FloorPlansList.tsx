@@ -30,7 +30,7 @@ export function FloorPlansList({ developmentId }: { developmentId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-gray-600">Planos del mini-mapa «Ir a un punto» del tour.</p>
+        <p className="text-sm text-ink-muted">Planos del mini-mapa «Ir a un punto» del tour.</p>
         {createButton}
       </div>
       <QueryBoundary

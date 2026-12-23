@@ -8,6 +8,7 @@ import { LoginInput, type AuthProviders, type SessionUser } from "@synapse/contr
 import { GoogleSignInButton } from "@synapse/ui";
 import { api, errorMessage, ApiRequestError } from "@/lib/api";
 import { keys } from "@/lib/queries";
+import { AuthPage } from "@/components/AuthCard";
 import { Button, TextField } from "@/components/ui";
 
 function loginErrorMessage(error: Error | null, unauthorizedText: string): string | null {
@@ -58,26 +59,26 @@ export default function LoginPage() {
     (googleUnavailable ? "No se pudo cargar el acceso con Google. Entrá con tu email y contraseña." : null);
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
-      <form onSubmit={onSubmit} noValidate className="w-full max-w-sm rounded-lg border border-gray-200 bg-white p-6 shadow-sm" aria-labelledby="login-title">
+    <AuthPage>
+      <form onSubmit={onSubmit} noValidate className="w-full max-w-sm rounded-lg border border-line bg-syn-base p-6 shadow-sm" aria-labelledby="login-title">
         <h1 id="login-title" className="mb-1 text-xl font-semibold">
-          Backoffice Synapse
+          Portal para usuarios
         </h1>
-        <p className="mb-4 text-sm text-gray-600">Accede con tu cuenta de la inmobiliaria.</p>
+        <p className="mb-4 text-sm text-ink-muted">Accede con tu cuenta de la inmobiliaria.</p>
         <div className="flex flex-col gap-3">
           <TextField label="Email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} testId="login-email" />
           <TextField label="Contraseña" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} testId="login-password" />
           {message ? (
-            <p role="alert" data-testid="login-error" className="rounded-md border border-red-300 bg-red-50 p-2 text-sm text-red-900">
+            <p role="alert" data-testid="login-error" className="rounded-md border border-danger/40 bg-danger/10 p-2 text-sm text-danger">
               {message}
             </p>
           ) : null}
-          <Button type="submit" variant="primary" disabled={login.isPending} data-testid="login-submit">
+          <Button type="submit" variant="primary" disabled={login.isPending || googleLogin.isPending} data-testid="login-submit">
             {login.isPending ? "Entrando…" : "Entrar"}
           </Button>
           {googleClientId ? (
             <>
-              <p className="text-center text-xs text-gray-500">o</p>
+              <p className="text-center text-xs text-ink-muted">o</p>
               <GoogleSignInButton
                 clientId={googleClientId}
                 onCredential={(credential) => {
@@ -86,14 +87,15 @@ export default function LoginPage() {
                   googleLogin.mutate(credential);
                 }}
                 onError={() => setGoogleUnavailable(true)}
+                pending={googleLogin.isPending || googleLogin.isSuccess}
               />
             </>
           ) : null}
-          <Link href="/forgot-password" className="text-sm text-blue-700 hover:underline" data-testid="login-forgot">
+          <Link href="/forgot-password" className="text-sm text-syn-ice hover:underline" data-testid="login-forgot">
             ¿Olvidaste tu contraseña?
           </Link>
         </div>
       </form>
-    </main>
+    </AuthPage>
   );
 }

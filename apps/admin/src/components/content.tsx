@@ -69,10 +69,10 @@ export function ImageField({
   const shown = previewUrl ?? currentUrl;
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={inputId} className="text-sm font-medium text-gray-800">
+      <label htmlFor={inputId} className="text-sm font-medium text-ink">
         {label}
       </label>
-      {shown ? <img src={shown} alt="" data-testid={`${testId}-preview`} className="max-h-40 w-fit rounded border border-gray-200 object-contain" /> : null}
+      {shown ? <img src={shown} alt="" data-testid={`${testId}-preview`} className="max-h-40 w-fit rounded border border-line object-contain" /> : null}
       <input
         id={inputId}
         type="file"
@@ -85,10 +85,10 @@ export function ImageField({
           onFile(e.target.files?.[0] ?? null);
         }}
       />
-      <span className="text-xs text-gray-500">JPG, PNG, WebP o SVG.{currentUrl ? " Déjalo vacío para conservar la imagen actual." : ""}</span>
+      <span className="text-xs text-ink-muted">JPG, PNG, WebP o SVG.{currentUrl ? " Déjalo vacío para conservar la imagen actual." : ""}</span>
       {progress !== null ? <progress value={progress} max={1} aria-label="Progreso de subida" className="w-full" /> : null}
       {error || fileError ? (
-        <p role="alert" data-testid={`${testId}-error`} className="text-sm text-red-700">
+        <p role="alert" data-testid={`${testId}-error`} className="text-sm text-danger">
           {error || fileError}
         </p>
       ) : null}
@@ -141,10 +141,10 @@ export function ConfirmDelete({
   const [confirming, setConfirming] = useState(false);
   const del = useMutation({ mutationFn: remove, onSuccess: onDeleted });
   return (
-    <div className="mt-5 flex flex-col gap-2 border-t border-gray-200 pt-4">
+    <div className="mt-5 flex flex-col gap-2 border-t border-line pt-4">
       <ErrorBanner error={del.error} testId={`${testId}-error`} />
       {confirming ? (
-        <div role="alertdialog" aria-label={`Confirmar borrado de ${subject}`} className="flex flex-wrap items-center gap-2 rounded-md border border-red-300 bg-red-50 p-3 text-sm">
+        <div role="alertdialog" aria-label={`Confirmar borrado de ${subject}`} className="flex flex-wrap items-center gap-2 rounded-md border border-danger/40 bg-danger/10 p-3 text-sm">
           <span>¿Borrar {subject}? Esta acción no se puede deshacer.</span>
           <Button variant="danger" disabled={del.isPending} onClick={() => del.mutate()} data-testid={`${testId}-confirm`}>
             Sí, borrar

@@ -186,13 +186,13 @@ function LeadsView() {
 function LeadDrawer({ id, onClose }: { id: string; onClose: () => void }) {
   const lead = useQuery({ queryKey: keys.lead(id), queryFn: () => api<Lead>(`/admin/leads/${id}`) });
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-black/40" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className="fixed inset-0 z-40 flex justify-end bg-black/60" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <aside
         role="dialog"
         aria-modal="true"
         aria-label="Detalle del lead"
         data-testid="lead-drawer"
-        className="h-full w-full max-w-md overflow-y-auto bg-white p-5 shadow-xl"
+        className="h-full w-full max-w-md overflow-y-auto bg-syn-base p-5 shadow-xl"
         onKeyDown={(e) => e.key === "Escape" && onClose()}
       >
         <div className="mb-4 flex items-center justify-between">
@@ -204,33 +204,33 @@ function LeadDrawer({ id, onClose }: { id: string; onClose: () => void }) {
         <QueryBoundary query={lead}>
           {(l) => (
             <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-2 text-sm">
-              <dt className="font-medium text-gray-700">Nombre</dt>
+              <dt className="font-medium text-ink-soft">Nombre</dt>
               <dd>{l.name}</dd>
-              <dt className="font-medium text-gray-700">Email</dt>
+              <dt className="font-medium text-ink-soft">Email</dt>
               <dd>{l.email}</dd>
-              <dt className="font-medium text-gray-700">Teléfono</dt>
+              <dt className="font-medium text-ink-soft">Teléfono</dt>
               <dd>{l.phone ?? "—"}</dd>
-              <dt className="font-medium text-gray-700">Tipo</dt>
+              <dt className="font-medium text-ink-soft">Tipo</dt>
               <dd data-testid="lead-drawer-kind">{KIND_LABELS[l.kind]}</dd>
               {l.valuation ? (
                 <>
-                  <dt className="font-medium text-gray-700">Dirección</dt>
+                  <dt className="font-medium text-ink-soft">Dirección</dt>
                   <dd>{l.valuation.address}</dd>
-                  <dt className="font-medium text-gray-700">Propiedad</dt>
+                  <dt className="font-medium text-ink-soft">Propiedad</dt>
                   <dd>{PROPERTY_TYPE_LABELS.es[l.valuation.propertyType]}</dd>
-                  <dt className="font-medium text-gray-700">Superficie</dt>
+                  <dt className="font-medium text-ink-soft">Superficie</dt>
                   <dd>{l.valuation.area} m²</dd>
-                  <dt className="font-medium text-gray-700">Dormitorios</dt>
+                  <dt className="font-medium text-ink-soft">Dormitorios</dt>
                   <dd>{l.valuation.bedrooms ?? "—"}</dd>
                 </>
               ) : null}
-              <dt className="font-medium text-gray-700">Unidad</dt>
+              <dt className="font-medium text-ink-soft">Unidad</dt>
               <dd>{l.unitCode ?? "—"}</dd>
-              <dt className="font-medium text-gray-700">Origen</dt>
+              <dt className="font-medium text-ink-soft">Origen</dt>
               <dd>{l.source}</dd>
-              <dt className="font-medium text-gray-700">Recibido</dt>
+              <dt className="font-medium text-ink-soft">Recibido</dt>
               <dd>{formatDateTime(l.createdAt)}</dd>
-              <dt className="font-medium text-gray-700">Mensaje</dt>
+              <dt className="font-medium text-ink-soft">Mensaje</dt>
               <dd className="whitespace-pre-wrap">{l.message ?? "—"}</dd>
             </dl>
           )}

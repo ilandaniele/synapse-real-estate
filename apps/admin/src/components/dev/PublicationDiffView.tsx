@@ -37,15 +37,15 @@ export function PublicationDiffView({ developmentId, from, to }: { developmentId
       {(d) => (
         <ul className="flex flex-col gap-2 text-sm" data-testid="publication-diff">
           {d.changes.map((c) => (
-            <li key={`${c.section}-${c.id}`} className="rounded-md border border-gray-200 p-2" data-testid={`diff-${c.section}-${c.kind}`}>
+            <li key={`${c.section}-${c.id}`} className="rounded-md border border-line p-2" data-testid={`diff-${c.section}-${c.kind}`}>
               <p>
                 <span className="font-medium">{KIND_LABELS[c.kind]}</span> · {SECTION_LABELS[c.section]} · {c.label}
               </p>
               {c.fields.length > 0 ? (
-                <ul className="mt-1 pl-4 text-gray-700">
+                <ul className="mt-1 pl-4 text-ink-soft">
                   {c.fields.map((f) => (
                     <li key={f.field}>
-                      <code className="rounded bg-gray-100 px-1">{f.field}</code>: {formatValue(f.before)} → {formatValue(f.after)}
+                      <code className="rounded bg-syn-surface px-1">{f.field}</code>: {formatValue(f.before)} → {formatValue(f.after)}
                     </li>
                   ))}
                 </ul>

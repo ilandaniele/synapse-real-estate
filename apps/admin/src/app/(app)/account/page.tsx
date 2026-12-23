@@ -53,25 +53,27 @@ export default function AccountPage() {
   return (
     <>
       <PageHeader title="Mi cuenta" description={`${user.email} · ${ROLE_LABELS[user.role]} · ${user.organizationName}`} />
-      <Card title="Cambiar contraseña">
-        <form onSubmit={submit} noValidate className="flex max-w-md flex-col gap-3" data-testid="password-form">
-          <TextField label="Contraseña actual" type="password" autoComplete="current-password" value={currentPassword} error={errors.currentPassword} testId="password-current" onChange={(e) => setCurrentPassword(e.target.value)} />
-          <TextField label="Nueva contraseña" type="password" autoComplete="new-password" value={newPassword} error={errors.newPassword} hint="Mínimo 12 caracteres." testId="password-new" onChange={(e) => setNewPassword(e.target.value)} />
-          <TextField label="Repite la nueva contraseña" type="password" autoComplete="new-password" value={confirmation} error={errors.confirmation} testId="password-confirm" onChange={(e) => setConfirmation(e.target.value)} />
-          <ErrorBanner error={passwordError(change.error)} testId="password-error" />
-          {change.isSuccess ? (
-            <p role="status" data-testid="password-saved" className="text-sm text-green-800">
-              Contraseña actualizada. Se cerraron tus otras sesiones.
-            </p>
-          ) : null}
-          <div>
-            <Button type="submit" variant="primary" disabled={change.isPending} data-testid="password-save">
-              {change.isPending ? "Guardando…" : "Cambiar contraseña"}
-            </Button>
-          </div>
-        </form>
-      </Card>
-      {canManageOrganization ? <OrganizationBrandingCard /> : null}
+      <div className="flex flex-col gap-4">
+        <Card title="Cambiar contraseña">
+          <form onSubmit={submit} noValidate className="flex max-w-md flex-col gap-3" data-testid="password-form">
+            <TextField label="Contraseña actual" type="password" autoComplete="current-password" value={currentPassword} error={errors.currentPassword} testId="password-current" onChange={(e) => setCurrentPassword(e.target.value)} />
+            <TextField label="Nueva contraseña" type="password" autoComplete="new-password" value={newPassword} error={errors.newPassword} hint="Mínimo 12 caracteres." testId="password-new" onChange={(e) => setNewPassword(e.target.value)} />
+            <TextField label="Repite la nueva contraseña" type="password" autoComplete="new-password" value={confirmation} error={errors.confirmation} testId="password-confirm" onChange={(e) => setConfirmation(e.target.value)} />
+            <ErrorBanner error={passwordError(change.error)} testId="password-error" />
+            {change.isSuccess ? (
+              <p role="status" data-testid="password-saved" className="text-sm text-success">
+                Contraseña actualizada. Se cerraron tus otras sesiones.
+              </p>
+            ) : null}
+            <div>
+              <Button type="submit" variant="primary" disabled={change.isPending} data-testid="password-save">
+                {change.isPending ? "Guardando…" : "Cambiar contraseña"}
+              </Button>
+            </div>
+          </form>
+        </Card>
+        {canManageOrganization ? <OrganizationBrandingCard /> : null}
+      </div>
     </>
   );
 }

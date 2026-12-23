@@ -93,7 +93,7 @@ function AcceptForm({ token, invitation }: { token: string; invitation: Invitati
         <Button type="submit" variant="primary" disabled={accept.isPending} data-testid="invite-submit">
           {accept.isPending ? "Creando cuenta…" : "Crear cuenta"}
         </Button>
-        <Link href="/login" className="text-sm text-blue-700 hover:underline">
+        <Link href="/login" className="text-sm text-syn-ice hover:underline">
           Ya tengo cuenta
         </Link>
       </form>

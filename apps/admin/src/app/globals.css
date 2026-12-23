@@ -1,16 +1,53 @@
 @import "tailwindcss";
+@import "../../../../packages/ui/src/synapse-palette.css";
+@source "../../../../packages/ui/src";
+
+@theme inline {
+  --font-sans: var(--font-synapse-sans), "Segoe UI", system-ui, sans-serif;
+  --font-heading: var(--font-synapse-heading), "Segoe UI", system-ui, sans-serif;
+}
+
+@theme {
+  --color-ink: #f1f3f5;
+  --color-ink-soft: #d5dade;
+  --color-ink-muted: #b0b8c0;
+  --color-line: #404245;
+  --color-line-strong: #6d747b;
+  --color-danger: #ffb3aa;
+  --color-success: #a3dcb4;
+  --color-warning: #f0cf8e;
+}
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
+  accent-color: var(--color-syn-ice);
+  --status-badge-ink: var(--color-ink);
 }
 
 body {
-  background: #f4f5f7;
-  color: #111827;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--color-syn-night);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+:is(h1, h2, h3) {
+  font-family: var(--font-heading);
+}
+
+::selection {
+  background: var(--color-syn-steel);
+  color: #fff;
+}
+
+::placeholder {
+  color: var(--color-syn-fog);
 }
 
 :focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-syn-ice);
   outline-offset: 2px;
+}
+
+table {
+  font-variant-numeric: tabular-nums;
 }

@@ -296,3 +296,13 @@ Formato corto: contexto, decisión, consecuencias. Estado: Aceptada salvo indica
 - **Consecuencias**: cambia el color, no la forma ni la textura; otro modelo de mueble necesita un render nuevo. Las
   fotos 360 subidas a mano no tienen máscara y no muestran el botón. La variante se ve en el sitio al publicar. Un
   tour nuevo necesita correr el script, y `panos/mascaras/` se sube al servidor con el resto de `panos/`.
+
+## ADR-031 El comprador prueba colores y el admin usa la identidad de Synapse
+- **Contexto**: solo la inmobiliaria podía cambiar materiales, y el admin no se parecía a la página de Synapse.
+- **Decisión**: el recorrido 360 tiene «Cambiar colores» en las vistas con máscaras (ADR-030). Se pinta en el
+  navegador del visitante (4096 px con mouse, 2048 px en pantallas táctiles), se mantiene al pasar de ambiente y no se
+  guarda ni se envía. Las máscaras se descargan recién al abrir el panel. La lógica es una sola, en
+  `packages/tour-engine`, para el admin y el sitio. La paleta y el logo de Synapse están en `packages/ui` y los usan
+  la página de Synapse y el admin; los sitios de venta conservan la marca de cada inmobiliaria.
+- **Consecuencias**: al recargar la página se vuelve al original. Para dejar un color fijo, la inmobiliaria lo guarda
+  como variante desde el admin.

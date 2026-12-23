@@ -164,14 +164,14 @@ function EditorBody({ scene, preview, onTogglePreview, onNavigate }: { scene: Sc
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="mb-1 text-sm">
-            <Link href={`/developments/${scene.developmentId}`} className="text-blue-700 underline" data-testid="scene-back">
+            <Link href={`/developments/${scene.developmentId}`} className="text-syn-ice underline" data-testid="scene-back">
               ← Volver al desarrollo
             </Link>
           </p>
           <h1 className="text-2xl font-semibold" data-testid="scene-title">
             {scene.name}
           </h1>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-ink-muted">
             {preview ? "Vista previa: navega por los hotspots como lo haría un visitante." : "Edición: haz clic en el panorama para crear un hotspot; arrastra para moverlo."}
           </p>
         </div>
@@ -184,15 +184,15 @@ function EditorBody({ scene, preview, onTogglePreview, onNavigate }: { scene: Sc
           </Button>
         </div>
       </div>
-      {!canWrite ? <p className="text-sm text-gray-600">Solo lectura: tu rol no puede editar hotspots.</p> : null}
+      {!canWrite ? <p className="text-sm text-ink-muted">Solo lectura: tu rol no puede editar hotspots.</p> : null}
       <ErrorBanner error={saveView.error} testId="initial-view-error" />
       {savedView ? (
-        <p role="status" data-testid="initial-view-saved" className="text-sm text-green-800">
+        <p role="status" data-testid="initial-view-saved" className="text-sm text-success">
           Vista inicial guardada (yaw {Math.round(radToDeg(savedView.yaw))}°, pitch {Math.round(radToDeg(savedView.pitch))}°, fov {Math.round(radToDeg(savedView.fov))}°).
         </p>
       ) : null}
       <div className="grid gap-4 lg:grid-cols-[1fr_22rem]">
-        <div data-testid="hotspot-editor" data-mode={editing ? "edit" : "preview"} className="overflow-hidden rounded-lg border border-gray-300 bg-black">
+        <div data-testid="hotspot-editor" data-mode={editing ? "edit" : "preview"} className="overflow-hidden rounded-lg border border-line-strong bg-black">
           <PanoramaViewer
             ref={viewerRef}
             className="block h-[70vh] min-h-[320px] w-full"
@@ -215,7 +215,7 @@ function EditorBody({ scene, preview, onTogglePreview, onNavigate }: { scene: Sc
         <div className="flex flex-col gap-4">
           <Card title={`Hotspots (${scene.hotspots.length})`}>
             {scene.hotspots.length === 0 && !draft ? (
-              <p className="text-sm text-gray-600" data-testid="hotspots-empty">
+              <p className="text-sm text-ink-muted" data-testid="hotspots-empty">
                 Esta escena no tiene hotspots. {canWrite ? "Haz clic en el panorama para crear el primero." : ""}
               </p>
             ) : (
@@ -231,10 +231,10 @@ function EditorBody({ scene, preview, onTogglePreview, onNavigate }: { scene: Sc
                         setSelectedId(h.id);
                         viewerRef.current?.lookAt({ yaw: h.yaw, pitch: h.pitch }, 400);
                       }}
-                      className={`flex w-full min-h-10 items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-left text-sm ${selectedId === h.id ? "border-blue-600 bg-blue-50" : "border-gray-200 bg-white hover:bg-gray-50"}`}
+                      className={`flex w-full min-h-10 items-center justify-between gap-2 rounded-md border px-3 py-1.5 text-left text-sm ${selectedId === h.id ? "border-syn-ice bg-syn-ice/15" : "border-line bg-syn-base hover:bg-syn-surface"}`}
                     >
                       <span>{h.label}</span>
-                      <span className="text-xs text-gray-600">{h.type === "NAVIGATION" ? "Navegación" : "Info"}</span>
+                      <span className="text-xs text-ink-muted">{h.type === "NAVIGATION" ? "Navegación" : "Info"}</span>
                     </button>
                   </li>
                 ))}
@@ -245,10 +245,10 @@ function EditorBody({ scene, preview, onTogglePreview, onNavigate }: { scene: Sc
                       data-testid={`hotspot-item-${scene.hotspots.length}`}
                       data-draft="true"
                       aria-pressed
-                      className="flex w-full min-h-10 items-center justify-between gap-2 rounded-md border border-dashed border-blue-600 bg-blue-50 px-3 py-1.5 text-left text-sm"
+                      className="flex w-full min-h-10 items-center justify-between gap-2 rounded-md border border-dashed border-syn-ice bg-syn-ice/15 px-3 py-1.5 text-left text-sm"
                     >
                       <span>Nuevo hotspot</span>
-                      <span className="text-xs text-gray-600">sin guardar</span>
+                      <span className="text-xs text-ink-muted">sin guardar</span>
                     </button>
                   </li>
                 ) : null}
@@ -285,7 +285,7 @@ function EditorBody({ scene, preview, onTogglePreview, onNavigate }: { scene: Sc
                   onDelete={() => remove.mutate(selected.id)}
                 />
               ) : (
-                <p className="text-sm text-gray-600" data-testid="hotspot-hint">
+                <p className="text-sm text-ink-muted" data-testid="hotspot-hint">
                   Selecciona un hotspot de la lista o del panorama, o haz clic en el panorama para crear uno nuevo.
                 </p>
               )}
@@ -352,7 +352,7 @@ function HotspotForm({
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-3" data-testid="hotspot-form">
-      <p className="text-xs text-gray-600" data-testid="hotspot-position">
+      <p className="text-xs text-ink-muted" data-testid="hotspot-position">
         yaw {radToDeg(position.yaw).toFixed(1)}° · pitch {radToDeg(position.pitch).toFixed(1)}°
       </p>
       <SelectField label="Tipo" value={type} testId="hotspot-type-select" onChange={(e) => setType(e.target.value as HotspotType)}>

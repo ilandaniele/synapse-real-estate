@@ -53,7 +53,7 @@ export default function DevelopmentDetailPage() {
   return (
     <>
       <p className="mb-2 text-sm">
-        <Link href="/developments" className="text-blue-700 underline">
+        <Link href="/developments" className="text-syn-ice underline">
           ← Desarrollos
         </Link>
       </p>
@@ -61,7 +61,7 @@ export default function DevelopmentDetailPage() {
         {(dev) => (
           <>
             <PageHeader title={dev.name} description={`${dev.city} · ${dev.slug}`} />
-            <div role="tablist" aria-label="Secciones del desarrollo" onKeyDown={onKeyDown} className="mb-4 flex flex-wrap gap-1 border-b border-gray-200">
+            <div role="tablist" aria-label="Secciones del desarrollo" onKeyDown={onKeyDown} className="mb-4 flex flex-wrap gap-1 border-b border-line">
               {TABS.map((t) => (
                 <button
                   key={t.name}
@@ -76,7 +76,7 @@ export default function DevelopmentDetailPage() {
                   tabIndex={tab === t.name ? 0 : -1}
                   data-testid={`tab-${t.name}`}
                   onClick={() => setTab(t.name)}
-                  className={`-mb-px min-h-10 border-b-2 px-4 py-2 text-sm font-medium ${tab === t.name ? "border-blue-600 text-blue-800" : "border-transparent text-gray-700 hover:text-gray-900"}`}
+                  className={`-mb-px min-h-10 border-b-2 px-4 py-2 text-sm font-medium ${tab === t.name ? "border-syn-ice text-syn-ice" : "border-transparent text-ink-soft hover:text-ink"}`}
                 >
                   {t.label}
                 </button>

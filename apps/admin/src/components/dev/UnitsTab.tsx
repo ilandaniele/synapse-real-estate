@@ -38,7 +38,7 @@ export function UnitsTab({ developmentId, currency }: { developmentId: string; c
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-gray-600">Estado comercial, precios y mallas del masterplan de cada unidad.</p>
+        <p className="text-sm text-ink-muted">Estado comercial, precios y mallas del masterplan de cada unidad.</p>
         <div className="flex flex-wrap gap-2">
           {canWrite && !bulk && (units.data?.length ?? 0) > 0 ? (
             <Button onClick={() => setBulk(true)} data-testid="units-bulk-open">
@@ -86,7 +86,7 @@ export function UnitsTab({ developmentId, currency }: { developmentId: string; c
                   </td>
                   <td className={TD}>
                     <Price amount={unit.price} currency={unit.currency} />
-                    {!unit.priceVisible && <span className="ml-2 text-xs text-gray-500">(oculto: «Consultar»)</span>}
+                    {!unit.priceVisible && <span className="ml-2 text-xs text-ink-muted">(oculto: «Consultar»)</span>}
                   </td>
                   <td className={TD}>{unit.bedrooms}</td>
                   <td className={TD}>{unit.bathrooms}</td>
@@ -353,7 +353,7 @@ function StatusSection({ unit, canAvailability, onChanged }: { unit: Unit; canAv
   });
 
   return (
-    <fieldset className="mt-5 rounded-md border border-gray-200 p-3" data-testid="unit-status-section">
+    <fieldset className="mt-5 rounded-md border border-line p-3" data-testid="unit-status-section">
       <legend className="px-1 text-sm font-semibold">Estado comercial</legend>
       <p className="mb-2 flex items-center gap-2 text-sm">
         Estado actual: <StatusBadge status={current} />
@@ -379,7 +379,7 @@ function StatusSection({ unit, canAvailability, onChanged }: { unit: Unit; canAv
       <div className="mt-3 flex flex-col gap-2">
         <ErrorBanner error={change.error} testId="unit-status-error" />
         {change.isSuccess ? (
-          <p role="status" data-testid="unit-status-ok" className="text-sm text-green-800">
+          <p role="status" data-testid="unit-status-ok" className="text-sm text-success">
             Estado actualizado a {STATUS_META[saved ?? status].label}.
           </p>
         ) : null}

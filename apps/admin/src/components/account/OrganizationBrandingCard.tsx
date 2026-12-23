@@ -80,7 +80,7 @@ function BrandingForm({ organization }: { organization: Organization }) {
       ) : null}
       <ErrorBanner error={save.error} testId="org-brand-error" />
       {save.isSuccess ? (
-        <p role="status" data-testid="org-brand-saved" className="text-sm text-green-800">
+        <p role="status" data-testid="org-brand-saved" className="text-sm text-success">
           Marca actualizada.
         </p>
       ) : null}

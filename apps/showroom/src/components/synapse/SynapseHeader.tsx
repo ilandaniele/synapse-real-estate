@@ -1,5 +1,5 @@
 import { CircleUserRound } from "lucide-react";
-import { SynapseLogo } from "./SynapseLogo";
+import { SynapseLogo } from "@synapse/ui";
 import { SYNAPSE_NAV } from "./nav";
 import { BTN_SECONDARY } from "./styles";
 

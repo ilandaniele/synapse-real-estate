@@ -81,7 +81,7 @@ export function UnitsBulkEditor({ developmentId, units, onDone }: { developmentI
                 <td className={TD}>
                   <select
                     aria-label={`Estado de ${unit.code}`}
-                    className="rounded border border-gray-300 px-2 py-1"
+                    className="rounded border border-line-strong px-2 py-1"
                     value={draft.status}
                     data-testid={`bulk-status-${unit.code}`}
                     onChange={(e) => update(unit.id, { status: e.target.value as UnitStatus })}
@@ -99,7 +99,7 @@ export function UnitsBulkEditor({ developmentId, units, onDone }: { developmentI
                     aria-invalid={error ? true : undefined}
                     title={error}
                     inputMode="decimal"
-                    className={`w-36 rounded border px-2 py-1 ${error ? "border-red-600" : "border-gray-300"}`}
+                    className={`w-36 rounded border px-2 py-1 ${error ? "border-danger" : "border-line-strong"}`}
                     value={draft.price}
                     data-testid={`bulk-price-${unit.code}`}
                     onChange={(e) => update(unit.id, { price: e.target.value })}
@@ -118,7 +118,7 @@ export function UnitsBulkEditor({ developmentId, units, onDone }: { developmentI
                   {unit.buildingId && draft.floorLevel !== null ? (
                     <select
                       aria-label={`Piso de ${unit.code}`}
-                      className="rounded border border-gray-300 px-2 py-1"
+                      className="rounded border border-line-strong px-2 py-1"
                       value={draft.floorLevel}
                       data-testid={`bulk-floor-${unit.code}`}
                       onChange={(e) => update(unit.id, { floorLevel: Number(e.target.value) })}
@@ -130,7 +130,7 @@ export function UnitsBulkEditor({ developmentId, units, onDone }: { developmentI
                       ))}
                     </select>
                   ) : (
-                    <span className="text-gray-500">—</span>
+                    <span className="text-ink-muted">—</span>
                   )}
                 </td>
               </tr>

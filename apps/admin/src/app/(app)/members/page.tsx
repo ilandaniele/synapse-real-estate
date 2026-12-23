@@ -97,7 +97,7 @@ function MembersView() {
                         value={member.role}
                         disabled={changeRole.isPending}
                         data-testid="member-role"
-                        className="min-h-10 rounded-md border border-gray-300 bg-white px-2 text-sm"
+                        className="min-h-10 rounded-md border border-line-strong bg-syn-base px-2 text-sm"
                         onChange={(e) => changeRole.mutate({ id: member.id, role: e.target.value as Role })}
                       >
                         <RoleOptions />
@@ -186,7 +186,7 @@ function ResetLinkSection({ member }: { member: Member }) {
     mutationFn: () => api<PasswordResetLink>(`/admin/members/${member.id}/password-reset-link`, { method: "POST" }),
   });
   return (
-    <div className="mt-4 flex flex-col gap-2 border-t border-gray-200 pt-4">
+    <div className="mt-4 flex flex-col gap-2 border-t border-line pt-4">
       {issue.data ? (
         <CopyableLink
           label="Enlace para restablecer la contraseña"
@@ -210,10 +210,10 @@ function ManageMemberDialog({ member, onClose, onDeleted }: { member: Member; on
   const isSelf = useUser().email === member.email;
   return (
     <Modal title={member.email} onClose={onClose} testId="member-manage-dialog">
-      <p className="text-sm text-gray-700">
+      <p className="text-sm text-ink-soft">
         {member.name} · {ROLE_LABELS[member.role]}
       </p>
-      {isSelf ? <p className="mt-2 text-sm text-gray-600">Esta es tu cuenta: si te quitas, perderás el acceso.</p> : null}
+      {isSelf ? <p className="mt-2 text-sm text-ink-muted">Esta es tu cuenta: si te quitas, perderás el acceso.</p> : null}
       <ResetLinkSection member={member} />
       <ConfirmDelete
         subject={`a ${member.email} de la organización`}

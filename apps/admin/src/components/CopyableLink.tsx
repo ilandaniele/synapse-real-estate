@@ -14,7 +14,7 @@ export function CopyableLink({ label, link, hint, testId }: { label: string; lin
 
   return (
     <div className="flex flex-col gap-1" data-testid={testId}>
-      <label htmlFor={id} className="text-sm font-medium text-gray-800">
+      <label htmlFor={id} className="text-sm font-medium text-ink">
         {label}
       </label>
       <div className="flex gap-2">
@@ -23,14 +23,14 @@ export function CopyableLink({ label, link, hint, testId }: { label: string; lin
           readOnly
           value={link}
           data-testid={`${testId}-value`}
-          className="min-h-10 w-full rounded-md border border-gray-300 bg-gray-50 px-3 py-1.5 font-mono text-xs"
+          className="min-h-10 w-full rounded-md border border-line-strong bg-syn-surface px-3 py-1.5 font-mono text-xs"
           onFocus={(e) => e.currentTarget.select()}
         />
         <Button onClick={() => void copy()} data-testid={`${testId}-copy`}>
           {copied ? "Copiado" : "Copiar"}
         </Button>
       </div>
-      <p className="text-xs text-gray-600" aria-live="polite">
+      <p className="text-xs text-ink-muted" aria-live="polite">
         {hint}
       </p>
     </div>

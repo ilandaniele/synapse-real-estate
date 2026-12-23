@@ -3,11 +3,10 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Job, Scene } from "@synapse/contracts";
+import { loadMaskedPanorama, recoloredJpeg, type PartColors } from "@synapse/tour-engine";
 import { api } from "@/lib/api";
 import { slugifyText } from "@/lib/format";
-import { loadMaskedPanorama, recoloredJpeg } from "@/lib/masked-panorama";
 import { isActiveJob, keys } from "@/lib/queries";
-import type { PartColors } from "@/lib/recolor";
 import { uploadAsset } from "@/lib/upload";
 
 const OUTPUT_WIDTH = 4096;

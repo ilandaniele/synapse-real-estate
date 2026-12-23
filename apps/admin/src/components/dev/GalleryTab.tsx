@@ -29,7 +29,7 @@ export function GalleryTab({ developmentId }: { developmentId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-gray-600">Imágenes de la galería pública, de la promoción o de una unidad.</p>
+        <p className="text-sm text-ink-muted">Imágenes de la galería pública, de la promoción o de una unidad.</p>
         {createButton}
       </div>
       <QueryBoundary

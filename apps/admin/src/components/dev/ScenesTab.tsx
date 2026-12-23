@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { maskUrls } from "@synapse/tour-engine";
 import { SceneInput, type Asset, type Scene, type Unit } from "@synapse/contracts";
 import { degToRad, radToDeg } from "@synapse/domain";
 import { api } from "@/lib/api";
@@ -10,7 +11,6 @@ import { keys, useAssets, useScenes, useUnits } from "@/lib/queries";
 import { useCan } from "@/lib/session";
 import { apiFieldErrors, parseNumber, zodFieldErrors, type FieldErrors } from "@/lib/forms";
 import { slugifyText } from "@/lib/format";
-import { maskUrls } from "@/lib/recolor";
 import { Button, ErrorBanner, Modal, QueryBoundary, SelectField, TableShell, TD, TextField, TH } from "../ui";
 import { EnglishFields, useEnglishText } from "../EnglishFields";
 import { MaterialEditor } from "./MaterialEditor";
@@ -37,7 +37,7 @@ export function ScenesTab({ developmentId }: { developmentId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm text-gray-600">Panoramas equirrectangulares 2:1 del tour 360. Los hotspots se editan visualmente en cada escena.</p>
+        <p className="text-sm text-ink-muted">Panoramas equirrectangulares 2:1 del tour 360. Los hotspots se editan visualmente en cada escena.</p>
         {createButton}
       </div>
       <QueryBoundary
@@ -74,12 +74,12 @@ export function ScenesTab({ developmentId }: { developmentId: string }) {
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={scene.thumbnailUrl} alt="" width={80} height={45} className="h-[45px] w-20 rounded object-cover" />
                       ) : (
-                        <span className="text-xs text-gray-500">—</span>
+                        <span className="text-xs text-ink-muted">—</span>
                       )}
                     </td>
                     <td className={TD}>
                       {scene.name}
-                      {scene.variantLabel ? <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-xs text-amber-900">Material: {scene.variantLabel}</span> : null}
+                      {scene.variantLabel ? <span className="ml-2 rounded bg-warning/10 px-1.5 py-0.5 text-xs text-warning">Material: {scene.variantLabel}</span> : null}
                     </td>
                     <td className={TD}>
                       <code>{scene.slug}</code>
@@ -90,7 +90,7 @@ export function ScenesTab({ developmentId }: { developmentId: string }) {
                     <td className={TD}>{scene.floorPlanPoint ? "Ubicada" : "Sin ubicar"}</td>
                     <td className={TD}>
                       <div className="flex flex-wrap gap-2">
-                        <Link href={`/scenes/${scene.id}`} data-testid={`scene-editor-${scene.slug}`} className="inline-flex min-h-10 items-center rounded-md border border-gray-300 bg-white px-3 text-sm font-medium hover:bg-gray-100">
+                        <Link href={`/scenes/${scene.id}`} data-testid={`scene-editor-${scene.slug}`} className="inline-flex min-h-10 items-center rounded-md border border-line-strong bg-syn-base px-3 text-sm font-medium hover:bg-syn-surface">
                           Editor de hotspots
                         </Link>
                         {canWrite ? (
@@ -277,12 +277,12 @@ function SceneDialog({ developmentId, target, units, scenes, sceneCount, onClose
           placeholder={scene?.panoramaUrl}
           onChange={(e) => setPanoramaUrl(e.target.value)}
         />
-        <fieldset className="grid gap-3 rounded-md border border-gray-200 p-3 md:col-span-2 md:grid-cols-3">
+        <fieldset className="grid gap-3 rounded-md border border-line p-3 md:col-span-2 md:grid-cols-3">
           <legend className="px-1 text-sm font-semibold">Vista inicial (grados)</legend>
           <TextField label="Yaw (−180 a 180)" inputMode="decimal" value={yaw} error={errors["initialView.yaw"]} testId="scene-field-yaw" onChange={(e) => { setViewTouched(true); setYaw(e.target.value); }} />
           <TextField label="Pitch (−90 a 90)" inputMode="decimal" value={pitch} error={errors["initialView.pitch"]} testId="scene-field-pitch" onChange={(e) => { setViewTouched(true); setPitch(e.target.value); }} />
           <TextField label="FOV (17 a 126)" inputMode="decimal" value={fov} error={errors["initialView.fov"]} testId="scene-field-fov" onChange={(e) => { setViewTouched(true); setFov(e.target.value); }} />
-          <p className="text-xs text-gray-500 md:col-span-3">También puedes fijarla visualmente con «Guardar vista inicial» en el editor de hotspots.</p>
+          <p className="text-xs text-ink-muted md:col-span-3">También puedes fijarla visualmente con «Guardar vista inicial» en el editor de hotspots.</p>
         </fieldset>
         <div className="flex flex-col gap-2 md:col-span-2">
           <ErrorBanner error={save.error} testId="scene-form-error" />
@@ -316,7 +316,7 @@ function DeleteScene({ sceneId, developmentId, onDeleted }: { sceneId: string; d
     );
   }
   return (
-    <span role="alertdialog" aria-label="Confirmar borrado de escena" className="inline-flex flex-wrap items-center gap-2 rounded-md border border-red-300 bg-red-50 p-2 text-sm">
+    <span role="alertdialog" aria-label="Confirmar borrado de escena" className="inline-flex flex-wrap items-center gap-2 rounded-md border border-danger/40 bg-danger/10 p-2 text-sm">
       Se borrarán también sus hotspots.
       <Button variant="danger" disabled={del.isPending} onClick={() => del.mutate()} data-testid="scene-delete-confirm">
         Sí, borrar

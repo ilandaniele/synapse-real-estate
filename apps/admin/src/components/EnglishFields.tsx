@@ -42,9 +42,9 @@ export function EnglishFields({
   testId: string;
 }) {
   return (
-    <fieldset className="grid gap-3 rounded-md border border-gray-200 p-3 md:col-span-2 md:grid-cols-2" data-testid={testId}>
+    <fieldset className="grid gap-3 rounded-md border border-line p-3 md:col-span-2 md:grid-cols-2" data-testid={testId}>
       <legend className="px-1 text-sm font-semibold">Inglés</legend>
-      <p className="text-xs text-gray-500 md:col-span-2">Opcional. Quien navega en inglés ve el texto en español en los campos que quedan vacíos.</p>
+      <p className="text-xs text-ink-muted md:col-span-2">Opcional. Quien navega en inglés ve el texto en español en los campos que quedan vacíos.</p>
       {fields.map(({ name, label, multiline }) => {
         const props = {
           label,
