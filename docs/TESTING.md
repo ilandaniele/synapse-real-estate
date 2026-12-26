@@ -3,6 +3,20 @@
 Every number in this document comes from a real run on the development machine (Windows 11, Node 24,
 pnpm 9.15.9) on 2026-11-15. Nothing here is projected.
 
+## Continuous integration
+
+`.github/workflows/tests.yml` runs on every push to any branch: build, typecheck and unit/integration tests in one
+job, and the E2E suite split in three shards, each with its own database.
+
+- Packages are tested one at a time (`--workspace-concurrency=1`): the runner is small and the parallel run timed out.
+- The demo assets are generated once and cached until `packages/assets`, `packages/cubemap`, the public models or the
+  brand files change.
+- The Blender renders are not in git, so `tests/minimal-duplex-tour.mjs` builds a one-room duplex tour from the
+  generated living panorama. It does nothing when the real tour is already on disk.
+- The `@visual` screenshots are left out: their references were taken on Windows. Run them locally with
+  `pnpm --filter @synapse/e2e test:visual`.
+- When a shard fails, its Playwright report is attached to the run for 7 days.
+
 ## Suites
 
 | Suite | Command | Tool | What it covers |

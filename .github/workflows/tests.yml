@@ -1,0 +1,71 @@
+name: Tests
+
+on: push
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NEXT_TELEMETRY_DISABLED: "1"
+
+jobs:
+  verificar:
+    name: Build, tipos y tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm -r --workspace-concurrency=1 --filter '!@synapse/e2e' test
+
+  assets:
+    name: Assets de demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        id: demo
+        with:
+          path: storage/demo
+          key: &demo-key demo-${{ hashFiles('packages/assets/**', 'packages/cubemap/**', 'apps/showroom/public/models/**', 'docs/marca/**') }}
+      - if: steps.demo.outputs.cache-hit != 'true'
+        uses: ./.github/actions/setup
+      - if: steps.demo.outputs.cache-hit != 'true'
+        run: pnpm assets:generate
+
+  e2e:
+    name: E2E ${{ matrix.parte }}/3
+    needs: assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: actions/cache/restore@v6
+        with:
+          path: storage/demo
+          key: *demo-key
+          fail-on-cache-miss: true
+      - run: node tests/minimal-duplex-tour.mjs
+      - run: pnpm --filter @synapse/e2e exec playwright install --with-deps chromium
+      - run: pnpm build
+      - run: pnpm --filter @synapse/e2e exec playwright test --grep-invert @visual --shard=${{ matrix.parte }}/3
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-${{ matrix.parte }}
+          path: |
+            tests/playwright-report
+            tests/test-results
+          retention-days: 7
