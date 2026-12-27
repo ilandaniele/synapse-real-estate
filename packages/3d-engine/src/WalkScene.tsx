@@ -26,10 +26,12 @@ function running(controls: WalkControls): boolean {
 export function WalkScene({ modelUrl, controls, onReady }: { modelUrl: string; controls: RefObject<WalkControls>; onReady: () => void }) {
   const { scene } = useGLTF(modelUrl, false);
   const camera = useThree((state) => state.camera);
+  const invalidate = useThree((state) => state.invalidate);
   const raycaster = useMemo(() => new Raycaster(), []);
   const origin = useMemo(() => new Vector3(), []);
   const direction = useMemo(() => new Vector3(), []);
   const floorY = useRef(0);
+  const moving = useRef(false);
 
   useLayoutEffect(() => {
     scene.updateMatrixWorld(true);
@@ -37,7 +39,8 @@ export function WalkScene({ modelUrl, controls, onReady }: { modelUrl: string; c
     camera.position.copy(start);
     floorY.current = start.y - EYE_HEIGHT;
     onReady();
-  }, [scene, camera, onReady]);
+    invalidate();
+  }, [scene, camera, onReady, invalidate]);
 
   const firstHit = (far: number) => {
     raycaster.set(origin, direction);
@@ -63,8 +66,13 @@ export function WalkScene({ modelUrl, controls, onReady }: { modelUrl: string; c
   useFrame((_, delta) => {
     const state = controls.current;
     camera.rotation.set(state.pitch, state.yaw, 0, "YXZ");
+    const input = combined(state);
     const speed = running(state) ? RUN_SPEED : WALK_SPEED;
-    const step = walkStep(state.yaw, combined(state), speed * Math.min(delta, MAX_FRAME));
+    // Frames are drawn on demand, so the first `delta` of a walk also counts the time spent standing still.
+    const elapsed = moving.current ? Math.min(delta, MAX_FRAME) : 0;
+    moving.current = input.forward !== 0 || input.strafe !== 0;
+    if (moving.current) invalidate();
+    const step = walkStep(state.yaw, input, speed * elapsed);
     for (const [dx, dz] of [[step.x, 0], [0, step.z]] as const) {
       if (dx === 0 && dz === 0) continue;
       const { x, z } = camera.position;

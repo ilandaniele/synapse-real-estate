@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   hasColors,
@@ -9,7 +9,6 @@ import {
   PanoramaViewer,
   SWATCHES,
   useRepaintedPanorama,
-  visibleParts,
   type PanoView,
   type Part,
   type PartColors,
@@ -39,7 +38,7 @@ export function MaterialEditor({ scene, masks, existingSlugs, onClose }: Props) 
     gcTime: 0,
     retry: false,
   });
-  const parts = useMemo(() => (source.data ? visibleParts(source.data.masks) : []), [source.data]);
+  const parts = source.data?.parts ?? [];
   const [colors, setColors] = useState<PartColors>({});
   const [label, setLabel] = useState("");
   const [labelError, setLabelError] = useState<string>();

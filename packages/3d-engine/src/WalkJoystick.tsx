@@ -1,5 +1,6 @@
 "use client";
 
+import { invalidate } from "@react-three/fiber";
 import { useRef, useState, type PointerEvent, type RefObject } from "react";
 import { joystickInput } from "./walk";
 import type { WalkControls } from "./WalkControls";
@@ -18,6 +19,7 @@ export function WalkJoystick({ controls, label }: { controls: RefObject<WalkCont
     if (!center.current) return;
     const input = joystickInput(event.clientX - center.current.x, event.clientY - center.current.y, RADIUS);
     controls.current.stick = { forward: input.forward, strafe: input.strafe };
+    invalidate();
     setKnob(input.knob);
   };
   const release = () => {

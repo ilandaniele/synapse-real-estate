@@ -1,10 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { X } from "lucide-react";
 import type { Scene } from "@synapse/contracts";
-import { hasColors, loadMaskedPanorama, MATERIAL_NAMES, SWATCHES, useRepaintedPanorama, visibleParts, type Part, type PartColors } from "@synapse/tour-engine";
+import { hasColors, loadMaskedPanorama, MATERIAL_NAMES, SWATCHES, useRepaintedPanorama, type Part, type PartColors } from "@synapse/tour-engine";
 import { useI18n } from "@/i18n/I18nProvider";
 
 const TOUCH_WIDTH = 2048;
@@ -22,7 +22,7 @@ export function usePaintedScene(scene: Scene | null, masks: readonly string[] | 
     gcTime: 0,
     retry: false,
   });
-  const parts = useMemo(() => (source.data ? visibleParts(source.data.masks) : []), [source.data]);
+  const parts = source.data?.parts ?? [];
   const url = useRepaintedPanorama(source.data, colors);
   return { source, parts, url, painted: scene && url ? { ...scene, panoramaUrl: url, previewUrl: null, cubeMap: null } : null };
 }

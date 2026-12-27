@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { recoloredJpeg } from "./masked-panorama";
-import type { MaskedPanorama, PartColors } from "./recolor";
+import { recoloredJpeg, type MaskedPanorama } from "./masked-panorama";
+import type { PartColors } from "./recolor";
 
 const REPAINT_DELAY_MS = 250;
 

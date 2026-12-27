@@ -341,3 +341,14 @@ Formato corto: contexto, decisión, consecuencias. Estado: Aceptada salvo indica
   navegador pierde el contexto gráfico, se rearman sombras y luz ambiente.
 - **Consecuencias**: quien agregue a la maqueta algo que se mueva o proyecte sombra tiene que usar `useShadowRefresh`.
   Mediciones en `PROGRESS.md`.
+
+## ADR-035 Pintar en un worker y caminar a demanda
+- **Contexto**: cambiar un color en el recorrido 360 recorría hasta 8 millones de píxeles en el hilo de la página y la
+  congelaba. La caminata dibujaba 60 cuadros por segundo aunque nadie se moviera.
+- **Decisión**: la descarga, el pintado y el JPEG se hacen en `paint.worker.ts`; la página solo recibe las partes que
+  se pueden pintar y la imagen final. El worker guarda los píxeles de una sola estancia y los suelta tras un minuto sin
+  uso. La caminata usa `frameloop="demand"`: pide un cuadro al mirar, al tocar una tecla o el joystick, y sigue
+  dibujando mientras haya movimiento.
+- **Consecuencias**: pintar necesita `OffscreenCanvas` (Safari 16.4 o posterior); en un navegador más viejo el panel muestra
+  su mensaje de error y el recorrido sigue andando. Algo nuevo que se anime en la caminata tiene que llamar a `invalidate`.
+  Mediciones en `PROGRESS.md`.

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Job, Scene } from "@synapse/contracts";
-import { loadMaskedPanorama, recoloredJpeg, type PartColors } from "@synapse/tour-engine";
+import { recoloredJpeg, type PartColors } from "@synapse/tour-engine";
 import { api } from "@/lib/api";
 import { slugifyText } from "@/lib/format";
 import { isActiveJob, keys } from "@/lib/queries";
@@ -34,7 +34,7 @@ export function useSaveMaterialVariant(scene: Scene, masks: readonly string[]) {
     mutationFn: async ({ colors, label }: { colors: PartColors; label: string }) => {
       const slug = variantSlug(scene, label);
       setStep("Generando la imagen…");
-      const jpeg = await recoloredJpeg(await loadMaskedPanorama(scene.panoramaUrl, masks, OUTPUT_WIDTH), colors);
+      const jpeg = await recoloredJpeg({ panoramaUrl: scene.panoramaUrl, masks, width: OUTPUT_WIDTH }, colors);
       const file = new File([jpeg], `${slug}.jpg`, { type: "image/jpeg" });
       const panoramaAssetId = await uploadAsset(file, (fraction) => setStep(`Subiendo… ${Math.round(fraction * 100)} %`));
       setStep("Preparando el recorrido… puede tardar un par de minutos.");

@@ -10,7 +10,7 @@ export const PARTS = [
 export type Part = (typeof PARTS)[number];
 export type PartColors = Partial<Record<Part["id"], string>>;
 
-export interface MaskedPanorama {
+export interface PanoramaPixels {
   image: Uint8ClampedArray;
   masks: readonly [Uint8ClampedArray, Uint8ClampedArray];
 }
@@ -39,7 +39,7 @@ export function maskUrls(panoramaUrl: string): string[] | null {
   return Array.from({ length: MASK_COUNT }, (_, i) => `${match[1]}mascaras/${match[2]}-${i + 1}.png`);
 }
 
-export function visibleParts(masks: MaskedPanorama["masks"]): Part[] {
+export function visibleParts(masks: PanoramaPixels["masks"]): Part[] {
   return PARTS.filter(({ mask, channel }) => {
     const data = masks[mask];
     let covered = 0;
@@ -74,7 +74,7 @@ const softClip = (value: number) =>
 const linearColor = (hex: string) => [1, 3, 5].map((at) => TO_LINEAR[Number.parseInt(hex.slice(at, at + 2), 16)]!);
 
 /** Repaints the chosen parts keeping the light, shadows and grain of the render. */
-export function recolor({ image, masks }: MaskedPanorama, colors: PartColors): Uint8ClampedArray<ArrayBuffer> {
+export function recolor({ image, masks }: PanoramaPixels, colors: PartColors): Uint8ClampedArray<ArrayBuffer> {
   const result = new Uint8ClampedArray(image);
   for (const { id, mask, channel } of PARTS) {
     const hex = colors[id];

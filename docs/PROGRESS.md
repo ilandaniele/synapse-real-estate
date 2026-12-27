@@ -103,6 +103,21 @@ between runs.
 
 The desktop GPU median did not improve: the development now fills more of the screen.
 
+### Painting a room and walking the villa (2026-12-27)
+
+`tests/perf/tour-cost.mjs`, same laptop and browser at 1440x900, living room of villa 6 with 4096 px panoramas. It
+needs an API seeded with the Blender tours. Three parts are painted one after another. One run each; the slowed CPU
+applies to the page, not necessarily to the worker, and no real phone was tested.
+
+| | Before | After |
+|---|---|---|
+| Longest page freeze while painting | 383 ms | 53 ms |
+| Longest page freeze while painting, CPU 4 times slower | 1703 ms | 217 ms |
+| Total time frozen while painting | 872 ms | 104 ms |
+| Total time frozen while painting, CPU 4 times slower | 3494 ms | 581 ms |
+| Frames drawn in 3 s standing still in the walk | 181 | 0 |
+| Frames drawn in 1 s walking | 60 | 62 |
+
 ### Asset and bundle sizes
 
 | Item | Size |

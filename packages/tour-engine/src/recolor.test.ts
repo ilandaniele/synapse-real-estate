@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { maskUrls, recolor, visibleParts, type MaskedPanorama } from "./recolor";
+import { maskUrls, recolor, visibleParts, type PanoramaPixels } from "./recolor";
 
 const pixels = (...rgb: [number, number, number][]) => new Uint8ClampedArray(rgb.flatMap((p) => [...p, 255]));
 const SOFA: [number, number, number] = [255, 0, 0];
 const NONE: [number, number, number] = [0, 0, 0];
 
-function panorama(image: [number, number, number][], mask: [number, number, number][]): MaskedPanorama {
+function panorama(image: [number, number, number][], mask: [number, number, number][]): PanoramaPixels {
   return { image: pixels(...image), masks: [pixels(...mask), pixels(...mask.map(() => NONE))] };
 }
 

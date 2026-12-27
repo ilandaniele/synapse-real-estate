@@ -1,7 +1,7 @@
 "use client";
 
 import { useProgress } from "@react-three/drei";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, invalidate } from "@react-three/fiber";
 import type { Locale } from "@synapse/domain";
 import { Suspense, useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import { MasterplanErrorBoundary } from "./MasterplanErrorBoundary";
@@ -31,6 +31,7 @@ function useKeyboard(controls: WalkControls) {
       if (!MOVE_KEYS.has(event.code) || isTyping(event)) return;
       event.preventDefault();
       controls.keys.add(event.code);
+      invalidate();
     };
     const up = (event: KeyboardEvent) => controls.keys.delete(event.code);
     const clear = () => controls.keys.clear();
@@ -70,6 +71,7 @@ export function VillaWalk({ modelUrl, locale, className }: VillaWalkProps) {
     state.yaw -= (event.clientX - drag.current.x) * LOOK_SPEED;
     state.pitch = clampPitch(state.pitch - (event.clientY - drag.current.y) * LOOK_SPEED);
     drag.current = { x: event.clientX, y: event.clientY };
+    invalidate();
   };
   const endDrag = () => {
     drag.current = null;
@@ -90,7 +92,7 @@ export function VillaWalk({ modelUrl, locale, className }: VillaWalkProps) {
       style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, #9cc4ea 0%, #dbe9f5 60%, #c9c2b0 100%)", touchAction: "none", cursor: "grab" }}
     >
       <MasterplanErrorBoundary key={retryKey} onRetry={() => setRetryKey((key) => key + 1)} strings={strings}>
-        <Canvas dpr={[1, 2]} camera={{ fov: 70, near: 0.05, far: 400 }} gl={{ antialias: true, alpha: true }} style={{ position: "absolute", inset: 0 }}>
+        <Canvas frameloop="demand" dpr={[1, 2]} camera={{ fov: 70, near: 0.05, far: 400 }} gl={{ antialias: true, alpha: true }} style={{ position: "absolute", inset: 0 }}>
           <SkyLighting hemisphereIntensity={0.9} environmentIntensity={0.7} />
           <directionalLight position={[18, 30, 12]} intensity={1.6} color="#fff4e0" />
           <Suspense fallback={null}>
