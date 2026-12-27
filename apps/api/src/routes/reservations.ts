@@ -5,6 +5,7 @@ import { developments, reservations, units } from "@synapse/db";
 import { badRequest, HttpError, notFound, serviceUnavailable } from "../lib/errors";
 import { IdParams } from "../lib/params";
 import { applyStripeEvent, failReservation, reservationProgress, settleMockPayment, unitNotAvailable } from "../lib/reservations";
+import { alertPaidReservation } from "../lib/salesAlerts";
 import { StripeSignatureError, verifyStripeEvent } from "../lib/stripe";
 import { newToken } from "../lib/tokens";
 
@@ -109,7 +110,9 @@ export default async function reservationRoutes(app: FastifyInstance, opts: Rese
   app.post("/:id/mock-payment", { ...perMinute(opts.paymentRateLimit), preHandler: requireMockProvider }, async (request) => {
     const { id } = IdParams.parse(request.params);
     const { checkoutToken, outcome } = MockPaymentInput.parse(request.body);
-    return settleMockPayment(app.db, id, checkoutToken, outcome);
+    const payment = await settleMockPayment(app.db, id, checkoutToken, outcome);
+    alertPaidReservation(app, id);
+    return payment;
   });
 
   const webhookSecret = app.config.stripe?.webhookSecret;
@@ -126,6 +129,8 @@ export default async function reservationRoutes(app: FastifyInstance, opts: Rese
           throw error;
         }
         const result = await applyStripeEvent(app.db, event);
+        const reservationId = event.data.object.metadata?.reservationId;
+        if (reservationId && (result === "paid" || result === "unavailable")) alertPaidReservation(app, reservationId);
         if (result === "unavailable") request.log.warn({ eventId: event.id }, "paid reservation for a unit taken meanwhile; refund the deposit");
         return { received: true };
       });

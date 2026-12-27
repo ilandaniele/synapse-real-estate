@@ -1,6 +1,6 @@
-# Email: invitations and password reset
+# Email: invitations, password reset and sales alerts
 
-The API sends two kinds of email:
+The API sends these emails:
 
 - **Invitation**: an owner invites someone to the organization from «Miembros». The link opens
   `/accept-invite` in the admin, where the person sets a name and password. The link is single-use and
@@ -8,6 +8,10 @@ The API sends two kinds of email:
 - **Password reset**: «¿Olvidaste tu contraseña?» on the login page. The link opens `/reset-password`, is
   single-use and valid for 1 hour. Setting a new password burns every other open link and revokes every
   session of that user.
+- **Sales alert** (ADR-033): a new lead from a showroom, or a paid online reservation, goes to every member of the
+  organization whose role can read leads (`OWNER`, `EDITOR`, `SALES`). If the deposit was paid for a unit that was
+  already taken, the alert asks for a refund from Stripe. Addresses ending in `.local` (demo accounts) are skipped.
+- **Synapse inquiry**: a demo or quote request from the Synapse site goes to `SALES_INBOX_EMAIL`.
 
 Links carry the token in the URL fragment (`#token=...`), so it is never sent to a server or written to
 access logs. The admin page reads it and removes it from the address bar. The database stores only the
@@ -23,6 +27,7 @@ sha256 hash of each token.
 | `SALES_INBOX_EMAIL` | empty | Receives each demo or quote request sent from the Synapse Real Estate site. Empty: requests are only stored in `sales_inquiries` |
 
 In production without `SMTP_URL`:
+- Leads and reservations are stored, with no alert.
 - Inviting still works. The response carries `inviteLink` once, and the admin shows it with a Copy button so
   the owner can send it through another channel. It is not shown again and is not in the invitation list.
 - The self-service reset («¿Olvidaste tu contraseña?») answers **503** `SERVICE_UNAVAILABLE`. The page tells the
@@ -54,5 +59,4 @@ pnpm build && cd tests && E2E_SMTP_URL=smtp://localhost:1025 npx playwright test
 ## Production
 
 Use any SMTP provider. Set the three variables in `.env.production` (see `.env.production.example`) and
-restart the API. The deployed VM has no SMTP configured, so it uses the copyable links described above until
-it is set.
+restart the API. The deployed VM sends through Gmail since 2026-11-19 (see [DEPLOYMENT.md](DEPLOYMENT.md)).

@@ -110,8 +110,8 @@ Masterplan times include software WebGL. Expect real GPUs to be faster, but this
 - The VM runs on Postgres since 2026-11-18, with the PGlite data copied over by `db:copy-from-pglite`, a
   separate asset worker and daily backups (BACKUPS.md). The job queue is a Postgres table (ADR-006), so there is
   no Redis. S3 is tested against local RustFS only.
-- The deployed VM has no SMTP configured. Owners share invite and reset links by hand from the admin (ADR-024);
-  the self-service «¿Olvidaste tu contraseña?» answers 503 there until SMTP is set.
+- The deployed VM sends email through Gmail (since 2026-11-19). Leads and paid reservations alert the sales team by
+  email (ADR-033). An alert that fails to send is logged and not retried; the lead or reservation stays in the admin.
 - The deployed VM takes reservations with Stripe in test mode (`sk_test_`, checked 2026-12-26): only test cards
   work and no money moves. Charging needs a verified Stripe account and live keys; see
   [DEPLOYMENT.md](DEPLOYMENT.md). A paid reservation shows on the site without publishing by hand (ADR-032).

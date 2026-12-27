@@ -7,6 +7,7 @@ import { isPubliclyVisible } from "@synapse/domain";
 import { hashIp } from "../lib/auth";
 import { isHoneypotFilled } from "../lib/honeypot";
 import { badRequest, notFound } from "../lib/errors";
+import { alertNewLead } from "../lib/salesAlerts";
 import { enqueueWebhookEvent } from "../lib/webhooks";
 import { SlugParams, UnitSlugParams } from "../lib/params";
 import { organizationToContract } from "../lib/mappers";
@@ -87,7 +88,7 @@ export default async function publicRoutes(app: FastifyInstance, opts: PublicRou
       const input = LeadInput.parse(request.body);
 
       const [development] = await app.db
-        .select({ id: developments.id, organizationId: developments.organizationId })
+        .select({ id: developments.id, organizationId: developments.organizationId, name: developments.name })
         .from(developments)
         .where(eq(developments.slug, input.developmentSlug));
       if (!development) throw notFound("Development");
@@ -134,6 +135,7 @@ export default async function publicRoutes(app: FastifyInstance, opts: PublicRou
           createdAt: lead.consentAt.toISOString(),
         });
       });
+      alertNewLead(app, development.organizationId, { ...input, developmentName: development.name, unitCode });
       return reply.status(201).send({ id });
     },
   );

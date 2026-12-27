@@ -319,3 +319,13 @@ Formato corto: contexto, decisión, consecuencias. Estado: Aceptada salvo indica
   nulo). El comprador ve el cambio al instante; los demás visitantes, cuando vence la caché del manifiesto (30 s,
   más una recarga en segundo plano). Si alguien intenta reservar antes, el API responde 409 y la página se
   actualiza sola.
+
+## ADR-033 Aviso por mail de consultas y reservas
+- **Contexto**: las consultas y las reservas pagadas quedaban en el admin sin avisar a nadie.
+- **Decisión**: cada una manda un mail a los miembros de la organización cuyo rol puede ver consultas (`lead:read`:
+  propietario, editor y ventas), un mensaje por persona. La reserva avisa recién al pagarse; si la unidad ya no
+  estaba disponible, el mail pide devolver la seña desde Stripe. El envío va en segundo plano, así un problema de
+  correo no afecta al visitante ni a la respuesta que recibe Stripe. Se omiten las direcciones `.local` de las
+  cuentas de demo, que ningún servidor puede entregar.
+- **Consecuencias**: quién recibe avisos se maneja desde «Miembros», sin configuración aparte. Un envío fallido queda
+  en el log y no se reintenta. Sin `SMTP_URL` no hay avisos.
