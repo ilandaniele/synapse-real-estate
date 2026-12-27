@@ -1,8 +1,8 @@
 import { and, desc, eq, inArray, max } from "drizzle-orm";
 import { ZodError } from "zod";
 import { DevelopmentManifest, type Publication } from "@synapse/contracts";
-import { organizationMemberships, publications, users, type Db } from "@synapse/db";
-import { audit } from "./audit";
+import { developments, organizationMemberships, publications, users, type Db } from "@synapse/db";
+import { audit, type Executor } from "./audit";
 import type { SessionClaims } from "./auth";
 import { conflict, HttpError, isUniqueViolation, notFound } from "./errors";
 import { iso } from "./mappers";
@@ -12,10 +12,16 @@ export async function nextVersion(db: Db, developmentId: string): Promise<number
   return (latest?.version ?? 0) + 1;
 }
 
-/** A development's latest publication with its publisher's membership, the actor scripts publish as. */
+/** A development's latest publication and the membership of its last human publisher, the actor scripts publish as. */
 export async function latestPublication(db: Db, developmentId: string) {
   const [latest] = await db
-    .select({ snapshot: publications.snapshot, userId: organizationMemberships.userId, role: organizationMemberships.role })
+    .select({ snapshot: publications.snapshot })
+    .from(publications)
+    .where(eq(publications.developmentId, developmentId))
+    .orderBy(desc(publications.version))
+    .limit(1);
+  const [publisher] = await db
+    .select({ userId: organizationMemberships.userId, role: organizationMemberships.role })
     .from(publications)
     .innerJoin(
       organizationMemberships,
@@ -24,7 +30,35 @@ export async function latestPublication(db: Db, developmentId: string) {
     .where(eq(publications.developmentId, developmentId))
     .orderBy(desc(publications.version))
     .limit(1);
-  return latest && { ...latest, snapshot: DevelopmentManifest.parse(latest.snapshot) };
+  return latest && publisher && { ...publisher, snapshot: DevelopmentManifest.parse(latest.snapshot) };
+}
+
+/**
+ * Publishes the latest snapshot again with one unit RESERVED, leaving unpublished admin edits out. Locking the
+ * development makes a concurrent publish wait or lose with PUBLISH_CONFLICT, so the reservation is never overwritten.
+ */
+export async function publishReservedUnit(tx: Executor, developmentId: string, unitId: string): Promise<void> {
+  await tx.select({ id: developments.id }).from(developments).where(eq(developments.id, developmentId)).for("update");
+  const [latest] = await tx
+    .select({ organizationId: publications.organizationId, version: publications.version, snapshot: publications.snapshot })
+    .from(publications)
+    .where(eq(publications.developmentId, developmentId))
+    .orderBy(desc(publications.version))
+    .limit(1);
+  const publishedUnits = (latest?.snapshot.units ?? []) as { id: string }[];
+  if (!latest || !publishedUnits.some((unit) => unit.id === unitId)) return;
+
+  const version = latest.version + 1;
+  const publishedAt = new Date();
+  const units = publishedUnits.map((unit) => (unit.id === unitId ? { ...unit, status: "RESERVED" } : unit));
+  await tx.insert(publications).values({
+    organizationId: latest.organizationId,
+    developmentId,
+    version,
+    snapshot: { ...latest.snapshot, version, publishedAt: iso(publishedAt), units },
+    publishedBy: null,
+    publishedAt,
+  });
 }
 
 /**

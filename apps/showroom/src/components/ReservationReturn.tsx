@@ -1,14 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
 import { Spinner } from "@synapse/ui";
 import { useI18n } from "@/i18n/I18nProvider";
+import { useRefreshManifest } from "@/lib/query";
 import { useReservationProgress } from "@/lib/reservations";
 
 const NOTICE = "rounded-md border p-3 text-sm";
 
 export function ReservationPaid({ unitCode }: { unitCode: string }) {
   const { t } = useI18n();
+  const refreshManifest = useRefreshManifest();
+  useEffect(() => void refreshManifest(), [refreshManifest]);
   return (
     <div role="status" data-testid="reservation-paid" className="text-emerald-900">
       <p className="text-lg font-semibold">{t.reservation.paidTitle(unitCode)}</p>

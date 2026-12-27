@@ -45,7 +45,7 @@ export default async function dashboardRoutes(app: FastifyInstance) {
             publishedAt: iso(last.publishedAt),
             developmentId: last.developmentId,
             developmentName: last.developmentName,
-            publishedBy: last.publishedBy ?? "unknown",
+            publishedBy: last.publishedBy ?? "Sistema",
           }
         : null,
       jobsByStatus,

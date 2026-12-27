@@ -74,7 +74,7 @@ export default async function publicationRoutes(app: FastifyInstance) {
         id: r.id,
         developmentId: id,
         version: r.version,
-        publishedBy: r.publishedByName ?? "unknown",
+        publishedBy: r.publishedByName ?? "Sistema",
         publishedAt: iso(r.publishedAt),
         restoredFromVersion: r.restoredFromVersion,
       }),

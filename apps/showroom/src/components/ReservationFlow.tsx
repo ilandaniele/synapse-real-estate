@@ -8,6 +8,7 @@ import { INTL_LOCALE } from "@synapse/domain";
 import { EmptyState, Price, Spinner } from "@synapse/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import type { Messages } from "@/i18n/messages";
+import { useRefreshManifest } from "@/lib/query";
 import { payDeposit, redirectToCheckout, ReservationError, startReservation, useReservationSettings } from "@/lib/reservations";
 import { INPUT } from "./LeadForm";
 import { ManifestGate } from "./ManifestGate";
@@ -41,9 +42,20 @@ function errorMessage(error: unknown, t: Messages): string {
   return messages[code] ?? t.reservation.failed;
 }
 
+/** Turns an error into its message; when the unit was taken, the site also reloads its status. */
+function useReservationErrorMessage() {
+  const { t } = useI18n();
+  const refreshManifest = useRefreshManifest();
+  return (error: unknown) => {
+    if (error instanceof ReservationError && error.code === "UNIT_NOT_AVAILABLE") void refreshManifest();
+    return errorMessage(error, t);
+  };
+}
+
 function ReservationForm({ developmentSlug, unit, onCreated }: { developmentSlug: string; unit: Unit; onCreated: (r: ReservationCreated) => void }) {
   const uid = useId();
   const { t } = useI18n();
+  const reservationErrorMessage = useReservationErrorMessage();
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [serverError, setServerError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -76,7 +88,7 @@ function ReservationForm({ developmentSlug, unit, onCreated }: { developmentSlug
     try {
       onCreated(await startReservation(parsed.data));
     } catch (error) {
-      setServerError(errorMessage(error, t));
+      setServerError(reservationErrorMessage(error));
     } finally {
       setSubmitting(false);
     }
@@ -143,6 +155,7 @@ function ReservationForm({ developmentSlug, unit, onCreated }: { developmentSlug
 
 function MockCheckout({ reservation, onPaid }: { reservation: ReservationCreated; onPaid: () => void }) {
   const { t } = useI18n();
+  const reservationErrorMessage = useReservationErrorMessage();
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -153,7 +166,7 @@ function MockCheckout({ reservation, onPaid }: { reservation: ReservationCreated
       await payDeposit(reservation.id, { checkoutToken: reservation.checkoutToken, outcome });
       onPaid();
     } catch (e) {
-      setError(errorMessage(e, t));
+      setError(reservationErrorMessage(e));
     } finally {
       setPaying(false);
     }

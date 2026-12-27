@@ -181,9 +181,9 @@ Formato corto: contexto, decisión, consecuencias. Estado: Aceptada salvo indica
   producción, que desactiva la reserva (503) y oculta el botón. El admin lista las reservas en «Reservas» con
   el permiso `lead:read`.
 - **Consecuencias**: no se mueve dinero. Un proveedor real deberá confirmar el pago por webhook firmado en lugar
-  del endpoint `mock-payment`, y gestionar reembolsos. El manifiesto público es una instantánea: la unidad sigue
-  apareciendo como disponible hasta la siguiente publicación, aunque el API ya rechaza reservarla (409). Las
-  reservas pendientes no caducan solas.
+  del endpoint `mock-payment`, y gestionar reembolsos. Las reservas pendientes no caducan
+  solas. El manifiesto público es una instantánea y la unidad seguía como disponible hasta la siguiente
+  publicación; lo corrige ADR-032.
 
 ## ADR-023 Stripe Checkout como proveedor de pago real
 - **Contexto**: ADR-022 dejó la reserva con un pago simulado. Para cobrar señales de verdad hace falta un
@@ -306,3 +306,16 @@ Formato corto: contexto, decisión, consecuencias. Estado: Aceptada salvo indica
   la página de Synapse y el admin; los sitios de venta conservan la marca de cada inmobiliaria.
 - **Consecuencias**: al recargar la página se vuelve al original. Para dejar un color fijo, la inmobiliaria lo guarda
   como variante desde el admin.
+
+## ADR-032 La reserva online se publica sola
+- **Contexto**: al pagarse una señal, la unidad pasaba a `RESERVED` en la base, pero el sitio la mostraba
+  disponible hasta que alguien publicara (ADR-022).
+- **Decisión**: la misma transacción que marca la reserva `PAID` guarda una versión nueva de la publicación: el
+  último snapshot con esa unidad en `RESERVED` y nada más. Así no salen al sitio borradores del admin. Vale para el
+  pago simulado y para el webhook de Stripe. La fila del desarrollo se bloquea con `FOR UPDATE`: una publicación
+  simultánea del admin espera, o recibe 409 `PUBLISH_CONFLICT` y se reintenta. Si el desarrollo no está publicado
+  o la unidad no figura en el sitio, la reserva se cobra igual y no se publica nada.
+- **Consecuencias**: el historial de publicaciones muestra esas versiones con autor «Sistema» (`published_by`
+  nulo). El comprador ve el cambio al instante; los demás visitantes, cuando vence la caché del manifiesto (30 s,
+  más una recarga en segundo plano). Si alguien intenta reservar antes, el API responde 409 y la página se
+  actualiza sola.

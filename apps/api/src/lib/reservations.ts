@@ -3,6 +3,7 @@ import { and, eq, type SQL } from "drizzle-orm";
 import { Uuid } from "@synapse/contracts";
 import { reservations, unitAvailabilityHistory, units, type Db } from "@synapse/db";
 import { conflict, HttpError, notFound } from "./errors";
+import { publishReservedUnit } from "./publications";
 import { hashToken } from "./tokens";
 import type { StripeEvent } from "./stripe";
 
@@ -17,7 +18,7 @@ const pendingReservation = (reservationId: string, ...conditions: SQL[]) =>
   and(eq(reservations.id, reservationId), eq(reservations.status, "PENDING"), ...conditions);
 
 /**
- * Marks a pending reservation PAID and reserves its unit only if it is still AVAILABLE, in one transaction.
+ * Marks a pending reservation PAID, reserves its unit only if it is still AVAILABLE and shows it on the site, in one transaction.
  * When the unit was taken first the reservation becomes FAILED. Returns "missing" when nothing is pending.
  */
 export async function settleReservation(db: Db, reservationId: string, paymentRef: string, ...conditions: SQL[]) {
@@ -27,7 +28,7 @@ export async function settleReservation(db: Db, reservationId: string, paymentRe
       .update(reservations)
       .set({ status: "PAID", paymentRef, paidAt: new Date() })
       .where(pending)
-      .returning({ unitId: reservations.unitId, organizationId: reservations.organizationId });
+      .returning({ unitId: reservations.unitId, organizationId: reservations.organizationId, developmentId: reservations.developmentId });
     if (!paid) return "missing" as const;
 
     const [reserved] = await tx
@@ -47,6 +48,7 @@ export async function settleReservation(db: Db, reservationId: string, paymentRe
       reason: `Reserva online ${paymentRef}`,
       changedBy: null,
     });
+    await publishReservedUnit(tx, paid.developmentId, paid.unitId);
     return "paid" as const;
   });
 }

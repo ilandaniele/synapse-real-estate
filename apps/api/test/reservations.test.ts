@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { Reservation, ReservationCreated, ReservationSettings } from "@synapse/contracts";
-import { reservations, unitAvailabilityHistory, units } from "@synapse/db";
+import { publications, reservations, unitAvailabilityHistory, units } from "@synapse/db";
 import { loadConfig } from "../src/config";
+import { latestPublication } from "../src/lib/publications";
 import { hashToken } from "../src/lib/tokens";
 import { ADMIN, createTestContext, EMAILS, type TestContext } from "./helpers";
 
@@ -129,6 +130,66 @@ describe("POST /public/reservations/:id/mock-payment", () => {
       ]),
     );
     expect(await ctx.db.select().from(unitAvailabilityHistory)).toHaveLength(1);
+  });
+});
+
+describe("published site after an online reservation", () => {
+  const publish = async () => {
+    const res = await ctx.app.inject({
+      method: "POST",
+      url: `${ADMIN}/developments/${ctx.fx.devA}/publish`,
+      headers: { cookie: await ctx.login(EMAILS.owner) },
+    });
+    expect(res.statusCode).toBe(201);
+  };
+  const manifest = (headers: Record<string, string> = {}) =>
+    ctx.app.inject({ method: "GET", url: "/api/v1/public/developments/dev-a/manifest", headers });
+  const payNewReservation = async () => {
+    const { id, checkoutToken } = await startReservation();
+    return pay(id, checkoutToken);
+  };
+  const publishedRows = () => ctx.db.select().from(publications).where(eq(publications.developmentId, ctx.fx.devA));
+
+  beforeEach(async () => {
+    await ctx.db.delete(publications);
+  });
+
+  it("shows the unit as reserved at once, changing nothing else that is unpublished", async () => {
+    await publish();
+    const before = await manifest();
+    await ctx.db.update(units).set({ name: "Borrador sin publicar" }).where(eq(units.id, ctx.fx.unitA1));
+
+    expect((await payNewReservation()).statusCode).toBe(200);
+
+    const after = await manifest({ "if-none-match": before.headers.etag as string });
+    expect(after.statusCode).toBe(200);
+    const [old, now] = [before.json(), after.json()];
+    expect(now).toEqual({
+      ...old,
+      version: old.version + 1,
+      publishedAt: expect.any(String),
+      units: old.units.map((u: { id: string }) => (u.id === ctx.fx.unitA1 ? { ...u, status: "RESERVED" } : u)),
+    });
+  });
+
+  it("keeps a human publisher for the scripts that publish on their behalf", async () => {
+    await publish();
+    await payNewReservation();
+    const latest = await latestPublication(ctx.db, ctx.fx.devA);
+    expect(latest?.snapshot.version).toBe(2);
+    expect(latest?.userId).toEqual(expect.any(String));
+  });
+
+  it("publishes nothing for a declined payment", async () => {
+    await publish();
+    const { id, checkoutToken } = await startReservation();
+    await pay(id, checkoutToken, "decline");
+    expect(await publishedRows()).toHaveLength(1);
+  });
+
+  it("takes the payment without publishing when the development or the unit is not on the site", async () => {
+    expect((await payNewReservation()).statusCode).toBe(200);
+    expect(await publishedRows()).toHaveLength(0);
   });
 });
 

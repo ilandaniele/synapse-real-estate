@@ -13,10 +13,10 @@ export class ManifestError extends Error {
   }
 }
 
-export async function fetchManifest(slug: string, signal?: AbortSignal): Promise<DevelopmentManifest> {
+export async function fetchManifest(slug: string, signal?: AbortSignal, cache?: RequestCache): Promise<DevelopmentManifest> {
   let res: Response;
   try {
-    res = await fetch(manifestUrl(slug), { signal, headers: { Accept: "application/json" } });
+    res = await fetch(manifestUrl(slug), { signal, cache, headers: { Accept: "application/json" } });
   } catch (err) {
     if (err instanceof DOMException && err.name === "AbortError") throw err;
     throw new ManifestError("offline");

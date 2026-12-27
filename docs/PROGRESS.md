@@ -112,9 +112,9 @@ Masterplan times include software WebGL. Expect real GPUs to be faster, but this
   no Redis. S3 is tested against local RustFS only.
 - The deployed VM has no SMTP configured. Owners share invite and reset links by hand from the admin (ADR-024);
   the self-service «¿Olvidaste tu contraseña?» answers 503 there until SMTP is set.
-- The deployed VM runs reservations with `PAYMENT_PROVIDER=mock` (simulated checkout, no money moves). Stripe
-  Checkout is integrated (ADR-023) and tested against `stripe-mock`, but charging needs a Stripe account, which
-  this project does not have; see [DEPLOYMENT.md](DEPLOYMENT.md).
+- The deployed VM takes reservations with Stripe in test mode (`sk_test_`, checked 2026-12-26): only test cards
+  work and no money moves. Charging needs a verified Stripe account and live keys; see
+  [DEPLOYMENT.md](DEPLOYMENT.md). A paid reservation shows on the site without publishing by hand (ADR-032).
 - Not automated: real GPU rendering and listening with a real screen reader. Pinch zoom, accessibility-tree
   snapshots and a local load test are covered; see [TESTING.md](TESTING.md).
 - Content entered in the admin has an optional English version per field (ADR-025); English visitors see the
