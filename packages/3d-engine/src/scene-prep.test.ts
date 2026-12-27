@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { BoxGeometry, DoubleSide, FrontSide, Group, Mesh, MeshStandardMaterial, Vector3 } from "three";
+import { BoxGeometry, DoubleSide, FrontSide, Group, Mesh, MeshStandardMaterial, Raycaster, Vector3 } from "three";
 import type { Unit } from "@synapse/contracts";
-import { CUT_HEIGHT, prepareModel, setCutaway, setInteriorGlow } from "./scene-prep";
+import { computeUnitVisual } from "./helpers";
+import { applyUnitVisual, CUT_HEIGHT, prepareModel, setCutaway, setInteriorGlow } from "./scene-prep";
 
 function scene() {
   const root = new Group();
@@ -72,6 +73,37 @@ describe("prepareModel", () => {
     expect(node.box.max[0]).toBeGreaterThan(20);
     expect(node.building.max[0]).toBeCloseTo(0.5);
     expect(node.building.min[1]).toBeCloseTo(4.5);
+  });
+});
+
+describe("work the renderer and the pointer can skip", () => {
+  it("hides the interior of a villa that is not listed", () => {
+    const model = prepareModel(villa(), []);
+    expect(meshNamed(model, "Villa_01_Interior").visible).toBe(false);
+  });
+
+  it("picks walls, never the hidden furniture or the trees", () => {
+    const source = villa();
+    const trees = new Mesh(new BoxGeometry(), new MeshStandardMaterial());
+    trees.name = "Trees";
+    source.add(trees);
+    const model = prepareModel(source, [unit]);
+    const hits = new Raycaster(new Vector3(0, 20, 0), new Vector3(0, -1, 0)).intersectObject(model.root, true);
+    expect(new Set(hits.map((hit) => hit.object.name))).toEqual(new Set(["Villa_01_Garden", "Villa_01_Body_1"]));
+  });
+
+  it("recompiles a material only when it starts or stops being see-through", () => {
+    const model = prepareModel(villa(), [unit]);
+    const node = model.units.get("u1")!;
+    const wall = meshNamed(model, "Villa_01_Body_1").material;
+    const paint = (opacity: number, hovered: boolean) =>
+      applyUnitVisual(node, "AVAILABLE", computeUnitVisual({ selected: false, hovered, filterOpacity: opacity }), model.base);
+    const start = wall.version;
+    paint(1, true);
+    expect(wall.emissiveIntensity).toBeGreaterThan(0);
+    expect(wall.version).toBe(start);
+    paint(0.35, false);
+    expect(wall.version).toBe(start + 1);
   });
 });
 

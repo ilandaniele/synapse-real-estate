@@ -329,3 +329,15 @@ Formato corto: contexto, decisión, consecuencias. Estado: Aceptada salvo indica
   cuentas de demo, que ningún servidor puede entregar.
 - **Consecuencias**: quién recibe avisos se maneja desde «Miembros», sin configuración aparte. Un envío fallido queda
   en el log y no se reintenta. Sin `SMTP_URL` no hay avisos.
+
+## ADR-034 La maqueta redibuja solo lo que cambia
+- **Contexto**: al girar la maqueta se redibujaban las sombras en cada cuadro, aunque nada se moviera, y cada
+  movimiento del mouse probaba el rayo contra toda la geometría, incluidos los muebles ocultos. En un procesador lento
+  eran tirones de hasta 280 ms.
+- **Decisión**: el mapa de sombras se actualiza solo cuando cambia la escena (`useShadowRefresh`). La selección usa un
+  índice espacial (`Bvh` de drei) e ignora árboles e interiores. Los materiales se recompilan solo al cambiar de opacos
+  a transparentes. El interior de una villa sin unidad publicada queda oculto. La vista general encuadra las esquinas
+  del desarrollo en el espacio que dejan libre el panel lateral y las etiquetas, y respeta «reducir movimiento». Si el
+  navegador pierde el contexto gráfico, se rearman sombras y luz ambiente.
+- **Consecuencias**: quien agregue a la maqueta algo que se mueva o proyecte sombra tiene que usar `useShadowRefresh`.
+  Mediciones en `PROGRESS.md`.

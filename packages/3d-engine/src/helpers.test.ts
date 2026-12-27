@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PerspectiveCamera, Vector3 } from "three";
 import { buildMeshIndex } from "@synapse/domain";
 import {
   FADED_OPACITY,
@@ -125,6 +126,21 @@ describe("camera helpers", () => {
     expect(goal.position[0]).toBeCloseTo(5);
     expect(goal.position[2]).toBeCloseTo(10);
     expect(goal.position[1]).toBeCloseTo(2 + goal.distance);
+  });
+
+  it("fits a flat box closer than its bounding sphere, with the same margin above and below", () => {
+    const flat = { min: [-50, -2, -50], max: [50, 2, 50] } as const;
+    const aspect = 16 / 9;
+    const goal = computeCameraGoal({ box: flat, fovDeg: 45, direction: presetDirection("overview"), padding: 1, aspect, tight: true });
+    expect(goal.distance).toBeLessThan(framingDistance([100, 4, 100], 45, 1, aspect));
+
+    const camera = new PerspectiveCamera(45, aspect, 0.1, 5000);
+    camera.position.set(...goal.position);
+    camera.lookAt(...goal.target);
+    camera.updateMatrixWorld();
+    const heights = [-50, 50].flatMap((x) => [-2, 2].flatMap((y) => [-50, 50].map((z) => new Vector3(x, y, z).project(camera).y)));
+    expect(Math.max(...heights)).toBeCloseTo(1);
+    expect(Math.min(...heights)).toBeCloseTo(-1);
   });
 
   it("honours minDistance", () => {

@@ -11,6 +11,7 @@ import { applyFilters, hasActiveFilters } from "@/lib/filters";
 import { masterplanModelUrl, sortUnits, unitHasTour } from "@/lib/manifest";
 import { trackVisit } from "@/lib/analytics";
 import { useShowroomStore } from "@/lib/store";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { AmenityCard } from "./AmenityCard";
 import { TimeOfDaySlider } from "./TimeOfDaySlider";
 import { UnitCard, type UnitView } from "./UnitCard";
@@ -30,6 +31,9 @@ function ViewerLoading() {
   );
 }
 
+/** The side panel, always open from the `md` breakpoint: `w-80` plus its `left-4` margin. */
+const SIDE_PANEL_QUERY = "(min-width: 48rem)";
+const SIDE_PANEL_WIDTH = 336;
 const VILLA_VIEWS: UnitView[] = ["cutaway", "balcony"];
 const TOWER_VIEWS: UnitView[] = ["balcony"];
 
@@ -49,6 +53,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
   const [unitView, setUnitView] = useState<{ code: string; kind: UnitView } | null>(null);
   const amenity = amenities.find((a) => a.id === amenityId) ?? null;
   const { locale, t } = useI18n();
+  const hasSidePanel = useMediaQuery(SIDE_PANEL_QUERY);
   const labels = STATUS_LABELS[locale];
 
   const filtered = useMemo(() => applyFilters(units, filters), [units, filters]);
@@ -103,6 +108,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
         selectedAmenityId={amenityId}
         cutawayUnitId={viewUnitId("cutaway")}
         balconyUnitId={viewUnitId("balcony")}
+        sidePanelWidth={hasSidePanel ? SIDE_PANEL_WIDTH : 0}
         onAmenitySelect={(id) => {
           selectUnit(null);
           setAmenityId(id);

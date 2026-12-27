@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { useThree, type ThreeEvent } from "@react-three/fiber";
-import { Line, useGLTF } from "@react-three/drei";
+import { Bvh, Line, useGLTF } from "@react-three/drei";
 import type { Unit } from "@synapse/contracts";
 import { STATUS_LABELS, STATUS_META, buildMeshIndex, type Locale } from "@synapse/domain";
 import { balconyView } from "./balcony";
@@ -26,6 +26,7 @@ import { AmenityLabel, type MasterplanAmenity } from "./AmenityLabel";
 import { BuildingTower, type MasterplanBuilding, type MasterplanFloor } from "./BuildingTower";
 import { towerFloorView } from "./tower";
 import { UnitLabel } from "./UnitLabel";
+import { useShadowRefresh } from "./useShadowRefresh";
 
 export interface MasterplanModelProps {
   modelUrl: string;
@@ -48,6 +49,7 @@ export interface MasterplanModelProps {
   onFloorSelect: (floor: MasterplanFloor | null) => void;
   cutawayUnitId: string | null;
   balconyUnitId: string | null;
+  sidePanelWidth: number;
 }
 
 /** Everything that lives inside the R3F canvas: model, picking, highlight, labels, lights, camera. */
@@ -72,11 +74,13 @@ export function MasterplanModel({
   onFloorSelect,
   cutawayUnitId,
   balconyUnitId,
+  sidePanelWidth,
 }: MasterplanModelProps) {
   // Draco decoders live on a CDN by default; the showroom must not fetch anything remote.
   const gltf = useGLTF(modelUrl, false);
   const invalidate = useThree((s) => s.invalidate);
   const dom = useThree((s) => s.gl.domElement);
+  useShadowRefresh();
 
   // Consumers usually pass a fresh `units` array on every render: key the heavy work on content.
   const unitsRef = useRef(units);
@@ -116,10 +120,6 @@ export function MasterplanModel({
     setCutaway(prepared, cutawayUnitId);
     invalidate();
   }, [prepared, cutawayUnitId, invalidate]);
-
-  useEffect(() => {
-    invalidate();
-  }, [daylight, invalidate]);
 
   useEffect(() => {
     dom.style.cursor = hoveredUnitId ? "pointer" : "";
@@ -217,7 +217,9 @@ export function MasterplanModel({
         shadow-bias={-0.0004}
       />
 
-      <primitive object={prepared.root} onClick={handleClick} onPointerMove={handleMove} onPointerOut={handleOut} />
+      <Bvh firstHitOnly key={prepared.root.uuid}>
+        <primitive object={prepared.root} onClick={handleClick} onPointerMove={handleMove} onPointerOut={handleOut} />
+      </Bvh>
 
       {outline && selectedUnit ? (
         <Line
@@ -276,7 +278,7 @@ export function MasterplanModel({
         ) : null,
       )}
 
-      <CameraRig overall={bounds} villas={villasBox} focus={selectedNode ? selectedNode.box : null} preset={cameraPreset} eye={eye} />
+      <CameraRig overall={bounds} villas={villasBox} focus={selectedNode ? selectedNode.box : null} preset={cameraPreset} eye={eye} sidePanelWidth={sidePanelWidth} />
     </>
   );
 }

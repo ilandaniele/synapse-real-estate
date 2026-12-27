@@ -84,7 +84,24 @@ component reports ready. There were three runs.
 
 The tour page navigation timing was TTFB 7 ms, DOMContentLoaded 26 ms and load 26 ms.
 
-Masterplan times include software WebGL. Expect real GPUs to be faster, but this was not measured.
+Masterplan times include software WebGL. See the next table for a real GPU.
+
+### Masterplan frame cost on a real GPU (2026-12-27)
+
+`tests/perf/masterplan-frames.mjs` (run it from `tests/` with the API and the showroom running) orbits the camera in
+headless Chromium on an RTX 5070 Ti Laptop through D3D11. The phone column is a Pixel 7 viewport with the CPU slowed
+4 times, on the same GPU: it does not measure a phone GPU, and no real phone was tested. One run each; GPU times vary
+between runs.
+
+| Median / p95 / max | Desktop before | Desktop after | Phone CPU before | Phone CPU after |
+|---|---|---|---|---|
+| Draw calls per orbit frame | 157 | 89 | 157 | 89 |
+| Triangles per orbit frame | 1,183,612 | 419,554 | 1,183,612 | 419,554 |
+| CPU per frame (ms) | 1.6 / 2.7 / 3.5 | 1.1 / 1.7 / 2.3 | 16.6 / 35.3 / 85.2 | 6.3 / 9.7 / 29.6 |
+| CPU and GPU per frame (ms) | 4.6 / 16.1 / 84 | 5.8 / 8.5 / 26.1 | 20.5 / 50.1 / 113.4 | 7.7 / 13.1 / 30.7 |
+| Pointer move (ms) | 3 / 23.6 / 25.2 | 0.1 / 1.4 / 6.5 | 48.8 / 224 / 282 | 1 / 18.4 / 25.9 |
+
+The desktop GPU median did not improve: the development now fills more of the screen.
 
 ### Asset and bundle sizes
 

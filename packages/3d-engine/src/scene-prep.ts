@@ -10,7 +10,7 @@ export interface UnitNode {
   plots: Mesh[];
   /** Walls, roofs and interior that the roofless view clips. */
   cut: Mesh[];
-  /** Ground-floor furniture and partitions, hidden until the villa is cut. */
+  /** Ground-floor furniture and partitions, hidden until the villa is cut (in unlisted villas, always). */
   interior: Mesh[];
   /** World height of the villa ground, where the cut plane is measured from. */
   ground: number;
@@ -49,6 +49,8 @@ interface MaterialBase {
 const PLOT_PATTERN = /_Plot$/i;
 const CUT_PATTERN = /_(Body|Roof|Interior)$/i;
 const INTERIOR_PATTERN = /_Interior$/i;
+const TREES_PATTERN = /^Trees/i;
+const ignoreRay = () => {};
 /** Height of the roofless cut above the villa ground, in meters. */
 export const CUT_HEIGHT = 2.4;
 const NO_CAST = /^(Terrain|Road)/i;
@@ -80,6 +82,9 @@ export function prepareModel(source: Object3D, units: readonly Unit[]): Prepared
     child.material = Array.isArray(child.material) ? child.material.map((m: Material) => m.clone()) : child.material.clone();
     child.castShadow = !NO_CAST.test(child.name);
     child.receiveShadow = true;
+    const interior = isPart(child, INTERIOR_PATTERN);
+    if (interior) child.visible = false;
+    if (interior || isPart(child, TREES_PATTERN)) child.raycast = ignoreRay;
     for (const material of materialsOf(child)) {
       owned.push(material);
       if (material instanceof MeshStandardMaterial) {
@@ -116,7 +121,6 @@ export function prepareModel(source: Object3D, units: readonly Unit[]): Prepared
     }
     if (meshes.length === 0 || box.isEmpty()) continue;
     const interior = meshes.filter((m) => isPart(m, INTERIOR_PATTERN));
-    for (const mesh of interior) mesh.visible = false;
     const cut = meshes.filter((m) => isPart(m, CUT_PATTERN));
     const building = cut.reduce((acc, mesh) => acc.expandByObject(mesh), new Box3());
     nodes.set(unit.id, {
@@ -155,7 +159,9 @@ export function applyUnitVisual(node: UnitNode, status: Unit["status"], visual: 
       if (!original) continue;
       const fade = visual.opacity < 1;
       material.opacity = original.opacity * visual.opacity;
-      material.transparent = original.transparent || fade;
+      const transparent = original.transparent || fade;
+      if (material.transparent !== transparent) material.needsUpdate = true;
+      material.transparent = transparent;
       material.depthWrite = fade ? false : original.depthWrite;
       if (!(material instanceof MeshStandardMaterial)) continue;
       if (isPlot) material.color.copy(statusColor);
@@ -167,7 +173,6 @@ export function applyUnitVisual(node: UnitNode, status: Unit["status"], visual: 
         material.emissive.copy(original.emissive);
         material.emissiveIntensity = original.emissiveIntensity;
       }
-      material.needsUpdate = true;
     }
   }
 }
@@ -193,6 +198,7 @@ export function setCutaway(model: PreparedModel, unitId: string | null): void {
     for (const mesh of node.interior) mesh.visible = active;
     for (const mesh of node.cut) {
       for (const material of materialsOf(mesh)) {
+        if ((material.clippingPlanes?.length ?? 0) === planes.length) continue;
         material.clippingPlanes = planes;
         material.side = active ? DoubleSide : (model.base.get(material)?.side ?? material.side);
         material.needsUpdate = true;

@@ -24,7 +24,7 @@ export function isLabelEvent(event: Event): boolean {
 export function UnitLabel({ unit, position, statusLabel, selected, faded, onSelect, onHover }: UnitLabelProps) {
   const meta = STATUS_META[unit.status];
   return (
-    <Html position={[position[0], position[1], position[2]]} zIndexRange={[20, 0]} style={{ pointerEvents: "none" }}>
+    <Html position={[position[0], position[1], position[2]]} zIndexRange={[18, 0]} style={{ pointerEvents: "none" }}>
       <div className="syn-mp-anchor">
         <button
           type="button"

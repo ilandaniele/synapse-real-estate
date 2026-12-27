@@ -133,6 +133,9 @@ export function presetDirection(preset: CameraPreset): Vec3 {
   return [Math.sin(polar) * Math.sin(azimuth), Math.cos(polar), Math.sin(polar) * Math.cos(azimuth)];
 }
 
+const dot = (a: Vec3, b: Vec3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const cross = (a: Vec3, b: Vec3): Vec3 => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
 export function normalizeVec3(v: Vec3): Vec3 {
   const len = Math.hypot(v[0], v[1], v[2]);
   return len === 0 ? [0, 1, 0] : [v[0] / len, v[1] / len, v[2] / len];
@@ -144,6 +147,27 @@ export function framingDistance(size: Vec3, fovDeg: number, padding = 1.15, aspe
   const verticalHalf = (fovDeg * Math.PI) / 360;
   const horizontalHalf = Math.atan(Math.tan(verticalHalf) * aspect);
   return (radius / Math.sin(Math.min(verticalHalf, horizontalHalf))) * padding;
+}
+
+/** Closest camera along `direction` that keeps every corner of the box in view, with equal margins on opposite sides. */
+export function fitCorners(box: BoxLike, direction: Vec3, fovDeg: number, aspect = 1): { target: Vec3; distance: number } {
+  const towards = normalizeVec3(direction);
+  const right = normalizeVec3([towards[2], 0, -towards[0]]);
+  const up = cross(towards, right);
+  const center = boxCenter(box);
+  const half = boxSize(box).map((side) => side / 2);
+  const corners = [-1, 1].flatMap((x) => [-1, 1].flatMap((y) => [-1, 1].map((z): Vec3 => [x * half[0]!, y * half[1]!, z * half[2]!])));
+  const tanVertical = Math.tan((fovDeg * Math.PI) / 360);
+
+  const fitAxis = (axis: Vec3, tan: number) => {
+    const far = Math.max(...corners.map((corner) => dot(corner, axis) + tan * dot(corner, towards)));
+    const near = Math.max(...corners.map((corner) => tan * dot(corner, towards) - dot(corner, axis)));
+    return { shift: (far - near) / 2, distance: (far + near) / (2 * tan) };
+  };
+  const horizontal = fitAxis(right, tanVertical * aspect);
+  const vertical = fitAxis(up, tanVertical);
+  const along = (i: 0 | 1 | 2) => center[i] + right[i] * horizontal.shift + up[i] * vertical.shift;
+  return { target: [along(0), along(1), along(2)], distance: Math.max(horizontal.distance, vertical.distance) };
 }
 
 export interface CameraGoal {
@@ -161,12 +185,16 @@ export interface CameraGoalInput {
   minDistance?: number;
   /** Viewport width / height. */
   aspect?: number;
+  /** Fits the corners of the box instead of its bounding sphere, which leaves a flat box small on screen. */
+  tight?: boolean;
 }
 
-/** Camera target (box center) and position that frame `box` along `direction`. */
-export function computeCameraGoal({ box, fovDeg, direction, padding, minDistance = 0, aspect }: CameraGoalInput): CameraGoal {
-  const target = boxCenter(box);
-  const distance = Math.max(framingDistance(boxSize(box), fovDeg, padding, aspect), minDistance);
+/** Camera target and position that frame `box` along `direction`. */
+export function computeCameraGoal({ box, fovDeg, direction, padding = 1.15, minDistance = 0, aspect, tight = false }: CameraGoalInput): CameraGoal {
+  const { target, distance: fitted } = tight
+    ? fitCorners(box, direction, fovDeg, aspect)
+    : { target: boxCenter(box), distance: framingDistance(boxSize(box), fovDeg, 1, aspect) };
+  const distance = Math.max(fitted * padding, minDistance);
   const d = normalizeVec3(direction);
   return {
     target,

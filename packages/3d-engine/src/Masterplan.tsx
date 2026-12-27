@@ -47,6 +47,8 @@ export interface MasterplanProps {
   cutawayUnitId?: string | null;
   /** Unit whose balcony the camera stands on (a villa, or its floor of a tower), looking away from the development. */
   balconyUnitId?: string | null;
+  /** Pixels covered by a panel on the left; the overview is centred in the space that is left. */
+  sidePanelWidth?: number;
 }
 
 const NO_AMENITIES: MasterplanAmenity[] = [];
@@ -92,6 +94,7 @@ export function Masterplan({
   onFloorSelect = ignoreFloor,
   cutawayUnitId = null,
   balconyUnitId = null,
+  sidePanelWidth = 0,
 }: MasterplanProps) {
   const strings = MASTERPLAN_STRINGS[locale];
   const daylight = useMemo(() => daylightAt(hour), [hour]);
@@ -141,7 +144,7 @@ export function Masterplan({
         <MasterplanErrorBoundary key={retryKey} onRetry={handleRetry} strings={strings}>
           <Canvas
             dpr={[1, 2]}
-            shadows
+            shadows="percentage"
             frameloop="demand"
             camera={{ fov: 45, near: 0.5, far: 5000, position: [60, 60, 60] }}
             gl={{ antialias: true, alpha: true }}
@@ -176,6 +179,7 @@ export function Masterplan({
                 onFloorSelect={onFloorSelect}
                 cutawayUnitId={cutawayUnitId}
                 balconyUnitId={balconyUnitId}
+                sidePanelWidth={sidePanelWidth}
               />
             </Suspense>
           </Canvas>

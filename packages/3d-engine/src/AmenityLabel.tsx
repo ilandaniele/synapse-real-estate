@@ -19,7 +19,7 @@ export interface AmenityLabelProps {
 export function AmenityLabel({ amenity, selected, onSelect }: AmenityLabelProps) {
   const [x, y, z] = amenity.markerPosition;
   return (
-    <Html position={[x, y, z]} zIndexRange={[19, 0]} style={{ pointerEvents: "none" }}>
+    <Html position={[x, y, z]} zIndexRange={[17, 0]} style={{ pointerEvents: "none" }}>
       <div className="syn-mp-anchor">
         <button
           type="button"

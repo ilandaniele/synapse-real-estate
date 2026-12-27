@@ -7,6 +7,7 @@ import type { Unit } from "@synapse/contracts";
 import { floorLabel, type Locale } from "@synapse/domain";
 import type { Vec3 } from "./helpers";
 import { TOWER_DEPTH, TOWER_FLOOR_HEIGHT, TOWER_MODEL_URL, TOWER_WIDTH, towerFloors } from "./tower";
+import { useShadowRefresh } from "./useShadowRefresh";
 
 export interface MasterplanBuilding {
   id: string;
@@ -37,6 +38,7 @@ const SELECTED_EMISSIVE = "#d9b46a";
 /** The Blender building: ground floor, one typical floor per upper level and the roof on top. */
 function TowerModules({ floors, baseY }: { floors: number; baseY: number }) {
   const { nodes } = useGLTF(TOWER_MODEL_URL, false);
+  useShadowRefresh();
   const upper = Array.from({ length: Math.max(0, floors - 1) }, (_, i) => i + 1);
   return (
     <>
@@ -82,7 +84,7 @@ export function BuildingTower({ building, units, selectedLevel, onFloorSelect, s
         );
       })}
       {showLabels ? (
-        <Html position={[0, y + TOWER_FLOOR_HEIGHT * (building.floors + 1), 0]} zIndexRange={[19, 0]} style={{ pointerEvents: "none" }}>
+        <Html position={[0, y + TOWER_FLOOR_HEIGHT * (building.floors + 1), 0]} zIndexRange={[20, 19]} style={{ pointerEvents: "none" }}>
           <div className="syn-mp-anchor">
             <div className="syn-mp-tower" role="group" aria-label={building.name} style={{ pointerEvents: "auto" }}>
               <span className="syn-mp-tower-name">{building.name}</span>
