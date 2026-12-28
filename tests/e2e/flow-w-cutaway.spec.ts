@@ -29,4 +29,21 @@ test.describe("Flujo W — vista sin techo de una villa", () => {
     await expect(card.getByTestId("unit-card-cutaway")).toHaveAttribute("aria-pressed", "false");
     await expect(canvas).toHaveAttribute("data-cutaway-unit", "");
   });
+
+  for (const viewport of [{ width: 412, height: 839 }, { width: 375, height: 667 }]) {
+    test(`en un celular de ${viewport.width}×${viewport.height} la villa elegida queda a la vista por encima de la ficha @touch`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.goto("/masterplan");
+      await waitForMasterplan(page);
+      await page.getByTestId("masterplan-label-V6").click();
+      await page.getByTestId("unit-card-cutaway").click();
+      const bottomOf = async (testId: string) => {
+        const box = await page.getByTestId(testId).boundingBox();
+        return box!.y + box!.height;
+      };
+      const roomBelowLabel = async () => (await page.getByTestId("unit-card").boundingBox())!.y - (await bottomOf("masterplan-label-V6"));
+      await expect.poll(roomBelowLabel).toBeGreaterThan(60);
+      expect((await page.getByTestId("masterplan-label-V6").boundingBox())!.y).toBeGreaterThan(64);
+    });
+  }
 });

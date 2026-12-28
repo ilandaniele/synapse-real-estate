@@ -11,6 +11,7 @@ import { applyFilters, hasActiveFilters } from "@/lib/filters";
 import { masterplanModelUrl, sortUnits, unitHasTour } from "@/lib/manifest";
 import { trackVisit } from "@/lib/analytics";
 import { useShowroomStore } from "@/lib/store";
+import { useCoveredBottom } from "@/lib/useCoveredBottom";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { AmenityCard } from "./AmenityCard";
 import { TimeOfDaySlider } from "./TimeOfDaySlider";
@@ -34,6 +35,8 @@ function ViewerLoading() {
 /** The side panel, always open from the `md` breakpoint: `w-80` plus its `left-4` margin. */
 const SIDE_PANEL_QUERY = "(min-width: 48rem)";
 const SIDE_PANEL_WIDTH = 336;
+/** Short phones have no room for the villa between the top controls and its card. */
+const HIDDEN_ON_SHORT_PHONES = "max-md:[@media(max-height:44rem)]:hidden";
 const VILLA_VIEWS: UnitView[] = ["cutaway", "balcony"];
 const TOWER_VIEWS: UnitView[] = ["balcony"];
 
@@ -54,6 +57,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
   const amenity = amenities.find((a) => a.id === amenityId) ?? null;
   const { locale, t } = useI18n();
   const hasSidePanel = useMediaQuery(SIDE_PANEL_QUERY);
+  const card = useCoveredBottom();
   const labels = STATUS_LABELS[locale];
 
   const filtered = useMemo(() => applyFilters(units, filters), [units, filters]);
@@ -63,6 +67,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
 
   const selected = useMemo(() => units.find((u) => u.code === selectedCode) ?? null, [units, selectedCode]);
   const view = selected !== null && unitView?.code === selected.code ? unitView.kind : null;
+  const topControls = view === "cutaway" ? HIDDEN_ON_SHORT_PHONES : "";
   const viewUnitId = (kind: UnitView) => (view === kind ? selected!.id : null);
   const unitViews = (unit: Unit): UnitView[] => {
     if (unit.buildingId === null) return VILLA_VIEWS;
@@ -109,18 +114,19 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
         cutawayUnitId={viewUnitId("cutaway")}
         balconyUnitId={viewUnitId("balcony")}
         sidePanelWidth={hasSidePanel ? SIDE_PANEL_WIDTH : 0}
+        bottomPanelHeight={selected && !hasSidePanel ? card.covered : 0}
         onAmenitySelect={(id) => {
           selectUnit(null);
           setAmenityId(id);
         }}
       />
 
-      <TimeOfDaySlider hour={hour} onChange={setHour} className="absolute right-3 top-16 z-20 md:right-4" />
+      <TimeOfDaySlider hour={hour} onChange={setHour} className={`absolute right-3 top-16 z-20 md:right-4 ${topControls}`} />
 
       <ul
         aria-label={t.masterplan.legend}
         data-testid="status-legend"
-        className="pointer-events-none absolute left-3 top-3 z-10 m-0 flex list-none flex-wrap gap-x-3 gap-y-1 rounded-lg bg-brand/80 px-3 py-2 text-xs text-white backdrop-blur md:left-auto md:right-4 md:top-4"
+        className={`pointer-events-none absolute left-3 top-3 z-10 m-0 flex list-none flex-wrap gap-x-3 gap-y-1 rounded-lg bg-brand/80 px-3 py-2 text-xs text-white backdrop-blur md:left-auto md:right-4 md:top-4 ${topControls}`}
       >
         {legend.map((s) => (
           <li key={s} className="flex items-center gap-1.5">
@@ -215,7 +221,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
       </aside>
 
       {selected ? (
-        <div className={`absolute inset-x-3 bottom-16 z-10 md:inset-x-auto md:bottom-24 md:right-4 md:w-96 ${panelOpen ? "max-md:hidden" : ""}`}>
+        <div ref={card.ref} className={`absolute inset-x-3 bottom-16 z-10 md:inset-x-auto md:bottom-24 md:right-4 md:w-96 ${panelOpen ? "max-md:hidden" : ""}`}>
           <UnitCard
             unit={selected}
             hasTour={unitHasTour(scenes, selected.id)}

@@ -80,7 +80,7 @@ export function UnitCard({ unit, hasTour, onClose, view = null, onToggleView, vi
         <dt className="text-white/60">{t.specs.bathrooms}</dt>
         <dd className="text-right">{unit.bathrooms}</dd>
       </dl>
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 grid grid-cols-2 gap-2 md:flex md:flex-wrap">
         <Link href={`/unidades/${unit.slug}`} data-testid="unit-card-sheet-link" className={BTN_PRIMARY}>
           {t.common.viewSheet}
         </Link>

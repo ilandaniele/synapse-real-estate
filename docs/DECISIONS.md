@@ -361,3 +361,13 @@ Formato corto: contexto, decisión, consecuencias. Estado: Aceptada salvo indica
 - **Consecuencias**: un GLB sin ese dato sigue funcionando con los interiores adentro. Los dos archivos se copian juntos, y
   primero se publica el visor nuevo: uno viejo con la maqueta nueva mostraría las villas vacías. Si la descarga falla, la
   villa se ve sin muebles y volver a tocar el botón lo reintenta. Pesos en `PROGRESS.md`.
+
+## ADR-037 La villa elegida se encuadra por encima de la ficha en celulares
+- **Contexto**: en un celular la ficha ocupa más de la mitad de la maqueta y tapaba justo la villa elegida, así que
+  «Vista sin techo» no mostraba nada.
+- **Decisión**: el showroom mide la ficha y le pasa al visor el alto que cubre (`bottomPanelHeight`). `viewInsets` calcula
+  el espacio libre, y la cámara centra ahí la villa, ajustada a sus esquinas. En celulares los botones de la ficha van en
+  dos columnas para que ocupe menos.
+- **Consecuencias**: la cámara vuelve a encuadrar cuando la ficha cambia de alto, por ejemplo al quitar el techo. En
+  pantallas de hasta 44rem de alto, la leyenda y la hora se ocultan mientras la villa está sin techo. En escritorio el
+  encuadre no cambia.

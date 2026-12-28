@@ -49,6 +49,8 @@ export interface MasterplanProps {
   balconyUnitId?: string | null;
   /** Pixels covered by a panel on the left; the overview is centred in the space that is left. */
   sidePanelWidth?: number;
+  /** Pixels covered by a card at the bottom; the selected unit is framed in the space above it. */
+  bottomPanelHeight?: number;
 }
 
 const NO_AMENITIES: MasterplanAmenity[] = [];
@@ -95,6 +97,7 @@ export function Masterplan({
   cutawayUnitId = null,
   balconyUnitId = null,
   sidePanelWidth = 0,
+  bottomPanelHeight = 0,
 }: MasterplanProps) {
   const strings = MASTERPLAN_STRINGS[locale];
   const daylight = useMemo(() => daylightAt(hour), [hour]);
@@ -181,6 +184,7 @@ export function Masterplan({
                 cutawayUnitId={cutawayUnitId}
                 balconyUnitId={balconyUnitId}
                 sidePanelWidth={sidePanelWidth}
+                bottomPanelHeight={bottomPanelHeight}
               />
             </Suspense>
           </Canvas>

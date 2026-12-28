@@ -14,6 +14,8 @@ import {
   type CameraGoal,
   type CameraPreset,
   type Vec3,
+  type ViewInsets,
+  viewInsets,
 } from "./helpers";
 
 export interface CameraRigProps {
@@ -28,15 +30,15 @@ export interface CameraRigProps {
   eye?: CameraGoal | null;
   /** Pixels covered by a panel on the left while the overview is framed. */
   sidePanelWidth?: number;
+  /** Pixels covered by a card at the bottom while a unit is framed. */
+  bottomPanelHeight?: number;
 }
 
 const FLY_RATE = 6;
-/** Pixels kept free above the development for the labels that float over it. */
-const LABEL_HEADROOM = 96;
 const EYE_POLAR: readonly [number, number] = [0.9, 2.2];
 
 /** OrbitControls + smooth fly-to for demand-rendered canvases. */
-export function CameraRig({ overall, villas, focus, preset, eye = null, sidePanelWidth = 0 }: CameraRigProps) {
+export function CameraRig({ overall, villas, focus, preset, eye = null, sidePanelWidth = 0, bottomPanelHeight = 0 }: CameraRigProps) {
   const controlsRef = useRef<ElementRef<typeof OrbitControls>>(null);
   const goal = useRef<{ target: Vector3; position: Vector3 } | null>(null);
   const initialized = useRef(false);
@@ -45,20 +47,25 @@ export function CameraRig({ overall, villas, focus, preset, eye = null, sidePane
   const camera = useThree((s) => s.camera);
   const invalidate = useThree((s) => s.invalidate);
   const viewport = useThree((s) => s.size);
-  const overviewShift = focus || eye ? 0 : 1;
-  const shift = useRef(overviewShift);
+  const overview = !focus && !eye;
+  const insets = useMemo(
+    () => viewInsets({ overview, height: viewport.height, sidePanelWidth, bottomPanelHeight }),
+    [overview, viewport.height, sidePanelWidth, bottomPanelHeight],
+  );
+  const shownInsets = useRef(insets);
   const reducedMotion = useMemo(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   // Read through a ref so a resize (e.g. the mobile address bar) never re-frames the camera on its own.
   const aspectRef = useRef(1);
-  aspectRef.current = viewport.height > 0 ? freeAspect(viewport, overviewShift, sidePanelWidth) : 1;
+  aspectRef.current = viewport.height > 0 ? freeAspect(viewport, insets) : 1;
 
   const fov = camera instanceof PerspectiveCamera ? camera.fov : 45;
   const freeFovRef = useRef(fov);
-  freeFovRef.current = freeFov(fov, viewport, overviewShift);
+  freeFovRef.current = freeFov(fov, viewport, insets);
   const overallDistance = framingDistance(boxSize(overall), freeFovRef.current, 1, aspectRef.current);
   const focusSize = focus ? boxSize(focus) : null;
   const minDistance = Math.max(2, (focusSize ? Math.max(...focusSize) : Math.max(...boxSize(overall))) * 0.15);
 
+  const roomyFocus = focus !== null && insets.bottom === 0;
   const framed = focus ?? overviewBox(overall, villas, aspectRef.current);
   const framingKey = boxesKey(focus, framed);
   const eyeKey = eye ? [...eye.position, ...eye.target].join(",") : "";
@@ -85,8 +92,8 @@ export function CameraRig({ overall, villas, focus, preset, eye = null, sidePane
       box: framed,
       fovDeg: freeFovRef.current,
       direction,
-      padding: focus ? 1.9 : 1.08,
-      tight: !focus,
+      padding: roomyFocus ? 1.9 : 1.08,
+      tight: !roomyFocus,
       minDistance: focus ? minDistance * 1.5 : 0,
       aspect: aspectRef.current,
     });
@@ -102,7 +109,7 @@ export function CameraRig({ overall, villas, focus, preset, eye = null, sidePane
       goal.current = { target, position };
     }
     invalidate();
-  }, [camera, framingKey, eyeKey, preset, fov, invalidate, minDistance]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [camera, framingKey, eyeKey, preset, fov, invalidate, minDistance, insets.bottom]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Any manual interaction cancels the fly-to so the user is never fought by the camera.
   useEffect(() => {
@@ -116,16 +123,15 @@ export function CameraRig({ overall, villas, focus, preset, eye = null, sidePane
   }, []);
 
   useLayoutEffect(() => {
-    shiftView(camera, viewport, shift.current, sidePanelWidth);
+    shiftView(camera, viewport, shownInsets.current);
     invalidate();
-  }, [camera, viewport, overviewShift, sidePanelWidth, invalidate]);
+  }, [camera, viewport, insets, invalidate]);
 
   useFrame((_, delta) => {
     const k = reducedMotion ? 1 : 1 - Math.exp(-delta * FLY_RATE);
-    if (shift.current !== overviewShift) {
-      const next = shift.current + (overviewShift - shift.current) * k;
-      shift.current = Math.abs(overviewShift - next) < 0.005 ? overviewShift : next;
-      shiftView(camera, viewport, shift.current, sidePanelWidth);
+    if (shownInsets.current !== insets) {
+      shownInsets.current = approachInsets(shownInsets.current, insets, k);
+      shiftView(camera, viewport, shownInsets.current);
       invalidate();
     }
     const g = goal.current;
@@ -164,20 +170,28 @@ interface ViewportSize {
   height: number;
 }
 
-function freeAspect({ width, height }: ViewportSize, amount: number, sidePanelWidth: number): number {
-  return (width - amount * sidePanelWidth) / Math.max(1, height - amount * LABEL_HEADROOM);
+function freeAspect({ width, height }: ViewportSize, { left, top, bottom }: ViewInsets): number {
+  return (width - left) / Math.max(1, height - top - bottom);
 }
 
-/** Vertical angle covered by the part of the canvas below the label headroom. */
-function freeFov(fovDeg: number, { height }: ViewportSize, amount: number): number {
-  const free = height > 0 ? Math.max(1, height - amount * LABEL_HEADROOM) / height : 1;
+/** Vertical angle covered by the part of the canvas between the top and bottom insets. */
+function freeFov(fovDeg: number, { height }: ViewportSize, { top, bottom }: ViewInsets): number {
+  const free = height > 0 ? Math.max(1, height - top - bottom) / height : 1;
   return (Math.atan(Math.tan((fovDeg * Math.PI) / 360) * free) * 360) / Math.PI;
 }
 
-/** Centres the picture in the space that the side panel and the labels leave free; `amount` goes from 0 (no shift) to 1. */
-function shiftView(camera: Camera, { width, height }: ViewportSize, amount: number, sidePanelWidth: number) {
+/** Moves `from` a fraction `k` of the way to `to`; returns `to` itself once the rest is under a pixel. */
+function approachInsets(from: ViewInsets, to: ViewInsets, k: number): ViewInsets {
+  const step = (side: keyof ViewInsets) => from[side] + (to[side] - from[side]) * k;
+  const next: ViewInsets = { left: step("left"), top: step("top"), bottom: step("bottom") };
+  const arrived = (["left", "top", "bottom"] as const).every((side) => Math.abs(to[side] - next[side]) < 0.5);
+  return arrived ? to : next;
+}
+
+/** Centres the picture in the space that the insets leave free. */
+function shiftView(camera: Camera, { width, height }: ViewportSize, { left, top, bottom }: ViewInsets) {
   if (!(camera instanceof PerspectiveCamera)) return;
-  camera.setViewOffset(width, height, (-amount * sidePanelWidth) / 2, (-amount * LABEL_HEADROOM) / 2, width, height);
+  camera.setViewOffset(width, height, -left / 2, (bottom - top) / 2, width, height);
 }
 
 /** Stable dependency key for boxes (their object identity changes on every render). */

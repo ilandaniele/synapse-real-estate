@@ -15,6 +15,7 @@ import {
   presetDirection,
   resolveUnitFromObject,
   unionBox,
+  viewInsets,
   type ObjectLike,
 } from "./helpers";
 
@@ -154,5 +155,26 @@ describe("camera helpers", () => {
       expect(Math.hypot(...d)).toBeCloseTo(1);
       expect(d[1]).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("viewInsets", () => {
+  const phone = { height: 775, sidePanelWidth: 0, bottomPanelHeight: 0 };
+
+  it("leaves room for the side panel and the labels in the overview", () => {
+    expect(viewInsets({ ...phone, overview: true, sidePanelWidth: 336 })).toEqual({ left: 336, top: 96, bottom: 0 });
+  });
+
+  it("uses the whole canvas for a unit when nothing covers the bottom", () => {
+    expect(viewInsets({ ...phone, overview: false, sidePanelWidth: 336 })).toEqual({ left: 0, top: 0, bottom: 0 });
+  });
+
+  it("keeps a unit between the controls and the card", () => {
+    expect(viewInsets({ ...phone, overview: false, bottomPanelHeight: 470 })).toEqual({ left: 0, top: 96, bottom: 470 });
+  });
+
+  it("gives up the headroom on short screens", () => {
+    expect(viewInsets({ ...phone, height: 603, overview: false, bottomPanelHeight: 470 }).top).toBe(13);
+    expect(viewInsets({ ...phone, height: 500, overview: false, bottomPanelHeight: 470 }).top).toBe(0);
   });
 });

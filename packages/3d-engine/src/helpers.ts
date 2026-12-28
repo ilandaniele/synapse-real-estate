@@ -170,6 +170,33 @@ export function fitCorners(box: BoxLike, direction: Vec3, fovDeg: number, aspect
   return { target: [along(0), along(1), along(2)], distance: Math.max(horizontal.distance, vertical.distance) };
 }
 
+/** Pixels of the canvas covered by floating panels. */
+export interface ViewInsets {
+  left: number;
+  top: number;
+  bottom: number;
+}
+
+export interface ViewInsetsInput {
+  /** Whole development in view, as opposed to one unit. */
+  overview: boolean;
+  height: number;
+  sidePanelWidth: number;
+  bottomPanelHeight: number;
+}
+
+/** Pixels kept free above the framed box for the labels and controls that float over it. */
+const LABEL_HEADROOM = 96;
+/** On short screens the headroom gives way so the selected unit keeps at least this height. */
+const MIN_FREE_HEIGHT = 120;
+
+export function viewInsets({ overview, height, sidePanelWidth, bottomPanelHeight }: ViewInsetsInput): ViewInsets {
+  if (overview) return { left: sidePanelWidth, top: LABEL_HEADROOM, bottom: 0 };
+  if (bottomPanelHeight === 0) return { left: 0, top: 0, bottom: 0 };
+  const spare = height - bottomPanelHeight - MIN_FREE_HEIGHT;
+  return { left: 0, top: Math.min(LABEL_HEADROOM, Math.max(0, spare)), bottom: bottomPanelHeight };
+}
+
 export interface CameraGoal {
   target: Vec3;
   position: Vec3;

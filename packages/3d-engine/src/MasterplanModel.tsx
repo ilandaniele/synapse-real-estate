@@ -52,6 +52,7 @@ export interface MasterplanModelProps {
   cutawayUnitId: string | null;
   balconyUnitId: string | null;
   sidePanelWidth: number;
+  bottomPanelHeight: number;
 }
 
 /** Everything that lives inside the R3F canvas: model, picking, highlight, labels, lights, camera. */
@@ -77,6 +78,7 @@ export function MasterplanModel({
   cutawayUnitId,
   balconyUnitId,
   sidePanelWidth,
+  bottomPanelHeight,
 }: MasterplanModelProps) {
   // Draco decoders live on a CDN by default; the showroom must not fetch anything remote.
   const gltf = useGLTF(modelUrl, false);
@@ -293,7 +295,7 @@ export function MasterplanModel({
         ) : null,
       )}
 
-      <CameraRig overall={bounds} villas={villasBox} focus={selectedNode ? selectedNode.box : null} preset={cameraPreset} eye={eye} sidePanelWidth={sidePanelWidth} />
+      <CameraRig overall={bounds} villas={villasBox} focus={selectedNode ? selectedNode.box : null} preset={cameraPreset} eye={eye} sidePanelWidth={sidePanelWidth} bottomPanelHeight={bottomPanelHeight} />
     </>
   );
 }
