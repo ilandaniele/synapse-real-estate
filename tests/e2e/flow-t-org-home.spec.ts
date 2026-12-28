@@ -24,7 +24,7 @@ test.describe("Flujo T — portada de la organización con varios proyectos", ()
     await expect(page.getByTestId("site-name")).toHaveAccessibleName(/Arco Sur Construcciones/);
 
     await page.goto("/proyectos/no-existe");
-    await expect(page.getByText(/no encontrado|no existe/i).first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("No encontramos esta página");
   });
 
   test("solo el propietario edita la marca y el cambio llega a la portada", async ({ page }) => {

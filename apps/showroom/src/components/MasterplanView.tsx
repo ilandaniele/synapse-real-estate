@@ -14,6 +14,7 @@ import { useShowroomStore } from "@/lib/store";
 import { useCoveredBottom } from "@/lib/useCoveredBottom";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { AmenityCard } from "./AmenityCard";
+import { ManifestGate } from "./ManifestGate";
 import { TimeOfDaySlider } from "./TimeOfDaySlider";
 import { UnitCard, type UnitView } from "./UnitCard";
 import { UnitFilters } from "./UnitFilters";
@@ -239,4 +240,8 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
       ) : null}
     </div>
   );
+}
+
+export function MasterplanRoute() {
+  return <ManifestGate>{(manifest) => <MasterplanView manifest={manifest} />}</ManifestGate>;
 }

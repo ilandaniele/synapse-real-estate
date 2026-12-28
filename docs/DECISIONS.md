@@ -372,3 +372,14 @@ Formato corto: contexto, decisión, consecuencias. Estado: Aceptada salvo indica
   celulares, con una unidad elegida se oculta la leyenda (la ficha ya muestra el estado) y la hora sube a su lugar, para
   no tapar la etiqueta de la villa sin alejar la cámara. En pantallas de hasta 44rem de alto, la hora también se oculta
   mientras la villa está sin techo. En escritorio el encuadre no cambia.
+
+## ADR-038 El servidor arma el título y la vista previa de cada página
+- **Contexto**: las páginas cargan sus datos en el navegador, así que WhatsApp y Google recibían el mismo título genérico,
+  sin foto, y una villa inexistente respondía 200.
+- **Decisión**: `lib/server-data.ts` pide a la API la constructora, el proyecto o la unidad, y `lib/metadata.ts` arma con
+  eso título, descripción, foto y dirección canónica. Las fichas, los tours y los proyectos que la API no conoce responden
+  404. La foto es la primera de la unidad o, si no tiene, la portada de su proyecto. `htmlLimitedBots` incluye a todos los
+  visitantes para que las etiquetas viajen siempre en el `<head>`.
+- **Consecuencias**: cada página hace una o dos consultas a la API antes de responder, con un límite de 4 segundos. Si la
+  API no contesta, la página abre igual con el título general. El precio no va en la descripción porque WhatsApp guarda la
+  vista previa y quedaría viejo.

@@ -30,12 +30,6 @@ export function SiteHeader() {
   }, [pathname]);
 
   useEffect(() => {
-    if (!data) return;
-    const slug = NAV.find((n) => isActive(pathname, n.href) && n.href !== "/")?.slug;
-    document.title = slug ? `${t.header.nav[slug]} · ${data.organization.name}` : data.organization.name;
-  }, [data, pathname, t]);
-
-  useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") setOpen(false);

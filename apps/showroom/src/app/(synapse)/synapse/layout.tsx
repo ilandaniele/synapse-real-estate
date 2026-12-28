@@ -1,12 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import { SYNAPSE_FONTS } from "@/components/synapse/fonts";
+import { SITE_URL } from "@/lib/config";
 import "../../globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: "Synapse Real Estate | Comercialización inmobiliaria e inmersión 3D",
   description:
     "Recorrido 3D inmersivo, ficha técnica completa y disponibilidad de unidades en un único enlace, para inmobiliarias, estudios de arquitectura e ingeniería y desarrolladoras.",
+  openGraph: { type: "website", siteName: "Synapse Real Estate", images: ["/synapse/compartir.jpg"] },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#28292a" };

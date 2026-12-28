@@ -2,6 +2,15 @@ export const es = {
   meta: {
     title: "Showroom inmobiliario",
     description: "Showroom inmobiliario: masterplan 3D, tour 360 de la vivienda, unidades, ubicación y contacto.",
+    unitFacts: (bedrooms: number, bathrooms: number, area: number) =>
+      [bedrooms > 0 ? `${bedrooms} ${bedrooms === 1 ? "dormitorio" : "dormitorios"}` : null, `${bathrooms} ${bathrooms === 1 ? "baño" : "baños"}`, `${area} m²`]
+        .filter(Boolean)
+        .join(" · "),
+  },
+  notFound: {
+    title: "No encontramos esta página",
+    text: "Puede que ya no esté publicada o que el enlace esté incompleto.",
+    home: "Ir al inicio",
   },
   common: {
     loading: "Cargando",

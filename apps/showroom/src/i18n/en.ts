@@ -4,6 +4,15 @@ export const en: Messages = {
   meta: {
     title: "Real estate showroom",
     description: "Real estate showroom: 3D masterplan, 360° home tour, units, location and contact.",
+    unitFacts: (bedrooms, bathrooms, area) =>
+      [bedrooms > 0 ? `${bedrooms} ${bedrooms === 1 ? "bedroom" : "bedrooms"}` : null, `${bathrooms} ${bathrooms === 1 ? "bathroom" : "bathrooms"}`, `${area} m²`]
+        .filter(Boolean)
+        .join(" · "),
+  },
+  notFound: {
+    title: "We could not find this page",
+    text: "It may no longer be published, or the link may be incomplete.",
+    home: "Go to the home page",
   },
   common: {
     loading: "Loading",

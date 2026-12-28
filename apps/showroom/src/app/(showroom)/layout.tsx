@@ -10,16 +10,15 @@ import { MESSAGES } from "@/i18n/messages";
 import { getLocale } from "@/i18n/server";
 import { SITE_URL } from "@/lib/config";
 import { FONT_VARIABLES } from "@/lib/fonts";
+import { siteMetadata } from "@/lib/metadata";
 import { Providers } from "@/lib/query";
 import "../globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { meta } = MESSAGES[await getLocale()];
   return {
+    ...(await siteMetadata()),
     metadataBase: new URL(SITE_URL),
     alternates: { canonical: "./" },
-    title: meta.title,
-    description: meta.description,
     verification: { google: "y9G2WIqQKmfZwqxY4fYwpElL_rZFLBF_XT784H4bC4k" },
   };
 }
