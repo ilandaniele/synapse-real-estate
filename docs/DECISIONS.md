@@ -369,5 +369,6 @@ Formato corto: contexto, decisión, consecuencias. Estado: Aceptada salvo indica
   el espacio libre, y la cámara centra ahí la villa, ajustada a sus esquinas. En celulares los botones de la ficha van en
   dos columnas para que ocupe menos.
 - **Consecuencias**: la cámara vuelve a encuadrar cuando la ficha cambia de alto, por ejemplo al quitar el techo. En
-  pantallas de hasta 44rem de alto, la leyenda y la hora se ocultan mientras la villa está sin techo. En escritorio el
-  encuadre no cambia.
+  celulares, con una unidad elegida se oculta la leyenda (la ficha ya muestra el estado) y la hora sube a su lugar, para
+  no tapar la etiqueta de la villa sin alejar la cámara. En pantallas de hasta 44rem de alto, la hora también se oculta
+  mientras la villa está sin techo. En escritorio el encuadre no cambia.

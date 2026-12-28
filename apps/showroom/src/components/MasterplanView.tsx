@@ -67,7 +67,8 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
 
   const selected = useMemo(() => units.find((u) => u.code === selectedCode) ?? null, [units, selectedCode]);
   const view = selected !== null && unitView?.code === selected.code ? unitView.kind : null;
-  const topControls = view === "cutaway" ? HIDDEN_ON_SHORT_PHONES : "";
+  const sliderPlace = selected ? "top-3 md:top-16" : "top-16";
+  const sliderVisibility = view === "cutaway" ? HIDDEN_ON_SHORT_PHONES : "";
   const viewUnitId = (kind: UnitView) => (view === kind ? selected!.id : null);
   const unitViews = (unit: Unit): UnitView[] => {
     if (unit.buildingId === null) return VILLA_VIEWS;
@@ -121,12 +122,12 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
         }}
       />
 
-      <TimeOfDaySlider hour={hour} onChange={setHour} className={`absolute right-3 top-16 z-20 md:right-4 ${topControls}`} />
+      <TimeOfDaySlider hour={hour} onChange={setHour} className={`absolute right-3 z-20 md:right-4 ${sliderPlace} ${sliderVisibility}`} />
 
       <ul
         aria-label={t.masterplan.legend}
         data-testid="status-legend"
-        className={`pointer-events-none absolute left-3 top-3 z-10 m-0 flex list-none flex-wrap gap-x-3 gap-y-1 rounded-lg bg-brand/80 px-3 py-2 text-xs text-white backdrop-blur md:left-auto md:right-4 md:top-4 ${topControls}`}
+        className={`pointer-events-none absolute left-3 top-3 z-10 m-0 flex list-none flex-wrap gap-x-3 gap-y-1 rounded-lg bg-brand/80 px-3 py-2 text-xs text-white backdrop-blur md:left-auto md:right-4 md:top-4 ${selected ? "max-md:hidden" : ""}`}
       >
         {legend.map((s) => (
           <li key={s} className="flex items-center gap-1.5">

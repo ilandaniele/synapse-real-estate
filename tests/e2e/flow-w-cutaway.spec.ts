@@ -36,14 +36,23 @@ test.describe("Flujo W — vista sin techo de una villa", () => {
       await page.goto("/masterplan");
       await waitForMasterplan(page);
       await page.getByTestId("masterplan-label-V6").click();
+      const boxOf = (testId: string) => page.getByTestId(testId).boundingBox();
+      const expectVillaInView = () =>
+        expect(async () => {
+          const moving = (await boxOf("masterplan-label-V6"))!;
+          await page.waitForTimeout(600);
+          const label = (await boxOf("masterplan-label-V6"))!;
+          expect(Math.abs(label.y - moving.y)).toBeLessThan(0.5);
+
+          const slider = await boxOf("time-of-day");
+          const card = (await boxOf("unit-card"))!;
+          expect(label.y).toBeGreaterThan(slider ? slider.y + slider.height : 64);
+          expect(card.y - (label.y + label.height)).toBeGreaterThan(60);
+        }).toPass({ timeout: 15_000 });
+
+      await expectVillaInView();
       await page.getByTestId("unit-card-cutaway").click();
-      const bottomOf = async (testId: string) => {
-        const box = await page.getByTestId(testId).boundingBox();
-        return box!.y + box!.height;
-      };
-      const roomBelowLabel = async () => (await page.getByTestId("unit-card").boundingBox())!.y - (await bottomOf("masterplan-label-V6"));
-      await expect.poll(roomBelowLabel).toBeGreaterThan(60);
-      expect((await page.getByTestId("masterplan-label-V6").boundingBox())!.y).toBeGreaterThan(64);
+      await expectVillaInView();
     });
   }
 });
