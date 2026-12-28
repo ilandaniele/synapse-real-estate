@@ -352,3 +352,12 @@ Formato corto: contexto, decisión, consecuencias. Estado: Aceptada salvo indica
 - **Consecuencias**: pintar necesita `OffscreenCanvas` (Safari 16.4 o posterior); en un navegador más viejo el panel muestra
   su mensaje de error y el recorrido sigue andando. Algo nuevo que se anime en la caminata tiene que llamar a `invalidate`.
   Mediciones en `PROGRESS.md`.
+
+## ADR-036 Interiores del masterplan en un archivo aparte
+- **Contexto**: más de la mitad de `masterplan.glb` eran los interiores que solo se ven con «Vista sin techo», y con una
+  conexión lenta la maqueta tardaba demasiado en aparecer.
+- **Decisión**: el generador escribe `masterplan-interiors.glb` al lado de la maqueta y deja su nombre en los extras de la
+  escena (`interiorsFile`). El visor lo descarga la primera vez que se quita un techo y cuelga cada interior de su villa.
+- **Consecuencias**: un GLB sin ese dato sigue funcionando con los interiores adentro. Los dos archivos se copian juntos, y
+  primero se publica el visor nuevo: uno viejo con la maqueta nueva mostraría las villas vacías. Si la descarga falla, la
+  villa se ve sin muebles y volver a tocar el botón lo reintenta. Pesos en `PROGRESS.md`.

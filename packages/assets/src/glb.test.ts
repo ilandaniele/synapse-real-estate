@@ -2,16 +2,20 @@ import { NodeIO } from "@gltf-transform/core";
 import { describe, expect, it } from "vitest";
 import { buildMasterplanGlb } from "./glb";
 import { buildManifest } from "./manifest";
+import { INTERIORS_FILE } from "./masterplan/split-interiors";
 import { PANORAMAS } from "./scenes/index";
 
 describe("masterplan GLB", () => {
-  it("contains 8 villa groups with Body/Garden/Interior/Plot/Pool/Roof children in three typologies", async () => {
+  it("contains 8 villa groups with Body/Garden/Plot/Pool/Roof children in three typologies", async () => {
     const model = await buildMasterplanGlb();
     expect(model.glb.byteLength).toBeLessThan(2 * 1024 * 1024);
 
     const doc = await new NodeIO().readBinary(model.glb);
     const nodes = doc.getRoot().listNodes();
     const byName = new Map(nodes.map((n) => [n.getName(), n]));
+    const interiors = (await new NodeIO().readBinary(model.interiorsGlb)).getRoot().listNodes();
+    expect(interiors.filter((n) => n.getMesh())).toHaveLength(8);
+    expect(doc.getRoot().listScenes()[0]?.getExtras()).toEqual({ interiorsFile: INTERIORS_FILE });
     const roofMaterials: Array<string | undefined> = [];
 
     for (let i = 1; i <= 8; i++) {
@@ -19,8 +23,10 @@ describe("masterplan GLB", () => {
       const group = byName.get(name);
       expect(group, name).toBeDefined();
       const children = (group?.listChildren() ?? []).map((c) => c.getName()).sort();
-      expect(children).toEqual([`${name}_Body`, `${name}_Garden`, `${name}_Interior`, `${name}_Plot`, `${name}_Pool`, `${name}_Roof`]);
-      const interiorMaterials = byName.get(`${name}_Interior`)?.getMesh()?.listPrimitives().map((p) => p.getMaterial()?.getName());
+      expect(children).toEqual([`${name}_Body`, `${name}_Garden`, `${name}_Plot`, `${name}_Pool`, `${name}_Roof`]);
+      const interior = interiors.find((n) => n.getName() === `${name}_Interior`);
+      expect(interior?.getParentNode()?.getName()).toBe(name);
+      const interiorMaterials = interior?.getMesh()?.listPrimitives().map((p) => p.getMaterial()?.getName());
       expect(interiorMaterials).toEqual(expect.arrayContaining(["Floor_Oak", "Interior_Wall"]));
       const bodyMaterials = byName.get(`${name}_Body`)?.getMesh()?.listPrimitives().map((p) => p.getMaterial()?.getName());
       expect(bodyMaterials).toEqual(expect.arrayContaining(["Glass_Tinted", "Window_Frame"]));

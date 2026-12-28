@@ -20,6 +20,7 @@ export function WhatsAppButton() {
   const number = project?.development.whatsappNumber ?? organization?.whatsappNumber;
   const subject = project?.development.name ?? organization?.name;
   if (!number || !subject) return null;
+  const compact = pathname === "/masterplan" ? "max-md:bottom-3 max-md:right-3 max-md:size-11" : "";
   return (
     <a
       href={whatsappLink(number, t.whatsapp.message(subject, project ? currentUnitName(project.units, pathname, selectedUnitCode) : undefined))}
@@ -27,7 +28,7 @@ export function WhatsAppButton() {
       rel="noopener noreferrer"
       data-testid="whatsapp-button"
       aria-label={t.whatsapp.label}
-      className="fixed bottom-5 right-5 z-40 inline-flex size-14 items-center justify-center rounded-full bg-[#1f8f4e] text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f8f4e]"
+      className={`fixed bottom-5 right-5 z-40 inline-flex size-14 items-center justify-center rounded-full bg-[#1f8f4e] text-white shadow-lg transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1f8f4e] ${compact}`}
     >
       <WhatsAppIcon className="size-7" />
     </a>

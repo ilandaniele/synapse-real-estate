@@ -132,6 +132,7 @@ export function Masterplan({
       data-balcony-unit={balconyUnitId ?? ""}
       style={{
         position: "relative",
+        isolation: "isolate",
         overflow: "hidden",
         background: `linear-gradient(180deg, ${daylight.sky[0]} 0%, ${daylight.sky[1]} 45%, ${daylight.sky[2]} 100%)`,
         transition: "background 400ms ease",

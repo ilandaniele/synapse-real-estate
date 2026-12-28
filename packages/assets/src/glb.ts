@@ -5,6 +5,7 @@ import { createPalette, type MaterialName, type Palette } from "./masterplan/mat
 import { mergeParts, type Parts } from "./masterplan/parts";
 import { PLOTS, ROAD_LEVEL, roadCenterZ, terrainMesh, terrainSkirtMesh } from "./masterplan/terrain";
 import { compactVillas, loadBlenderVillas, villaIO, UNIT_TOURS, VILLA_PARTS, type BlenderVilla } from "./masterplan/blender-villas";
+import { splitInteriors } from "./masterplan/split-interiors";
 import { villaParts } from "./masterplan/villas";
 
 const LOT_MARGIN = 1;
@@ -27,6 +28,8 @@ function addPrimitive(doc: Document, mesh: MeshData, material: Material): Primit
 
 export interface MasterplanModel {
   glb: Uint8Array;
+  /** The villas' ground-floor interiors, loaded only for the roofless view. */
+  interiorsGlb: Uint8Array;
   /** All node names in the file. */
   nodes: string[];
   units: Array<{ code: string; node: string; labelPosition: [number, number, number] }>;
@@ -66,14 +69,17 @@ export async function buildMasterplanGlb(demoDir?: string): Promise<MasterplanMo
 
   scene.addChild(partsNode("Trees", vegetation()));
   scene.addChild(viewpoints(doc));
-  if (blender.size > 0) await compactVillas(doc);
+  const interiors = await splitInteriors(doc);
+  if (blender.size > 0) await Promise.all([doc, interiors].map(compactVillas));
 
-  const glb = await (await villaIO()).writeBinary(doc);
+  const io = await villaIO();
+  const glb = await io.writeBinary(doc);
+  const interiorsGlb = await io.writeBinary(interiors);
   const nodes = doc
     .getRoot()
     .listNodes()
     .map((n) => n.getName());
-  return { glb, nodes, units };
+  return { glb, interiorsGlb, nodes, units };
 }
 
 interface VillaNodes {

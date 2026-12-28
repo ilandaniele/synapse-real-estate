@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useThree, type ThreeEvent } from "@react-three/fiber";
 import { Bvh, Line, useGLTF } from "@react-three/drei";
 import type { Unit } from "@synapse/contracts";
@@ -21,12 +21,14 @@ import {
   type ObjectLike,
   type Vec3,
 } from "./helpers";
-import { applyUnitVisual, prepareModel, setCutaway, setInteriorGlow } from "./scene-prep";
+import { applyUnitVisual, prepareModel, setCutaway, setInteriorGlow, type PreparedModel } from "./scene-prep";
 import { AmenityLabel, type MasterplanAmenity } from "./AmenityLabel";
 import { BuildingTower, type MasterplanBuilding, type MasterplanFloor } from "./BuildingTower";
 import { towerFloorView } from "./tower";
 import { UnitLabel } from "./UnitLabel";
+import { MASTERPLAN_STRINGS } from "./strings";
 import { useShadowRefresh } from "./useShadowRefresh";
+import { VillaInteriors, interiorsUrl } from "./VillaInteriors";
 
 export interface MasterplanModelProps {
   modelUrl: string;
@@ -91,6 +93,9 @@ export function MasterplanModel({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const prepared = useMemo(() => prepareModel(gltf.scene, unitsRef.current), [gltf.scene, meshKey]);
   useEffect(() => () => prepared.dispose(), [prepared]);
+  const interiorsFile = interiorsUrl(modelUrl, gltf.scene.userData);
+  const [furnished, setFurnished] = useState<PreparedModel | null>(null);
+  const cutNode = cutawayUnitId ? prepared.units.get(cutawayUnitId) : undefined;
   useEffect(() => {
     onReady();
     invalidate();
@@ -114,12 +119,12 @@ export function MasterplanModel({
     }
     invalidate();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prepared, statusKey, selectedUnitId, hoveredUnitId, filterMatch, daylight.interiorGlow, invalidate]);
+  }, [prepared, statusKey, selectedUnitId, hoveredUnitId, filterMatch, daylight.interiorGlow, invalidate, furnished]);
 
   useEffect(() => {
     setCutaway(prepared, cutawayUnitId);
     invalidate();
-  }, [prepared, cutawayUnitId, invalidate]);
+  }, [prepared, cutawayUnitId, invalidate, furnished]);
 
   useEffect(() => {
     dom.style.cursor = hoveredUnitId ? "pointer" : "";
@@ -220,6 +225,16 @@ export function MasterplanModel({
       <Bvh firstHitOnly key={prepared.root.uuid}>
         <primitive object={prepared.root} onClick={handleClick} onPointerMove={handleMove} onPointerOut={handleOut} />
       </Bvh>
+
+      {interiorsFile && cutNode && furnished !== prepared ? (
+        <VillaInteriors
+          url={interiorsFile}
+          model={prepared}
+          onAttached={setFurnished}
+          loadingLabel={MASTERPLAN_STRINGS[locale].loadingInteriors}
+          labelPosition={boxCenter(cutNode.building)}
+        />
+      ) : null}
 
       {outline && selectedUnit ? (
         <Line

@@ -123,6 +123,8 @@ applies to the page, not necessarily to the worker, and no real phone was tested
 | Item | Size |
 |---|---|
 | Masterplan GLB (8 villas, primitives) | 374 KB |
+| Masterplan GLB with the Blender villas, downloaded on opening (2026-12-28, ADR-036) | 2.7 MB, was 6.1 MB |
+| Villa interiors, downloaded on the first roofless view | 3.8 MB |
 | Six panoramas (equirectangular JPEG) plus previews | 1.7 MB total, largest panorama 314 KB |
 | Gallery | 544 KB |
 | All demo assets (`storage/demo`) | 2.8 MB |

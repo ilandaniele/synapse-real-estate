@@ -7,6 +7,7 @@ import { buildFloorplanSvg } from "./floorplan";
 import { buildMasterplanGlb } from "./glb";
 import { buildSiteGlb } from "./site";
 import { compressBlenderModel, compressVillaModels, villaIO } from "./masterplan/blender-villas";
+import { INTERIORS_FILE } from "./masterplan/split-interiors";
 import { buildManifest, PANO_HEIGHT, PANO_WIDTH } from "./manifest";
 import { renderJobs, type RenderJob } from "./render-pool";
 import { GALLERY, HERO, MATERIAL_VARIANTS, PANORAMAS, type SceneKey } from "./scenes/index";
@@ -101,7 +102,8 @@ async function main(): Promise<void> {
   await writeFile(path.join(PUBLIC_MODELS, "sitio.glb"), await buildSiteGlb());
   const model = await buildMasterplanGlb(outDir);
   await save("models/masterplan.glb", Buffer.from(model.glb));
-  lap(`masterplan.glb ${(model.glb.byteLength / 1024).toFixed(0)} KB`);
+  await save(`models/${INTERIORS_FILE}`, Buffer.from(model.interiorsGlb));
+  lap(`masterplan.glb ${(model.glb.byteLength / 1024).toFixed(0)} KB, interiors ${(model.interiorsGlb.byteLength / 1024).toFixed(0)} KB`);
 
   await save("floorplans/villa-6.svg", buildFloorplanSvg());
   await save("brand/logo.png", await sharp(BRAND_LOGO, { density: 288 }).png().toBuffer());

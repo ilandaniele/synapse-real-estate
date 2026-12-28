@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { BoxGeometry, DoubleSide, FrontSide, Group, Mesh, MeshStandardMaterial, Raycaster, Vector3 } from "three";
 import type { Unit } from "@synapse/contracts";
 import { computeUnitVisual } from "./helpers";
-import { applyUnitVisual, CUT_HEIGHT, prepareModel, setCutaway, setInteriorGlow } from "./scene-prep";
+import { applyUnitVisual, attachInteriors, CUT_HEIGHT, prepareModel, setCutaway, setInteriorGlow } from "./scene-prep";
 
 function scene() {
   const root = new Group();
@@ -104,6 +104,45 @@ describe("work the renderer and the pointer can skip", () => {
     expect(wall.version).toBe(start);
     paint(0.35, false);
     expect(wall.version).toBe(start + 1);
+  });
+});
+
+describe("attachInteriors", () => {
+  const split = () => {
+    const main = villa();
+    main.getObjectByName("Villa_01_Interior")!.removeFromParent();
+    const interiors = villa();
+    for (const part of ["Garden", "Body"]) interiors.getObjectByName(`Villa_01_${part}`)!.removeFromParent();
+    return { main, interiors };
+  };
+
+  it("furnishes a villa with its own materials, hidden until it is cut", () => {
+    const { main, interiors } = split();
+    const model = prepareModel(main, [unit]);
+    attachInteriors(model, interiors);
+    const interior = meshNamed(model, "Villa_01_Interior");
+    expect(interior.parent?.name).toBe("Villa_01");
+    expect(interior.visible).toBe(false);
+    expect(interior.material).not.toBe((interiors.getObjectByName("Villa_01_Interior") as Mesh).material);
+
+    setCutaway(model, "u1");
+    expect(interior.visible).toBe(true);
+    expect(interior.material.clippingPlanes).toHaveLength(1);
+  });
+
+  it("does nothing the second time", () => {
+    const { main, interiors } = split();
+    const model = prepareModel(main, [unit]);
+    attachInteriors(model, interiors);
+    attachInteriors(model, interiors);
+    expect(model.units.get("u1")!.interior).toHaveLength(1);
+  });
+
+  it("keeps the interiors of an unlisted villa hidden", () => {
+    const { main, interiors } = split();
+    const model = prepareModel(main, []);
+    attachInteriors(model, interiors);
+    expect(meshNamed(model, "Villa_01_Interior").visible).toBe(false);
   });
 });
 

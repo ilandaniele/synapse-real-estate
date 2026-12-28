@@ -252,7 +252,7 @@ export function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneS
         ) : null}
       </div>
 
-      <div className={`pointer-events-none absolute inset-x-0 bottom-2 flex justify-center px-2 sm:bottom-3 ${walking ? "hidden" : ""}`}>
+      <div className={`pointer-events-none absolute inset-x-0 bottom-2 flex justify-center sm:bottom-3 ${embedded || isFs ? "px-2" : "pl-2 pr-20"} ${walking ? "hidden" : ""}`}>
         <SceneStrip
           className="pointer-events-auto max-w-full rounded-xl bg-brand/70 backdrop-blur"
           scenes={scenes}

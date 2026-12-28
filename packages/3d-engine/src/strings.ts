@@ -6,6 +6,7 @@ export interface MasterplanStrings {
   retry: string;
   noWebGL: string;
   unitList: string;
+  loadingInteriors: string;
 }
 
 export const MASTERPLAN_STRINGS: Record<Locale, MasterplanStrings> = {
@@ -15,6 +16,7 @@ export const MASTERPLAN_STRINGS: Record<Locale, MasterplanStrings> = {
     retry: "Reintentar",
     noWebGL: "Tu navegador no admite WebGL. Elige una unidad de la lista:",
     unitList: "Unidades del masterplan",
+    loadingInteriors: "Cargando interiores…",
   },
   en: {
     loading: (percent) => `Loading masterplan ${percent}%`,
@@ -22,6 +24,7 @@ export const MASTERPLAN_STRINGS: Record<Locale, MasterplanStrings> = {
     retry: "Try again",
     noWebGL: "Your browser does not support WebGL. Choose a unit from the list:",
     unitList: "Masterplan units",
+    loadingInteriors: "Loading interiors…",
   },
 };
 

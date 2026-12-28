@@ -115,7 +115,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
         }}
       />
 
-      <TimeOfDaySlider hour={hour} onChange={setHour} className="absolute bottom-3 right-3 z-20 md:bottom-auto md:right-4 md:top-16" />
+      <TimeOfDaySlider hour={hour} onChange={setHour} className="absolute right-3 top-16 z-20 md:right-4" />
 
       <ul
         aria-label={t.masterplan.legend}
@@ -215,7 +215,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
       </aside>
 
       {selected ? (
-        <div className={`absolute inset-x-3 bottom-16 z-10 md:inset-x-auto md:bottom-4 md:right-4 md:w-96 ${panelOpen ? "max-md:hidden" : ""}`}>
+        <div className={`absolute inset-x-3 bottom-16 z-10 md:inset-x-auto md:bottom-24 md:right-4 md:w-96 ${panelOpen ? "max-md:hidden" : ""}`}>
           <UnitCard
             unit={selected}
             hasTour={unitHasTour(scenes, selected.id)}
@@ -226,7 +226,7 @@ export function MasterplanView({ manifest }: { manifest: DevelopmentManifest }) 
           />
         </div>
       ) : amenity ? (
-        <div className={`absolute inset-x-3 bottom-16 z-10 md:inset-x-auto md:bottom-4 md:right-4 md:w-96 ${panelOpen ? "max-md:hidden" : ""}`}>
+        <div className={`absolute inset-x-3 bottom-16 z-10 md:inset-x-auto md:bottom-24 md:right-4 md:w-96 ${panelOpen ? "max-md:hidden" : ""}`}>
           <AmenityCard amenity={amenity} onClose={() => setAmenityId(null)} />
         </div>
       ) : null}

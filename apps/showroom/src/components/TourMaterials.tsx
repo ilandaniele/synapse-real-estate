@@ -35,7 +35,7 @@ interface PanelProps {
 }
 
 const PANEL =
-  "pointer-events-auto absolute inset-x-2 bottom-2 z-10 max-h-[calc(100%-5rem)] overflow-y-auto rounded-2xl border border-white/20 bg-brand/90 p-4 text-white backdrop-blur sm:inset-x-auto sm:right-4 sm:bottom-36 sm:max-h-[calc(100%-14rem)] sm:w-88";
+  "pointer-events-auto absolute inset-x-2 bottom-2 z-50 max-h-[calc(100%-5rem)] overflow-y-auto rounded-2xl border border-white/20 bg-brand/90 p-4 text-white backdrop-blur sm:inset-x-auto sm:right-4 sm:bottom-36 sm:z-10 sm:max-h-[calc(100%-14rem)] sm:w-88";
 
 export function TourMaterialsPanel({ room, colors, onChange, onClose }: PanelProps) {
   const { locale, t } = useI18n();

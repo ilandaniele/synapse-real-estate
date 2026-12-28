@@ -67,40 +67,42 @@ const toBox = (box: Box3): BoxLike => ({
 
 export const materialsOf = (mesh: Mesh): Material[] => (Array.isArray(mesh.material) ? mesh.material : [mesh.material]);
 
+/** Gives the mesh its own materials, never shared with the loader cache or between villas, and registers their pristine values. */
+function adoptMesh(mesh: Mesh, { base, lit }: Pick<PreparedModel, "base" | "lit">): void {
+  mesh.material = Array.isArray(mesh.material) ? mesh.material.map((m: Material) => m.clone()) : mesh.material.clone();
+  mesh.castShadow = !NO_CAST.test(mesh.name);
+  mesh.receiveShadow = true;
+  const interior = isPart(mesh, INTERIOR_PATTERN);
+  if (interior) mesh.visible = false;
+  if (interior || isPart(mesh, TREES_PATTERN)) mesh.raycast = ignoreRay;
+  for (const material of materialsOf(mesh)) {
+    if (material instanceof MeshStandardMaterial) {
+      base.set(material, {
+        emissive: material.emissive.clone(),
+        emissiveIntensity: material.emissiveIntensity,
+        opacity: material.opacity,
+        transparent: material.transparent,
+        depthWrite: material.depthWrite,
+        side: material.side,
+      });
+      if (LIT_MATERIAL.test(material.name)) lit.push({ material, emissive: material.emissive.clone(), emissiveIntensity: material.emissiveIntensity });
+    } else {
+      base.set(material, { emissive: new Color(0), emissiveIntensity: 0, opacity: material.opacity, transparent: material.transparent, depthWrite: material.depthWrite, side: material.side });
+    }
+  }
+}
+
 /**
  * Clones the cached GLTF scene so that materials are never shared with the cache (or between villas),
  * indexes the meshes owned by each unit and measures bounding boxes.
  */
 export function prepareModel(source: Object3D, units: readonly Unit[]): PreparedModel {
   const root = source.clone(true);
-  const owned: Material[] = [];
   const base = new Map<Material, MaterialBase>();
   const lit: LitMaterial[] = [];
 
   root.traverse((child) => {
-    if (!(child instanceof Mesh)) return;
-    child.material = Array.isArray(child.material) ? child.material.map((m: Material) => m.clone()) : child.material.clone();
-    child.castShadow = !NO_CAST.test(child.name);
-    child.receiveShadow = true;
-    const interior = isPart(child, INTERIOR_PATTERN);
-    if (interior) child.visible = false;
-    if (interior || isPart(child, TREES_PATTERN)) child.raycast = ignoreRay;
-    for (const material of materialsOf(child)) {
-      owned.push(material);
-      if (material instanceof MeshStandardMaterial) {
-        base.set(material, {
-          emissive: material.emissive.clone(),
-          emissiveIntensity: material.emissiveIntensity,
-          opacity: material.opacity,
-          transparent: material.transparent,
-          depthWrite: material.depthWrite,
-          side: material.side,
-        });
-        if (LIT_MATERIAL.test(material.name)) lit.push({ material, emissive: material.emissive.clone(), emissiveIntensity: material.emissiveIntensity });
-      } else {
-        base.set(material, { emissive: new Color(0), emissiveIntensity: 0, opacity: material.opacity, transparent: material.transparent, depthWrite: material.depthWrite, side: material.side });
-      }
-    }
+    if (child instanceof Mesh) adoptMesh(child, { base, lit });
   });
 
   root.updateMatrixWorld(true);
@@ -142,9 +144,34 @@ export function prepareModel(source: Object3D, units: readonly Unit[]): Prepared
     base,
     lit,
     dispose() {
-      for (const material of owned) material.dispose();
+      for (const material of base.keys()) material.dispose();
     },
   };
+}
+
+/** Puts the interiors of a separate file (`Villa_0N` groups with their `_Interior` part) into the villas already on the masterplan. */
+export function attachInteriors(model: PreparedModel, source: Object3D): void {
+  for (const villa of [...source.clone(true).children]) {
+    const target = model.root.getObjectByName(villa.name);
+    if (!target) continue;
+    const attached: Mesh[] = [];
+    for (const part of [...villa.children]) {
+      if (!INTERIOR_PATTERN.test(part.name) || target.getObjectByName(part.name)) continue;
+      target.add(part);
+      part.traverse((child) => {
+        if (!(child instanceof Mesh)) return;
+        adoptMesh(child, model);
+        attached.push(child);
+      });
+    }
+    const node = [...model.units.values()].find(({ meshes }) => meshes.some((mesh) => isInside(mesh, target)));
+    for (const list of node ? [node.meshes, node.cut, node.interior] : []) list.push(...attached);
+  }
+}
+
+function isInside(object: Object3D, ancestor: Object3D): boolean {
+  for (let current: Object3D | null = object; current; current = current.parent) if (current === ancestor) return true;
+  return false;
 }
 
 const BUILDING_GLOW = new Color("#fff1d6");
