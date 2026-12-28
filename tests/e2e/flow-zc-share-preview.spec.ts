@@ -34,7 +34,8 @@ test.describe("Flujo ZC — vista previa al compartir un enlace", () => {
   test("un proyecto, el masterplan y el inicio tienen su propio título y foto", async ({ request }) => {
     const project = await sharePreview(request, "/proyectos/duplex");
     expect(project.title).toContain("Dúplex Las Acacias");
-    expect(project.image).toContain("duplex");
+    const { development } = await (await request.get(`${URLS.API}/api/v1/public/developments/duplex/manifest`)).json();
+    expect(project.image).toBe(new URL(development.heroImageUrl, URLS.API).href);
 
     const masterplan = await sharePreview(request, "/masterplan?proyecto=duplex");
     expect(masterplan.ogTitle).toContain("Dúplex Las Acacias");
