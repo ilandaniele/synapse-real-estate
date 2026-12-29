@@ -35,7 +35,7 @@ La Fullscreen API se puede cerrar con un gesto del sistema. En un kiosko real co
 
    En Windows, crear un acceso directo con ese destino en la carpeta Inicio del usuario del kiosko. Así arranca al iniciar sesión.
 
-2. **Instalar como app (PWA).** `app/manifest.ts` publica `/manifest.webmanifest` con `display: "fullscreen"`, `orientation: "landscape"` y `start_url: "/?kiosk=1"`. Instalada desde Chrome o Edge, se abre a pantalla completa y ya en modo kiosko.
+2. **Instalar como app (PWA).** Abrir una vez `/?kiosk=1` en Chrome o Edge y después instalar el sitio. El modo queda guardado en ese navegador, así que la app instalada abre sin barra y en modo kiosko, y pasa a pantalla completa con el primer toque. El manifiesto (`app/manifest.ts`) no activa el modo ni fija la orientación, porque es el mismo que usa el ícono de inicio de los celulares.
 
 Bloquear gestos del sistema operativo (Alt+Tab, gesto de inicio en tablets) queda fuera de la app. Eso se hace con la política del dispositivo: Windows Assigned Access, Android/iPad Guided Access o una consola MDM.
 
@@ -47,4 +47,4 @@ Bloquear gestos del sistema operativo (Alt+Tab, gesto de inicio en tablets) qued
   - «Seguir navegando»;
   - persistencia y `?kiosk=0`;
   - sin reset fuera del modo;
-  - el manifiesto.
+  - la app instalada en una pantalla ya configurada.

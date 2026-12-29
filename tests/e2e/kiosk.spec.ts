@@ -63,11 +63,11 @@ test.describe("Modo kiosko", () => {
     await expect(page).toHaveURL(/\/unidades$/);
   });
 
-  test("el manifiesto abre la app a pantalla completa en modo kiosko", async ({ request }) => {
-    const res = await request.get("/manifest.webmanifest");
-    expect(res.status()).toBe(200);
-    const manifest = await res.json();
-    expect(manifest.display).toBe("fullscreen");
-    expect(manifest.start_url).toBe("/?kiosk=1");
+  test("una pantalla ya configurada sigue en modo kiosko al abrir la app instalada", async ({ page, request }) => {
+    await page.goto("/?kiosk=1");
+    await expect(page.locator("html")).toHaveAttribute("data-kiosk", "true");
+    const { start_url: startUrl } = await (await request.get("/manifest.webmanifest")).json();
+    await page.goto(startUrl);
+    await expect(page.locator("html")).toHaveAttribute("data-kiosk", "true");
   });
 });

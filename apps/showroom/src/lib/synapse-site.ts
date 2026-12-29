@@ -14,6 +14,7 @@ export interface Plan {
   highlighted?: boolean;
 }
 
+export const SYNAPSE_NAME = "Synapse Real Estate";
 export const SYNAPSE_WHATSAPP = "+5492914747102";
 export const SYNAPSE_WHATSAPP_LABEL = "291 474-7102";
 export const SYNAPSE_OFFICES = [
