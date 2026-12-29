@@ -11,6 +11,9 @@ importers:
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.2
+      esbuild:
+        specifier: ^0.28.2
+        version: 0.28.2
       tsx:
         specifier: ^4.23.15
         version: 4.23.15
@@ -72,6 +75,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@electric-sql/pglite':
+        specifier: ^0.5.16
+        version: 0.5.16
       '@fastify/cookie':
         specifier: ^11.1.5
         version: 11.1.5
@@ -117,6 +123,12 @@ importers:
       nodemailer:
         specifier: ^10.3.1
         version: 10.3.1
+      sharp:
+        specifier: ^0.35.5
+        version: 0.35.5(@types/node@24.19.2)
+      web-ifc:
+        specifier: 0.0.78
+        version: 0.0.78
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -336,6 +348,9 @@ importers:
 
   workers/asset-processing:
     dependencies:
+      '@electric-sql/pglite':
+        specifier: ^0.5.16
+        version: 0.5.16
       '@gltf-transform/core':
         specifier: ^4.5.1
         version: 4.5.1
@@ -360,6 +375,9 @@ importers:
       sharp:
         specifier: ^0.35.5
         version: 0.35.5(@types/node@24.19.2)
+      web-ifc:
+        specifier: 0.0.78
+        version: 0.0.78
 
   workers/render-processing:
     dependencies:

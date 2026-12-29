@@ -23,7 +23,7 @@ job, and the E2E suite split in three shards, each with its own database.
 |---|---|---|---|
 | Typecheck | `pnpm typecheck` | `tsc --noEmit`, strict | All packages and apps |
 | Unit + integration | `pnpm test` | Vitest 5.1 | Domain rules, contracts, engines' pure logic, GLB generator, CAD importer, DB migrations, every API route on in-memory PGlite |
-| Build | `pnpm build` | Next 16.4.6 (turbopack) | Production build of showroom and admin |
+| Build | `pnpm build` | Next 16.4.6 (turbopack) | Production build of showroom, admin, API and import worker |
 | E2E | `pnpm test:e2e` | Playwright 1.65.1 (Chromium headless shell) | Key user flows on built apps, keyboard, touch, visual regression |
 
 ### Unit and integration (Vitest)

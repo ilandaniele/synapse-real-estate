@@ -16,6 +16,6 @@ ARG NEXT_PUBLIC_WALKTHROUGHS=true
 ENV NEXT_PUBLIC_WALKTHROUGHS=$NEXT_PUBLIC_WALKTHROUGHS
 ARG NEXT_PUBLIC_SHOWROOM_URL=""
 ENV NEXT_PUBLIC_SHOWROOM_URL=$NEXT_PUBLIC_SHOWROOM_URL
-RUN pnpm --filter @synapse/showroom --filter @synapse/admin build && mkdir -p .data storage
+RUN pnpm --filter @synapse/showroom --filter @synapse/admin --filter @synapse/api --filter @synapse/asset-worker build && mkdir -p .data storage
 
 ENV NODE_ENV=production

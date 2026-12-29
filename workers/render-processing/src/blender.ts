@@ -1,10 +1,10 @@
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
+import path from "node:path";
 import { createInterface } from "node:readline";
-import { fileURLToPath } from "node:url";
-import type { JobLog } from "@synapse/db";
+import { REPO_ROOT, type JobLog } from "@synapse/db";
 
-export const RENDER_SCRIPT = fileURLToPath(new URL("../blender/render_panorama.py", import.meta.url));
+export const RENDER_SCRIPT = path.join(REPO_ROOT, "workers/render-processing/blender/render_panorama.py");
 
 export const RENDER_DEVICES = ["OPTIX", "CUDA", "HIP", "ONEAPI", "METAL", "CPU"] as const;
 export type RenderDevice = (typeof RENDER_DEVICES)[number];

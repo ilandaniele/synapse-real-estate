@@ -383,3 +383,12 @@ Formato corto: contexto, decisión, consecuencias. Estado: Aceptada salvo indica
 - **Consecuencias**: cada página hace una o dos consultas a la API antes de responder, con un límite de 4 segundos. Si la
   API no contesta, la página abre igual con el título general. El precio no va en la descripción porque WhatsApp guarda la
   vista previa y quedaría viejo.
+
+## ADR-039 La API y el worker de importación se ejecutan compilados
+- **Contexto**: en producción arrancaban con `tsx`, que traduce el TypeScript en cada inicio. En la VM, con todos los
+  servicios levantando a la vez, la API tardó unos 95 segundos en responder después de un deploy.
+- **Decisión**: `tools/build-node-service.mjs` arma cada servicio con esbuild en su carpeta `dist`, y `start` ejecuta ese
+  resultado con Node. Los paquetes que leen archivos propios (`sharp`, PGlite, `web-ifc` y Swagger) quedan fuera del
+  paquete compilado y figuran como dependencias del servicio. Las rutas del repositorio salen de `REPO_ROOT`.
+- **Consecuencias**: `start` requiere `pnpm build`; en desarrollo se usa `dev`. Los E2E corren contra la versión compilada
+  y `flow-ze` importa un IFC y una imagen para detectar un paquete mal incluido. El worker de render sigue con `tsx`.

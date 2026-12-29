@@ -40,9 +40,9 @@ Copiar `.env.example` a `.env` para cambiar puertos, base de datos o secretos.
 ```bash
 pnpm typecheck        # TypeScript estricto en todos los paquetes
 pnpm test             # Vitest: unit + integración del API (PGlite en memoria)
-pnpm build            # build de producción de showroom y admin
+pnpm build            # build de producción de showroom, admin, API y worker de importación
 pnpm test:e2e         # Playwright (requiere `pnpm build` y el puerto 4000 libre; usa su propia base de datos)
-pnpm workers          # workers independientes (solo con Postgres real)
+pnpm workers          # workers independientes (solo con Postgres real; requiere `pnpm build`)
 ```
 
 ## Documentación

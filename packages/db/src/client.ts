@@ -22,7 +22,7 @@ export interface DbHandle {
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const REPO_ROOT = path.resolve(here, "../../..");
-export const MIGRATIONS_FOLDER = path.resolve(here, "../migrations");
+export const MIGRATIONS_FOLDER = path.join(REPO_ROOT, "packages/db/migrations");
 
 const migrators = new WeakMap<object, () => Promise<void>>();
 

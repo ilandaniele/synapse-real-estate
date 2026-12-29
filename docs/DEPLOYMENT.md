@@ -12,7 +12,7 @@ pnpm install
 cp .env.example .env          # valores locales; SESSION_SECRET de desarrollo
 pnpm assets:generate          # ~16 s, genera storage/demo
 pnpm db:seed                  # PGlite en .data/pglite, publica la versión 1
-pnpm --filter @synapse/api start        # :4000
+pnpm --filter @synapse/api dev          # :4000
 pnpm --filter @synapse/showroom dev     # :3000
 pnpm --filter @synapse/admin dev        # :3001
 ```
