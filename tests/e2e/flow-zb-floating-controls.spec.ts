@@ -40,15 +40,15 @@ test.describe("Flujo ZB — controles flotantes", () => {
     await page.goto("/masterplan");
     await waitForMasterplan(page);
     await page.getByTestId("masterplan-label-V6").click();
-    const card = await page.getByTestId("unit-card").boundingBox();
-    const label = page.getByTestId("masterplan-label-V7");
-    await label.evaluate((element, target) => {
-      const { left, top } = element.getBoundingClientRect();
-      element.style.transform = `translate(${target.x - left}px, ${target.y - top}px)`;
-    }, { x: card!.x + 60, y: card!.y + 60 });
-    const covered = await label.evaluate((element) => {
-      const { left, top, width, height } = element.getBoundingClientRect();
-      return document.elementFromPoint(left + width / 2, top + height / 2)?.closest('[data-testid="unit-card"]') !== null;
+    await expect(page.getByTestId("unit-card")).toBeVisible();
+    const covered = await page.getByTestId("masterplan-label-V7").evaluate((label) => {
+      const card = document.querySelector('[data-testid="unit-card"]')!;
+      const target = card.getBoundingClientRect();
+      const start = label.getBoundingClientRect();
+      label.style.transition = "none";
+      label.style.transform = `translate(${target.x + 60 - start.x}px, ${target.y + 60 - start.y}px)`;
+      const { left, top, width, height } = label.getBoundingClientRect();
+      return card.contains(document.elementFromPoint(left + width / 2, top + height / 2));
     });
     expect(covered).toBe(true);
   });
