@@ -33,7 +33,7 @@ export function ProjectFeatures({ manifest }: { manifest: DevelopmentManifest })
       <dl className="m-0 grid grid-cols-2 gap-x-6 gap-y-5" data-testid="project-facts">
         {facts.map((fact) => (
           <div key={fact.label}>
-            <dt className="text-xs tracking-wide text-slate-500 uppercase">{fact.label}</dt>
+            <dt className="text-xs tracking-wide text-slate-600 uppercase">{fact.label}</dt>
             <dd className="m-0 mt-1 text-lg font-semibold text-slate-900">{fact.value}</dd>
           </div>
         ))}

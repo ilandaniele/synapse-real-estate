@@ -105,6 +105,9 @@ export function quote(input: QuoteInput): Quote {
 
 export const isSynapseHost = (host: string | null) => Boolean(host?.toLowerCase().startsWith("www."));
 
+/** The Synapse page's address, next to the showroom's: https://example.com → https://www.example.com. */
+export const synapseUrl = (showroomUrl: string) => showroomUrl.replace("://", "://www.");
+
 /** The showroom and the admin live next to the Synapse site: www.example.com → example.com and admin.example.com. */
 export function siteLinks(host: string | null) {
   const bare = (host ?? "").toLowerCase().replace(/^www\./, "");

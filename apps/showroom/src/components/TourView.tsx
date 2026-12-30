@@ -165,6 +165,11 @@ export function TourPlayer({ unitName, unitCode, scenes, variants, initialSceneS
       data-fullscreen={isFs ? "true" : "false"}
       className={`bg-black ${pseudoFullscreen ? "fixed inset-0 z-50" : embedded ? "relative h-[78svh] w-full" : "relative h-[calc(100dvh-4rem)] w-full"} overflow-hidden`}
     >
+      {embedded ? null : (
+        <h1 className="sr-only">
+          {t.common.tour360}: {unitName}
+        </h1>
+      )}
       {walking && plan?.modelUrl ? (
         <VillaWalk modelUrl={plan.modelUrl} locale={locale} />
       ) : (

@@ -90,7 +90,7 @@ function UnitSheet({ manifest, slug }: { manifest: DevelopmentManifest; slug: st
 
       <header className="mt-2 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm uppercase tracking-widest text-slate-500">
+          <p className="text-sm uppercase tracking-widest text-slate-600">
             {development.name} · {unit.code}
           </p>
           <h1 className="text-4xl font-semibold" data-testid="unit-sheet-name">
@@ -173,7 +173,7 @@ function UnitSheet({ manifest, slug }: { manifest: DevelopmentManifest; slug: st
         </aside>
       </div>
 
-      <p className="mt-10 text-xs text-slate-500">
+      <p className="mt-10 text-xs text-slate-600">
         {t.sheet.updatedAt} {new Date(unit.updatedAt).toLocaleString(INTL_LOCALE[locale], { dateStyle: "long", timeStyle: "short" })}
       </p>
     </article>

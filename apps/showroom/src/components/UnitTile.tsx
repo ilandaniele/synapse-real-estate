@@ -14,7 +14,7 @@ export function UnitTile({ unit, hasTour }: { unit: Unit; hasTour: boolean }) {
   const { locale, t } = useI18n();
   return (
     <li data-testid={`unit-row-${unit.code}`} className="flex flex-col rounded-xl bg-white p-5 shadow-sm">
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
           <p className="text-xs uppercase tracking-widest text-slate-500">{unit.code}</p>
           <h2 className="text-xl font-semibold">{unit.name}</h2>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { annualMonthly, isSynapseHost, quote, siteLinks } from "./synapse-site";
+import { annualMonthly, isSynapseHost, quote, siteLinks, synapseUrl } from "./synapse-site";
 
 describe("quote", () => {
   it("picks the smallest plan that covers the active projects", () => {
@@ -28,5 +28,11 @@ describe("site hosts", () => {
       adminUrl: "https://admin.synapse-realty.duckdns.org",
     });
     expect(siteLinks("localhost:3000")).toEqual({ showroomUrl: "http://localhost:3000", adminUrl: "http://localhost:3001" });
+  });
+});
+
+describe("synapseUrl", () => {
+  it("puts the Synapse page on the www host of the showroom", () => {
+    expect(synapseUrl("https://synapse-realty.duckdns.org")).toBe("https://www.synapse-realty.duckdns.org");
   });
 });

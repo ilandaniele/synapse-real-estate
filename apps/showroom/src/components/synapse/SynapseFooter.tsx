@@ -56,7 +56,7 @@ export function SynapseFooter({ adminUrl }: { adminUrl: string }) {
             </a>
           </div>
         </div>
-        <div className="flex flex-col items-center justify-between gap-4 pt-8 text-xs text-white/45 sm:flex-row">
+        <div className="flex flex-col items-center justify-between gap-4 pt-8 text-xs text-white/55 sm:flex-row">
           <p>© {new Date().getFullYear()} Synapse Real Estate. Todos los derechos reservados.</p>
           <p className="font-mono">{cities}</p>
         </div>
