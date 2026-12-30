@@ -1,3 +1,13 @@
+# `next start` closes idle connections after 5 s. Caddy has to drop them first: reusing one that is being
+# closed answers 502.
+(upstream) {
+	reverse_proxy {args[0]} {
+		transport http {
+			keepalive 3s
+		}
+	}
+}
+
 # Each public host serves its Next app; /api and /media go to the API on the same origin,
 # so the session cookie and the CSP stay same-origin.
 (app) {
@@ -5,10 +15,10 @@
 	header Strict-Transport-Security "max-age=31536000"
 	@api path /api/* /media/*
 	handle @api {
-		reverse_proxy api:4000
+		import upstream api:4000
 	}
 	handle {
-		reverse_proxy {args[0]}
+		import upstream {args[0]}
 	}
 }
 
