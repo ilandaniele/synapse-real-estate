@@ -7,54 +7,13 @@ import { GoogleSignInButton } from "@synapse/ui";
 import { useI18n } from "@/i18n/I18nProvider";
 import { useAuthProviders, useBuyerSignIn } from "@/lib/buyer";
 import { buyerErrorKey, type BuyerErrorKey } from "@/lib/buyer-state";
-import { INPUT } from "../LeadForm";
 import { BTN_PRIMARY } from "../UnitCard";
+import { AccountError, AccountInput, type AccountField } from "./AccountFields";
 
 type Mode = "login" | "register";
-type Field = "name" | "email" | "password";
-type FieldErrors = Partial<Record<Field, string>>;
+type FieldErrors = Partial<Record<AccountField, string>>;
 
 const MODES: Mode[] = ["login", "register"];
-
-function AccountInput({ id, field, label, type, autoComplete, hint, error }: {
-  id: string;
-  field: Field;
-  label: string;
-  type: string;
-  autoComplete: string;
-  hint?: string;
-  error?: string;
-}) {
-  const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null].filter(Boolean).join(" ") || undefined;
-  return (
-    <div>
-      <label htmlFor={id} className="mb-1 block text-sm font-medium">
-        {label}
-      </label>
-      <input
-        id={id}
-        name={field}
-        type={type}
-        autoComplete={autoComplete}
-        required
-        data-testid={`buyer-${field}`}
-        className={INPUT}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-      />
-      {hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-slate-600">
-          {hint}
-        </p>
-      ) : null}
-      {error ? (
-        <p id={`${id}-error`} role="alert" className="mt-1 text-sm text-red-700">
-          {error}
-        </p>
-      ) : null}
-    </div>
-  );
-}
 
 export function SignInPanel() {
   const uid = useId();
@@ -79,7 +38,7 @@ export function SignInPanel() {
     const parsed = (mode === "register" ? BuyerRegisterInput : LoginInput).safeParse(values);
     setErrorKey(null);
     if (!parsed.success) {
-      const fields = new Set(parsed.error.issues.map((issue) => issue.path[0] as Field));
+      const fields = new Set(parsed.error.issues.map((issue) => issue.path[0] as AccountField));
       setFieldErrors(Object.fromEntries([...fields].map((field) => [field, t.account.fields[field]])));
       return;
     }
@@ -135,11 +94,16 @@ export function SignInPanel() {
             hint={mode === "register" ? t.account.passwordHint : undefined}
             error={fieldErrors.password}
           />
-          {errorKey ? (
-            <p role="alert" data-testid="buyer-error" className="rounded-md bg-red-50 p-3 text-sm text-red-800">
-              {t.account.errors[errorKey]}
-            </p>
+          {mode === "login" ? (
+            <Link
+              href="/cuenta/recuperar"
+              data-testid="buyer-forgot"
+              className="inline-flex min-h-11 items-center justify-self-start text-sm text-slate-600 underline underline-offset-2 hover:text-slate-900"
+            >
+              {t.account.forgot}
+            </Link>
           ) : null}
+          <AccountError errorKey={errorKey} />
           <button type="submit" disabled={signIn.isPending} data-testid="buyer-submit" className={`${BTN_PRIMARY} justify-center disabled:opacity-60`}>
             {signIn.isPending ? t.account.submitting : mode === "register" ? t.account.register : t.account.signIn}
           </button>

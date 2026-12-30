@@ -20,6 +20,7 @@ import { stripeGateway, type PaymentGateway } from "./lib/stripe";
 import { buildOpenApiDocument } from "./lib/openapi";
 import authRoutes from "./routes/auth";
 import buyerRoutes from "./routes/buyer";
+import buyerPasswordResetRoutes from "./routes/buyer-password-reset";
 import healthRoutes from "./routes/health";
 import invitationAcceptRoutes from "./routes/invitations";
 import passwordResetRoutes from "./routes/password-reset";
@@ -192,6 +193,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     async (api) => {
       await api.register(authRoutes, { prefix: "/auth", loginRateLimit: limits.login, googleKeys });
       await api.register(buyerRoutes, { prefix: "/buyer", loginRateLimit: limits.login, googleKeys });
+      await api.register(buyerPasswordResetRoutes, { prefix: "/buyer", credentialRateLimit: limits.login });
       await api.register(invitationAcceptRoutes, { prefix: "/auth", credentialRateLimit: limits.login });
       await api.register(passwordResetRoutes, { prefix: "/auth", credentialRateLimit: limits.login });
       await api.register(publicRoutes, { prefix: "/public", leadRateLimit: limits.leads, visitRateLimit: limits.visits });

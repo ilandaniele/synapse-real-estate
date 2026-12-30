@@ -392,3 +392,11 @@ Formato corto: contexto, decisión, consecuencias. Estado: Aceptada salvo indica
   paquete compilado y figuran como dependencias del servicio. Las rutas del repositorio salen de `REPO_ROOT`.
 - **Consecuencias**: `start` requiere `pnpm build`; en desarrollo se usa `dev`. Los E2E corren contra la versión compilada
   y `flow-ze` importa un IFC y una imagen para detectar un paquete mal incluido. El worker de render sigue con `tsx`.
+
+## ADR-040 El email del comprador se verifica con Google o con el enlace de recuperación
+- **Contexto**: registrarse no comprueba de quién es el email. Si alguien creaba una cuenta con el email de otra persona y
+  esa persona entraba después con Google, las dos quedaban usando la misma cuenta.
+- **Decisión**: `buyers.email_verified_at` se completa al entrar con Google o al usar un enlace de recuperación
+  (`buyer_password_resets`). Cuando Google entra a una cuenta sin verificar, se borran su contraseña y sus sesiones.
+- **Consecuencias**: quien se registró con contraseña y después entra con Google por primera vez la pierde y puede crear
+  otra con «Olvidé mi contraseña»; desde entonces conviven las dos formas de entrar.

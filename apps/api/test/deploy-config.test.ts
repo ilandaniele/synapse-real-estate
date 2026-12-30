@@ -67,8 +67,16 @@ describe("email links", () => {
 
   it("requires ADMIN_PUBLIC_URL in production when SMTP is configured", () => {
     expect(() => loadConfig({ ...prod, SMTP_URL: "smtps://mail.example.test:465" }, quiet)).toThrow(/ADMIN_PUBLIC_URL/);
-    const config = loadConfig({ ...prod, SMTP_URL: "smtps://mail.example.test:465", ADMIN_PUBLIC_URL: "https://admin.example.test/" }, quiet);
+    const config = loadConfig(
+      { ...prod, SMTP_URL: "smtps://mail.example.test:465", ADMIN_PUBLIC_URL: "https://admin.example.test/", SHOWROOM_PUBLIC_URL: "https://example.test" },
+      quiet,
+    );
     expect(config.adminPublicUrl).toBe("https://admin.example.test");
+  });
+
+  it("requires SHOWROOM_PUBLIC_URL in production when SMTP is configured", () => {
+    const env = { ...prod, SMTP_URL: "smtps://mail.example.test:465", ADMIN_PUBLIC_URL: "https://admin.example.test" };
+    expect(() => loadConfig(env, quiet)).toThrow(/SHOWROOM_PUBLIC_URL/);
   });
 
   it("rejects a non-SMTP URL", () => {

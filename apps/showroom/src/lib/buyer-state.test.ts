@@ -8,6 +8,8 @@ describe("buyerErrorKey", () => {
     [new BuyerRequestError("EMAIL_UNAVAILABLE", 409), "password", "emailTaken"],
     [new BuyerRequestError("UNAUTHORIZED", 401), "password", "invalidCredentials"],
     [new BuyerRequestError("UNAUTHORIZED", 401), "google", "google"],
+    [new BuyerRequestError("BAD_REQUEST", 400), "reset", "resetLink"],
+    [new BuyerRequestError("BAD_REQUEST", 400), "password", "failed"],
     [new BuyerRequestError("INTERNAL", 500), "password", "failed"],
     [new Error("boom"), "password", "failed"],
   ] as const)("maps %o via %s to %s", (error, via, key) => {

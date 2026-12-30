@@ -1,6 +1,9 @@
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type JWTPayload } from "jose";
 import { ApiError, BuyerFavorites, BuyerProfile } from "@synapse/contracts";
+import { buyers } from "@synapse/db";
+import { hashPassword } from "../src/lib/passwords";
 import { ADMIN, createTestContext, EMAILS, PASSWORD, type TestContext } from "./helpers";
 
 const BUYER = "/api/v1/buyer";
@@ -34,6 +37,7 @@ function idToken(claims: JWTPayload): Promise<string> {
 
 const googleSignIn = async (claims: JWTPayload) =>
   ctx.app.inject({ method: "POST", url: `${BUYER}/google`, payload: { credential: await idToken(claims) } });
+const login = (email: string, password: string) => ctx.app.inject({ method: "POST", url: `${BUYER}/login`, payload: { email, password } });
 const me = (cookie: string) => ctx.app.inject({ method: "GET", url: `${BUYER}/me`, headers: { cookie } });
 const favorite = (cookie: string, unitId: string, method: "PUT" | "DELETE" = "PUT") =>
   ctx.app.inject({ method, url: `${BUYER}/favorites/${unitId}`, headers: { cookie } });
@@ -125,6 +129,23 @@ describe("buyer Google sign-in", () => {
   it("names an account without a Google name after the email", async () => {
     const res = await googleSignIn({ email: "noname@gmail.test" });
     expect(res.json()).toMatchObject({ name: "noname" });
+  });
+
+  it("drops the password and sessions of an account someone else registered with that email", async () => {
+    const squatter = await registeredCookie("victim@gmail.test");
+    const owner = await googleSignIn({ email: "victim@gmail.test" });
+    expect(owner.statusCode).toBe(200);
+    expect((await me(cookieFrom(owner))).statusCode).toBe(200);
+    expect((await me(squatter)).statusCode).toBe(401);
+    expect((await login("victim@gmail.test", BUYER_PASSWORD)).statusCode).toBe(401);
+  });
+
+  it("keeps the password and sessions of an account whose email was already verified", async () => {
+    const first = cookieFrom(await googleSignIn({ email: "verified@gmail.test" }));
+    await ctx.db.update(buyers).set({ passwordHash: await hashPassword(BUYER_PASSWORD) }).where(eq(buyers.email, "verified@gmail.test"));
+    await googleSignIn({ email: "verified@gmail.test" });
+    expect((await me(first)).statusCode).toBe(200);
+    expect((await login("verified@gmail.test", BUYER_PASSWORD)).statusCode).toBe(200);
   });
 
   it("rejects an unverified Google email", async () => {

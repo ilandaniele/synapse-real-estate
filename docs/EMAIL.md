@@ -8,6 +8,8 @@ The API sends these emails:
 - **Password reset**: «¿Olvidaste tu contraseña?» on the login page. The link opens `/reset-password`, is
   single-use and valid for 1 hour. Setting a new password burns every other open link and revokes every
   session of that user.
+- **Buyer password reset** (ADR-040): «Olvidé mi contraseña» in «Mi cuenta» on the showroom. Same rules; the link
+  opens `/cuenta/nueva-contrasena`. Without `SMTP_URL` in production it answers 503 and there is no manual alternative.
 - **Sales alert** (ADR-033): a new lead from a showroom, or a paid online reservation, goes to every member of the
   organization whose role can read leads (`OWNER`, `EDITOR`, `SALES`). If the deposit was paid for a unit that was
   already taken, the alert asks for a refund from Stripe. Addresses ending in `.local` (demo accounts) are skipped.
@@ -24,6 +26,7 @@ sha256 hash of each token.
 | `SMTP_URL` | empty | `smtp://` or `smtps://user:password@host:port`. Empty: emails are written to the API log (development only) |
 | `MAIL_FROM` | `Synapse <no-reply@synapse.local>` | Sender |
 | `ADMIN_PUBLIC_URL` | `http://localhost:3001` | Base of the links. Required in production when `SMTP_URL` is set |
+| `SHOWROOM_PUBLIC_URL` | `http://localhost:3000` | Base of the buyer links. Required in production when `SMTP_URL` is set |
 | `SALES_INBOX_EMAIL` | empty | Receives each demo or quote request sent from the Synapse Real Estate site. Empty: requests are only stored in `sales_inquiries` |
 
 In production without `SMTP_URL`:

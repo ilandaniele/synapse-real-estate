@@ -714,10 +714,27 @@ export const buyers = pgTable("buyers", {
   name: text("name").notNull(),
   /** Null for accounts created with Google. */
   passwordHash: text("password_hash"),
+  /** Set once Google or a reset link proves who owns the email; registering does not. */
+  emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true, mode: "date" }),
   sessionsValidAfter: timestamp("sessions_valid_after", { withTimezone: true, mode: "date" }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
+
+export const buyerPasswordResets = pgTable(
+  "buyer_password_resets",
+  {
+    id: id(),
+    buyerId: uuid("buyer_id")
+      .notNull()
+      .references(() => buyers.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull().unique(),
+    expiresAt: timestamp("expires_at", { withTimezone: true, mode: "date" }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true, mode: "date" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("buyer_password_resets_buyer_idx").on(t.buyerId)],
+);
 
 export const buyerFavorites = pgTable(
   "buyer_favorites",

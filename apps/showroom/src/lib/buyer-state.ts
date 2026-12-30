@@ -12,12 +12,13 @@ export class BuyerRequestError extends Error {
 
 export type BuyerErrorKey = keyof Messages["account"]["errors"];
 
-/** The message to show for a failed sign-in, registration or Google sign-in. */
-export function buyerErrorKey(error: unknown, via: "password" | "google"): BuyerErrorKey {
+/** The message to show for a failed account request. */
+export function buyerErrorKey(error: unknown, via: "password" | "google" | "reset"): BuyerErrorKey {
   if (!(error instanceof BuyerRequestError)) return "failed";
   if (error.code === "offline") return "offline";
   if (error.status === 429) return "tooMany";
   if (error.status === 409) return "emailTaken";
+  if (error.status === 400 && via === "reset") return "resetLink";
   if (error.status === 401) return via === "google" ? "google" : "invalidCredentials";
   return "failed";
 }

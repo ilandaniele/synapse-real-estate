@@ -90,3 +90,23 @@ export async function pinch(page: Page, target: Locator, scale: number, { startG
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await cdp.detach();
 }
+
+const MAILPIT_API = process.env.E2E_MAILPIT_API_URL ?? "http://localhost:8025";
+
+export async function linkFromMailpit(to: string, pageUrl: string): Promise<string> {
+  let link: string | undefined;
+  await expect
+    .poll(
+      async () => {
+        const search = await fetch(`${MAILPIT_API}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`);
+        const { messages } = (await search.json()) as { messages: { ID: string }[] };
+        if (!messages[0]) return undefined;
+        const message = (await (await fetch(`${MAILPIT_API}/api/v1/message/${messages[0].ID}`)).json()) as { Text: string };
+        link = message.Text.match(new RegExp(`${pageUrl}#token=[\\w-]+`))?.[0];
+        return link;
+      },
+      { timeout: 15_000 },
+    )
+    .toBeTruthy();
+  return link!;
+}

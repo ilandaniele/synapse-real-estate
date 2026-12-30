@@ -3,7 +3,7 @@ import type { LeadInput, SalesInquiryInput } from "@synapse/contracts";
 import type { MailMessage } from "./mailer";
 
 /** The token goes in the fragment so it never reaches server logs or Referer headers. */
-export const tokenLink = (adminUrl: string, page: string, token: string) => `${adminUrl}/${page}#token=${token}`;
+export const tokenLink = (siteUrl: string, page: string, token: string) => `${siteUrl}/${page}#token=${token}`;
 
 export function invitationEmail(to: string, organizationName: string, role: Role, link: string): MailMessage {
   return {

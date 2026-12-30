@@ -37,7 +37,7 @@ const Env = z.object({
   STRIPE_SECRET_KEY: z.union([z.literal(""), z.string().regex(/^(sk|rk)_(test|live)_/)]).default(""),
   STRIPE_WEBHOOK_SECRET: z.union([z.literal(""), z.string().startsWith("whsec_")]).default(""),
   STRIPE_API_URL: z.string().url().default("https://api.stripe.com"),
-  // Public https URL of the showroom (https://<SHOWROOM_HOST>); Stripe sends the buyer back here.
+  // Public https URL of the showroom (https://<SHOWROOM_HOST>); Stripe sends the buyer back here and the emailed password links open here.
   SHOWROOM_PUBLIC_URL: z.union([z.literal(""), z.string().url()]).default(""),
   // OAuth client ID (Google Cloud Console, type "Web application"). Empty hides "Sign in with Google".
   GOOGLE_CLIENT_ID: z.union([z.literal(""), z.string().endsWith(".apps.googleusercontent.com")]).default(""),
@@ -96,6 +96,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env, warn: (message:
   }
   const publicApiUrl = e.PUBLIC_API_URL.replace(/\/+$/, "");
   if (isProd && e.SMTP_URL && !e.ADMIN_PUBLIC_URL) throw new Error("ADMIN_PUBLIC_URL is required in production when SMTP_URL is set");
+  if (isProd && e.SMTP_URL && !e.SHOWROOM_PUBLIC_URL) throw new Error("SHOWROOM_PUBLIC_URL is required in production when SMTP_URL is set");
   const paymentProvider = e.PAYMENT_PROVIDER ?? (isProd ? "none" : "mock");
   if (paymentProvider === "stripe" && (!e.STRIPE_SECRET_KEY || !e.STRIPE_WEBHOOK_SECRET)) {
     throw new Error("STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET are required when PAYMENT_PROVIDER=stripe");

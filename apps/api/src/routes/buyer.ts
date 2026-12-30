@@ -3,6 +3,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { BuyerRegisterInput, GoogleLoginInput, LoginInput, Uuid, type BuyerProfile } from "@synapse/contracts";
 import { buyerFavorites, buyers } from "@synapse/db";
+import { accountColumns, googleBuyerAccount } from "../lib/buyer-accounts";
 import { BUYER_COOKIE, currentBuyer, startBuyerSession } from "../lib/buyer-auth";
 import { favoriteUnitIds, isPublishedUnit, listFavorites } from "../lib/buyer-favorites";
 import { conflict, notFound, unauthorized } from "../lib/errors";
@@ -16,7 +17,6 @@ export interface BuyerRouteOptions {
 }
 
 const UnitParams = z.object({ unitId: Uuid });
-const accountColumns = { id: buyers.id, email: buyers.email, name: buyers.name };
 
 export default async function buyerRoutes(app: FastifyInstance, opts: BuyerRouteOptions) {
   const credentialRateLimit = { rateLimit: { max: opts.loginRateLimit, timeWindow: "1 minute" } };
@@ -50,12 +50,7 @@ export default async function buyerRoutes(app: FastifyInstance, opts: BuyerRoute
       const { credential } = GoogleLoginInput.parse(request.body);
       const profile = await verifiedGoogleProfile(credential, googleClientId, opts.googleKeys);
       if (!profile) throw unauthorized("Invalid Google credential");
-      const [account] = await app.db
-        .insert(buyers)
-        .values({ email: profile.email, name: profile.name ?? profile.email.split("@")[0]! })
-        .onConflictDoUpdate({ target: buyers.email, set: { updatedAt: new Date() } })
-        .returning(accountColumns);
-      return startBuyerSession(app, reply, account!);
+      return startBuyerSession(app, reply, await googleBuyerAccount(app.db, profile));
     });
   }
 

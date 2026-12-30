@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ApiError, AuthProviders, BuyerFavorites, BuyerProfile, type BuyerRegisterInput, type LoginInput } from "@synapse/contracts";
+import { ApiError, AuthProviders, BuyerFavorites, BuyerProfile, type BuyerRegisterInput, type LoginInput, type PasswordResetConfirm, type PasswordResetRequest } from "@synapse/contracts";
 import { AUTH_PROVIDERS_URL, BUYER_URL } from "./config";
 import { BuyerRequestError, toggledFavoriteIds } from "./buyer-state";
 
@@ -72,6 +72,20 @@ export function useBuyerSignIn() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ kind, body }: BuyerSignIn) => buyerRequest(`/${kind}`, { method: "POST", body }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["buyer"] }),
+  });
+}
+
+export function useBuyerResetRequest() {
+  return useMutation({
+    mutationFn: (body: PasswordResetRequest) => buyerRequest("/password-reset/request", { method: "POST", body }),
+  });
+}
+
+export function useBuyerResetConfirm() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: PasswordResetConfirm) => buyerRequest("/password-reset/confirm", { method: "POST", body }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["buyer"] }),
   });
 }
