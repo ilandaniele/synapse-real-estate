@@ -17,12 +17,22 @@ jobs:
     name: Build, tipos y tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm build
       - run: pnpm typecheck
       - run: pnpm -r --workspace-concurrency=1 --filter '!@synapse/e2e' test
+      - run: pnpm --filter @synapse/db exec vitest run test/migrate.test.ts
+        env:
+          PG_TEST_URL: postgres://postgres:test@localhost:5432/postgres
 
   assets:
     name: Assets de demo

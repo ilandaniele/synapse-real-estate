@@ -25,6 +25,22 @@ export const REPO_ROOT = path.resolve(here, "../../..");
 export const MIGRATIONS_FOLDER = path.join(REPO_ROOT, "packages/db/migrations");
 
 const migrators = new WeakMap<object, () => Promise<void>>();
+const MIGRATION_LOCK_KEY = 7_201_128;
+
+/** The API and the workers migrate on startup; the lock makes the later ones wait and find nothing left to apply. */
+async function withMigrationLock(client: postgres.Sql, run: () => Promise<void>): Promise<void> {
+  const lock = await client.reserve();
+  try {
+    await lock`SELECT pg_advisory_lock(${MIGRATION_LOCK_KEY})`;
+    try {
+      await run();
+    } finally {
+      await lock`SELECT pg_advisory_unlock(${MIGRATION_LOCK_KEY})`;
+    }
+  } finally {
+    lock.release();
+  }
+}
 
 /**
  * DATABASE_URL set (postgres://...)  -> real Postgres via `postgres` driver.
@@ -37,7 +53,9 @@ export async function createDb(databaseUrl: string | undefined = process.env.DAT
   if (url && !url.startsWith("memory://") && !url.startsWith("pglite://")) {
     const client = postgres(url, { max: 10, onnotice: () => {} });
     const db = drizzlePostgres(client, { schema });
-    migrators.set(db, () => migratePostgres(db, { migrationsFolder: MIGRATIONS_FOLDER }));
+    migrators.set(db, () =>
+      withMigrationLock(client, () => migratePostgres(db, { migrationsFolder: MIGRATIONS_FOLDER })),
+    );
     return { db: db as unknown as Db, driver: "postgres", close: () => client.end() };
   }
   let client: PGlite;
