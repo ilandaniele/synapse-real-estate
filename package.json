@@ -20,5 +20,10 @@
     "@types/node": "^24.0.0",
     "esbuild": "^0.28.2",
     "tsx": "^4.23.15"
+  },
+  "pnpm": {
+    "overrides": {
+      "@fastify/static>glob": "^15.0.20"
+    }
   }
 }
